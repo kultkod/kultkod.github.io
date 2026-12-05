@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Музей акростихов в прозе — kultkod</title>
+  <meta name="description" content="Каталог намеренных шифров, литературных автографов и курьёзных статистических совпадений в прозе.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Literata:opsz,wght@7..72,400;7..72,500;7..72,600&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="../../css/base.css">
+  <link rel="stylesheet" href="../../css/essay.css">
+  <link rel="stylesheet" href="./style.css">
+</head>
+
+<body class="museum-page">
+
+<a class="skip" href="#museum-content">К содержанию</a>
+
+<div class="page">
+
+  <!-- SITE HEADER -->
+  <header class="topbar">
+    <div id="site-header"></div>
+  </header>
+
+  <main class="essay" id="museum-content">
+
+    <!-- HERO / INTRO -->
+    <header class="essay-header">
+      <a class="essay-back" href="../../">← На главную</a>
+      <h1 class="essay-title">Музей акростихов в прозе</h1>
+      <p class="essay-lead">
+        Каталог подтверждённых авторских шифров и курьёзных совпадений, 
+        найденных алгоритмом в миллионах предложений.
+      </p>
+    </header>
+
+    <div class="essay-body museum-intro">
+      <p>
+        В поэзии акростих — привычный и регулярный приём. В прозе же это явление совсем иного толка: 
+        либо редкая стеганография (попытка обойти цензуру или оставить скрытую подпись), 
+        либо причудливая игра случая, когда первые буквы текста случайно складываются в слова.
+      </p>
+      
+      <p>
+        Здесь собраны известные литературные примеры и любопытные артефакты, обнаруженные 
+        с помощью алгоритма поиска скрытых посланий по корпусам русской классики и новостных медиа. 
+        Можно просто изучать каталог, а можно проверить внимательность — <a href="#quiz" id="intro-quiz-link">хочу поотгадывать ↗</a>.
+      </p>
+
+      <!-- DISCLAIMERS ACCORDION -->
+      <details class="museum-notes">
+        <summary class="museum-notes__summary">О статусе находок, этике и Fair Use</summary>
+        <div class="museum-notes__body">
+          <ul>
+            <li>
+              <strong>Случайность:</strong> Большинство коротких совпадений — естественный статистический шум языка. 
+              Мы отбираем такие находки, только если получившееся слово иронично рифмуется с темой текста.
+            </li>
+            <li>
+              <strong>Редакционная этика:</strong> Мы признаем существование обсценных и острых политических акростихов как факта культуры, 
+              однако намеренно не размещаем сиюминутные токсичные высказывания и оскорбления в открытой экспозиции.
+            </li>
+            <li>
+              <strong>Добросовестное использование (Fair Use):</strong> Фрагменты цитируются исключительно в исследовательских, 
+              полемических и учебных целях в объеме, необходимом для фиксации феномена (ст. 1274 ГК РФ).
+            </li>
+          </ul>
+        </div>
+      </details>
+    </div>
+
+    <!-- TOOLBAR & MODES -->
+    <section class="museum-toolbar" aria-label="Панель управления экспозицией">
+      
+      <div class="toolbar-primary">
+        <!-- ТРИ ОСНОВНЫХ РЕЖИМА -->
+        <div class="view-switch" role="group" aria-label="Режим отображения">
+          <button class="tool-btn is-active" id="view-table-btn" type="button">
+            Таблица
+          </button>
+          <button class="tool-btn" id="view-cards-btn" type="button">
+            Карточки
+          </button>
+          <button class="tool-btn tool-btn--quiz" id="view-quiz-btn" type="button">
+            🕵️ Квиз
+          </button>
+        </div>
+
+        <span class="toolbar-status-count mono" id="status-counter">Загрузка...</span>
+      </div>
+
+      <!-- Filters & Search Row (скрываются в режиме квиза) -->
+      <div class="toolbar-filters" id="toolbar-filters">
+        <div class="filter-chips" id="status-filters" role="group" aria-label="Фильтр по замыслу">
+          <button class="chip is-active" data-filter="all">Все (<span id="count-all">0</span>)</button>
+          <button class="chip" data-filter="verified">✓ Подтверждённые (<span id="count-verified">0</span>)</button>
+          <button class="chip" data-filter="unverified">🎲 Неподтверждённые (<span id="count-unverified">0</span>)</button>
+        </div>
+
+        <div class="search-box">
+          <input type="search" id="search-input" placeholder="Поиск слова, автора..." aria-label="Поиск по музею">
+        </div>
+      </div>
+
+    </section>
+
+    <!-- 1. ТАБЛИЦА (ПО УМОЛЧАНИЮ) -->
+    <div id="registry-view" class="registry-wrapper">
+      <table class="registry-table">
+        <thead>
+          <tr>
+            <th data-sort="acrostic" class="sortable is-sorted-asc">Акростих <span class="sort-arrow">▲</span></th>
+            <th data-sort="length" class="sortable">Букв <span class="sort-arrow"></span></th>
+            <th data-sort="type" class="sortable" style="text-align: center;">Тип <span class="sort-arrow"></span></th>
+            <th data-sort="level" class="sortable">Уровень <span class="sort-arrow"></span></th>
+            <th data-sort="title" class="sortable">Источник <span class="sort-arrow"></span></th>
+            <th data-sort="year" class="sortable">Год <span class="sort-arrow"></span></th>
+          </tr>
+        </thead>
+        <tbody id="registry-body">
+          <!-- Accordion rows generated by JavaScript -->
+        </tbody>
+      </table>
+    </div>
+
+    <!-- 2. КАРТОЧКИ (СПОКОЙНОЕ ЧТЕНИЕ ВСЕХ НАХОДОК) -->
+    <div id="exhibition-view" class="exhibition-cards" hidden>
+      <!-- Generated by JavaScript -->
+    </div>
+
+    <!-- 3. КВИЗ (КАРУСЕЛЬ ИЗ 5 СЛУЧАЙНЫХ ШИФРОВ) -->
+    <div id="quiz-view" class="quiz-container" hidden>
+      
+      <div class="quiz-hint-box">
+        💡 <strong>Подсказка сыщику:</strong> послания могут скрываться на разных уровнях — в первых буквах предложений, абзацев или в первых буквах каждого слова предложения.
+      </div>
+
+      <div class="quiz-header-bar">
+        <div class="quiz-progress-text" id="quiz-progress-label">Загадка 1 из 5</div>
+        <div class="quiz-progress-dots" id="quiz-progress-dots"></div>
+      </div>
+
+      <!-- Контейнер: здесь показывается карточка, а в конце — результаты -->
+      <div id="quiz-card-slot"></div>
+
+    </div>
+
+    <!-- CONTRIBUTION NOTE -->
+    <section class="museum-contribute-section">
+      <div class="museum-contribute-banner">
+        <span>Нашли скрытое послание в книге или свежей статье?</span>
+        <a href="https://t.me/chbchk" target="_blank" rel="noopener noreferrer">Предложить находку ↗</a>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="site-footer">
+    <div class="footer-row">
+      <a href="../../">kultkod</a>
+    </div>
+  </footer>
+
+</div>
+
+<!-- ФИНАЛЬНОЕ МОДАЛЬНОЕ ОКНО РЕЗУЛЬТАТОВ КВИЗА -->
+
+<script type="module" src="./app.js"></script>
+<script>
+  fetch('../../components/header.html')
+    .then(r => {
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      return r.text();
+    })
+    .then(html => {
+      const el = document.getElementById('site-header');
+      if (el) {
+        el.innerHTML = html;
+        const brand = el.querySelector(".brand");
+        if (brand) brand.setAttribute("href", "../../");
+        el.querySelectorAll('.nav a[href^="#"]').forEach(link => {
+          link.setAttribute("href", "../../" + link.getAttribute("href"));
+        });
+      }
+    })
+    .catch(() => {});
+</script>
+
+</body>
+</html>

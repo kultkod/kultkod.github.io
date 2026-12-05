@@ -1,0 +1,893 @@
+/* =========================================================
+   ACROSTICS MUSEUM — KULTKOD
+   ========================================================= */
+
+[hidden] {
+  display: none !important;
+}
+
+:root {
+  --acro-accent: #a8543e;
+  --acro-accent-dim: rgba(168, 84, 62, 0.12);
+  --acro-card-bg: #eaeae5;
+  --acro-correct-bg: #2b703e;
+  --acro-wrong-bg: #b83a3a;
+}
+
+/* ---------------------------------------------------------
+   INTRO & DISCLOSURES
+   --------------------------------------------------------- */
+
+.museum-intro {
+  margin-top: 30px;
+}
+
+.museum-notes {
+  margin: 24px 0 0;
+  padding: 14px 18px;
+  background: color-mix(in oklab, var(--bg) 60%, #fff);
+  border: 1px solid var(--line);
+  font-size: 14px;
+}
+
+.museum-notes__summary {
+  font-family: var(--sans);
+  font-weight: 500;
+  color: var(--muted);
+  cursor: pointer;
+  user-select: none;
+}
+
+.museum-notes__summary:hover {
+  color: var(--text);
+}
+
+.museum-notes__body {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.museum-notes__body ul {
+  margin: 0;
+  padding-left: 18px;
+}
+
+.museum-notes__body li {
+  margin-bottom: 8px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.museum-notes__body li strong {
+  color: var(--text);
+}
+
+/* ---------------------------------------------------------
+   TOOLBAR & SWITCHERS
+   --------------------------------------------------------- */
+
+.museum-toolbar {
+  position: sticky;
+  top: 50px;
+  z-index: 40;
+  margin: 44px 0 28px;
+  padding: 14px 0;
+  background: color-mix(in oklab, var(--bg) 95%, transparent);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.toolbar-primary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.view-switch {
+  display: inline-flex;
+  border: 1px solid var(--line);
+  background: var(--bg);
+}
+
+.tool-btn {
+  padding: 6px 14px;
+  border: none;
+  background: transparent;
+  font-family: var(--sans);
+  font-size: 13px;
+  color: var(--muted);
+  cursor: pointer;
+  transition: all 120ms ease;
+}
+
+.tool-btn:hover {
+  color: var(--text);
+}
+
+.tool-btn.is-active {
+  background: var(--text);
+  color: var(--bg);
+  font-weight: 500;
+}
+
+/* ВЫДЕЛЕННАЯ КНОПКА КВИЗА */
+.tool-btn--quiz {
+  border-left: 1px solid var(--line);
+  font-weight: 500;
+  color: var(--acro-accent);
+}
+
+.tool-btn--quiz:hover {
+  color: var(--acro-accent);
+  background: color-mix(in oklab, var(--acro-accent) 8%, transparent);
+}
+
+.tool-btn--quiz.is-active {
+  background: var(--acro-accent);
+  color: #ffffff;
+}
+
+.toolbar-status-count {
+  font-size: 12px;
+  color: var(--muted2);
+}
+
+/* FILTERS & SEARCH */
+
+.toolbar-filters {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.filter-chips {
+  display: flex;
+  gap: 6px;
+}
+
+.chip {
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  background: transparent;
+  border-radius: 14px;
+  font-family: var(--sans);
+  font-size: 11px;
+  color: var(--muted);
+  cursor: pointer;
+  transition: all 120ms ease;
+}
+
+.chip:hover {
+  border-color: var(--muted);
+  color: var(--text);
+}
+
+.chip.is-active {
+  background: var(--text);
+  border-color: var(--text);
+  color: var(--bg);
+}
+
+.search-box input {
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  background: #fff;
+  border-radius: 4px;
+  font-family: var(--sans);
+  font-size: 12px;
+  color: var(--text);
+  width: 190px;
+}
+
+.search-box input:focus {
+  outline: none;
+  border-color: var(--text);
+}
+
+/* ---------------------------------------------------------
+   ТАБЛИЦА (REGISTRY TABLE)
+   --------------------------------------------------------- */
+
+.registry-wrapper {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  background: #ffffff;
+}
+
+.registry-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  text-align: left;
+}
+
+/* ЗАКРЕПЛЕННЫЕ ЗАГОЛОВКИ ТАБЛИЦЫ */
+.registry-table th {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  padding: 10px 14px;
+  background: #f0f0eb;
+  border-bottom: 1px solid var(--line);
+  font-family: var(--sans);
+  font-weight: 500;
+  font-size: 11px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  user-select: none;
+  box-shadow: 0 1px 0 var(--line);
+}
+
+.registry-table th.sortable {
+  cursor: pointer;
+}
+
+.registry-table th.sortable:hover {
+  color: var(--text);
+}
+
+.sort-arrow {
+  display: inline-block;
+  font-size: 9px;
+  margin-left: 4px;
+}
+
+.registry-table td {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: baseline;
+}
+
+.reg-row {
+  cursor: pointer;
+  transition: background-color 100ms ease;
+}
+
+.reg-row:hover td {
+  background: color-mix(in oklab, var(--bg) 50%, #fff);
+}
+
+.reg-row.is-expanded td {
+  background: color-mix(in oklab, var(--line) 30%, #fff);
+}
+
+.reg-word {
+  font-family: var(--serif);
+  font-weight: 600;
+  color: var(--acro-accent);
+  text-transform: uppercase;
+}
+
+/* ПИКТОГРАММЫ СТАТУСА В ТАБЛИЦЕ */
+.table-status-icon {
+  display: inline-block;
+  font-size: 15px;
+  cursor: help;
+}
+
+.status--verified {
+  color: #2b703e;
+  font-weight: bold;
+}
+
+.status--coincidence {
+  color: var(--muted2);
+}
+
+.status--probable {
+  color: var(--acro-accent);
+}
+
+/* ВЫКАТЫВАЮЩАЯСЯ МИНИ-КАРТОЧКА В ТАБЛИЦЕ */
+.reg-detail-row td {
+  padding: 0 !important;
+  background: var(--acro-card-bg) !important;
+  border-bottom: 1px solid var(--line);
+}
+
+.reg-detail-card {
+  padding: 24px 28px;
+  animation: slideDown 150ms ease-out;
+}
+
+@keyframes slideDown {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.reg-detail-text {
+  font-family: var(--serif);
+  font-size: 15px;
+  line-height: 1.75;
+  color: var(--text);
+  white-space: pre-line; /* Сохраняет переносы строк в стихах */
+  max-width: 680px;
+}
+
+/* ТРИ РАВНЫХ КОЛОНКИ ДЛЯ МЕТАДАННЫХ */
+.reg-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px 20px;
+  margin-top: 20px;
+  padding-top: 14px;
+  border-top: 1px dotted var(--line);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.reg-detail-col {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+.reg-detail-label {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted2);
+}
+
+.reg-detail-val {
+  color: var(--text);
+}
+
+/* ---------------------------------------------------------
+   КАРТОЧКИ (EXHIBIT CARDS)
+   --------------------------------------------------------- */
+
+.exhibition-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 48px;
+}
+
+.acro-card {
+  position: relative;
+  padding: 32px 32px 28px;
+  background: var(--acro-card-bg);
+  border: 1px solid var(--line);
+}
+
+/* ПИКТОГРАММА СТАТУСА В ПРАВОМ ВЕРХНЕМ УГЛУ */
+.acro-card__corner-icon {
+  position: absolute;
+  top: 28px;
+  right: 28px;
+  font-size: 18px; /* Примерно в 2 раза меньше заголовка */
+  line-height: 1;
+  user-select: none;
+  cursor: help;
+}
+
+.acro-card__header {
+  margin-bottom: 24px;
+  padding-right: 40px; /* Отступ под значок в углу */
+  transition: filter 200ms ease;
+}
+
+.acro-card__word {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: clamp(30px, 4.2vw, 42px);
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  color: var(--text);
+  text-transform: uppercase;
+}
+
+.acro-card__subhead {
+  margin: 8px 0 0;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--text);
+}
+
+.acro-card__subhead strong {
+  font-weight: 600;
+}
+
+.acro-card__subhead .status-desc {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+/* БЛОК СТАТУСА РАЗГАДКИ + КНОПКА СЛЕДУЮЩЕГО ШАГА */
+.acro-card__outcome {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.acro-solved-banner {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 14px;
+  background: var(--acro-correct-bg);
+  color: #ffffff;
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  border-radius: 2px;
+}
+
+.acro-failed-banner {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 14px;
+  background: #6f6f6a;
+  color: #ffffff;
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 600;
+  border-radius: 2px;
+}
+
+/* Кнопка "Следующая загадка" рядом с плашкой */
+.quiz-next-inline-btn {
+  padding: 6px 16px;
+  background: var(--text);
+  color: var(--bg);
+  border: 1px solid var(--text);
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  border-radius: 2px;
+  transition: opacity 120ms ease;
+}
+
+.quiz-next-inline-btn:hover {
+  opacity: 0.88;
+}
+
+/* Подсказка об уровнях */
+.quiz-hint-box {
+  padding: 12px 16px;
+  background: #ffffff;
+  border: 1px solid var(--line);
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text);
+}
+
+/* ЭКРАН РЕЗУЛЬТАТОВ КВИЗА (ВМЕСТО КАРТОЧКИ) */
+.quiz-result-card {
+  padding: 36px 32px;
+  background: var(--acro-card-bg);
+  border: 1px solid var(--line);
+  text-align: center;
+}
+
+.quiz-result-card__icon {
+  font-size: 44px;
+  margin-bottom: 8px;
+}
+
+.quiz-result-card__title {
+  margin: 0 0 10px;
+  font-family: var(--serif);
+  font-size: 28px;
+  font-weight: 500;
+}
+
+.quiz-result-card__text {
+  margin: 0 auto 24px;
+  max-width: 540px;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.quiz-result-summary {
+  list-style: none;
+  padding: 0;
+  margin: 0 auto 28px;
+  max-width: 500px;
+  text-align: left;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.quiz-result-item {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 10px 4px;
+  font-size: 14px;
+  border-bottom: 1px dotted var(--line);
+}
+
+.quiz-result-item:last-child {
+  border-bottom: none;
+}
+
+.quiz-result-item .res-icon {
+  font-family: var(--mono);
+  font-weight: 700;
+  font-size: 15px;
+  flex-shrink: 0;
+}
+
+.quiz-result-item.is-win .res-icon {
+  color: var(--acro-correct-bg);
+}
+
+.quiz-result-item.is-fail .res-icon {
+  color: var(--acro-wrong-bg);
+}
+
+.quiz-result-actions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* ТЕКСТ КАРТОЧКИ */
+.acro-card__text {
+  max-width: 620px;
+  font-family: var(--serif);
+  font-size: 16px;
+  line-height: 1.8;
+  color: var(--text);
+  white-space: pre-line; /* Сохраняет переносы строк в стихах */
+  overflow-wrap: break-word;
+}
+
+.acro-card__text p {
+  margin: 0 0 1em;
+}
+
+.acro-card__text p:last-child {
+  margin-bottom: 0;
+}
+
+.acro-letter {
+  background: var(--acro-accent);
+  color: #ffffff;
+  padding: 0 2px;
+  border-radius: 2px;
+  font-weight: 500;
+}
+
+.acro-card__meta-wrap {
+  margin-top: 32px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+  transition: filter 200ms ease;
+}
+
+.acro-card__meta {
+  display: grid;
+  grid-template-columns: 140px minmax(0, 1fr);
+  gap: 8px 18px;
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.acro-card__meta dt {
+  color: var(--muted);
+}
+
+.acro-card__meta dd {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* ---------------------------------------------------------
+   КВИЗ (QUIZ CAROUSEL)
+   --------------------------------------------------------- */
+
+.quiz-container {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.quiz-header-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 14px;
+  background: #ffffff;
+  border: 1px solid var(--line);
+}
+
+.quiz-progress-text {
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.quiz-progress-dots {
+  display: flex;
+  gap: 6px;
+}
+
+.quiz-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: transparent;
+}
+
+.quiz-dot.is-current {
+  background: var(--acro-accent);
+  border-color: var(--acro-accent);
+}
+
+.quiz-dot.is-solved {
+  background: var(--acro-correct-bg);
+  border-color: var(--acro-correct-bg);
+}
+
+.quiz-dot.is-failed {
+  background: var(--muted2);
+  border-color: var(--muted2);
+}
+
+/* ПЛАВАЮЩАЯ ПАНЕЛЬКА КВИЗА ВНУТРИ КАРТОЧКИ (НЕ СДВИГАЕТ ТЕКСТ) */
+.card-quiz-panel {
+  position: absolute;
+  top: 18px;
+  right: 60px; /* Слева от значка в углу */
+  z-index: 20;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+  padding: 10px 14px;
+  width: 290px;
+  max-width: calc(100% - 90px);
+}
+
+.card-quiz-panel__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 11px;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+
+.card-quiz-word-preview {
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--acro-accent);
+  min-height: 18px;
+  letter-spacing: 0.08em;
+  margin-bottom: 8px;
+}
+
+.card-quiz-panel__actions {
+  display: flex;
+  gap: 6px;
+}
+
+.quiz-btn {
+  flex: 1;
+  padding: 4px 6px;
+  font-size: 11px;
+  font-family: var(--sans);
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--text);
+  cursor: pointer;
+  transition: all 120ms ease;
+  text-align: center;
+}
+
+.quiz-btn:hover {
+  border-color: var(--text);
+}
+
+.card-quiz-panel__msg {
+  margin-top: 8px;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.card-quiz-panel__msg.is-warning {
+  color: var(--acro-accent);
+}
+
+/* ИНТЕРАКТИВНЫЕ БУКВЫ — СТРОГО INLINE БЕЗ СМЕЩЕНИЙ */
+.is-obscured {
+  filter: blur(8px);
+  user-select: none;
+  pointer-events: none;
+  opacity: 0.38;
+  transition: filter 250ms ease, opacity 250ms ease;
+}
+
+.quiz-char {
+  display: inline;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+  border-radius: 2px;
+  transition: background-color 100ms ease, color 100ms ease;
+}
+
+.quiz-char:hover {
+  background-color: color-mix(in oklab, var(--text) 16%, transparent);
+}
+
+.quiz-char.is-selected {
+  background-color: #171717 !important;
+  color: #ffffff !important;
+}
+
+.quiz-char.is-wrong {
+  background-color: var(--acro-wrong-bg) !important;
+  color: #ffffff !important;
+}
+
+.quiz-char.is-revealed {
+  background-color: var(--acro-accent) !important;
+  color: #ffffff !important;
+}
+
+/* КНОПКА СЛЕДУЮЩЕЙ ЗАГАДКИ В КВИЗЕ */
+.quiz-footer-actions {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 8px;
+}
+
+.museum-button--next {
+  background: var(--text);
+  color: var(--bg);
+  border-color: var(--text);
+  font-weight: 500;
+  padding: 10px 20px;
+}
+
+.museum-button--next:hover {
+  opacity: 0.9;
+}
+
+/* ---------------------------------------------------------
+   МОДАЛЬНОЕ ОКНО РЕЗУЛЬТАТОВ КВИЗА
+   --------------------------------------------------------- */
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: rgba(23, 23, 23, 0.85);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.modal-card {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  padding: 40px 32px;
+  max-width: 480px;
+  width: 100%;
+  text-align: center;
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.3);
+}
+
+.modal-card__icon {
+  font-size: 48px;
+  margin-bottom: 12px;
+}
+
+.modal-card__title {
+  margin: 0 0 12px;
+  font-family: var(--serif);
+  font-size: 26px;
+  font-weight: 500;
+  color: var(--text);
+}
+
+.modal-card__text {
+  margin: 0 0 28px;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.modal-card__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.museum-button {
+  min-height: 38px;
+  padding: 8px 14px;
+  border: 1px solid var(--line);
+  background: #ffffff;
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 120ms ease;
+}
+
+.museum-button:hover {
+  border-color: var(--text);
+}
+
+/* CONTRIBUTION BANNER */
+
+.museum-contribute-section {
+  margin-top: 60px;
+}
+
+.museum-contribute-banner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 14px 18px;
+  border: 1px dashed var(--line);
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.museum-contribute-banner a {
+  font-weight: 500;
+  color: var(--text);
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 600px) {
+  .acro-card {
+    padding: 22px 18px;
+  }
+  .card-quiz-panel {
+    position: static;
+    width: 100%;
+    max-width: 100%;
+    margin-bottom: 20px;
+  }
+  .toolbar-primary,
+  .toolbar-filters {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .search-box input {
+    width: 100%;
+  }
+  .reg-detail-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+}
