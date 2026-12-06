@@ -1,5 +1,5 @@
 /* =========================================================
-   ACROSTICS MUSEUM — LOGIC, MODES & 5-STEP QUIZ CAROUSEL
+   ACROSTICS MUSEUM — LOGIC, CSV EXPORT, TRUNCATION & QUIZ
    ========================================================= */
 
 const STATUS_ICONS = {
@@ -20,14 +20,14 @@ const ALIASES = {
     paragraph: "Первые буквы абзацев / строк"
   },
   genre: {
-    fiction: "Художественная литература",
-    journalism: "Журналистика и медиа",
+    fiction: "Худ. литература",
+    journalism: "Медиа",
     poetry: "Поэзия",
     other: "Другое"
   },
   medium: {
-    paper: "Печатное издание",
-    online: "Интернет-публикация"
+    paper: "Печать",
+    online: "Сеть"
   },
   language: {
     ru: "Русский",
@@ -38,6 +38,7 @@ const ALIASES = {
   },
   labels: {
     acrostic: "Акростих",
+    full_acrostic: "Полный текст акростиха",
     type: "Замысел автора",
     level: "Уровень шифра",
     title: "Источник",
@@ -65,20 +66,20 @@ let currentView = "table"; // "table" | "cards" | "quiz"
 let activeFilter = "all";
 let searchQuery = "";
 
-// Табличная сортировка
+// Сортировка таблицы
 let currentSort = {
   col: "acrostic",
   direction: "asc"
 };
 let openDetailRowId = null;
 
-// Квиз: состояние
+// Состояние квиза
 const QUIZ_LENGTH = 5;
 let quizState = {
   items: [],
   currentIndex: 0,
   score: 0,
-  results: [] // [{ solved: true/false }]
+  results: []
 };
 
 // DOM ELEMENTS
@@ -89,27 +90,17 @@ const quizView = document.getElementById("quiz-view");
 const quizCardSlot = document.getElementById("quiz-card-slot");
 const quizProgressLabel = document.getElementById("quiz-progress-label");
 const quizProgressDots = document.getElementById("quiz-progress-dots");
-const quizFooterActions = document.getElementById("quiz-footer-actions");
-const quizNextBtn = document.getElementById("quiz-next-btn");
 
 const viewTableBtn = document.getElementById("view-table-btn");
 const viewCardsBtn = document.getElementById("view-cards-btn");
 const viewQuizBtn = document.getElementById("view-quiz-btn");
 const introQuizLink = document.getElementById("intro-quiz-link");
+const downloadCsvBtn = document.getElementById("download-csv-btn");
 
 const toolbarFilters = document.getElementById("toolbar-filters");
 const filterChips = document.querySelectorAll(".filter-chips .chip");
 const searchInput = document.getElementById("search-input");
 const statusCounter = document.getElementById("status-counter");
-
-// Modal Elements
-const allSolvedModal = document.getElementById("all-solved-modal");
-const modalIcon = document.getElementById("modal-icon");
-const modalTitle = document.getElementById("modal-title");
-const modalText = document.getElementById("modal-text");
-const modalRetryBtn = document.getElementById("modal-retry-btn");
-const modalCardsBtn = document.getElementById("modal-cards-btn");
-const modalTableBtn = document.getElementById("modal-table-btn");
 
 /* =========================================================
    PARSER & SLUGIFY
@@ -165,10 +156,15 @@ function parseAcrostics(content) {
     const wordSlug = slugify(meta.acrostic) || "acrostic";
     const id = meta.id || `${authorSlug}-${wordSlug}-${authorNumber}`;
 
+    const rawAcrostic = meta.acrostic.trim();
+    const displayAcrostic = rawAcrostic.length > 15 ? rawAcrostic.slice(0, 15) + "…" : rawAcrostic;
+
     parsed.push({
       id,
-      acrostic: meta.acrostic.trim(),
-      length: meta.acrostic.trim().replace(/\s+/g, '').length,
+      acrostic: rawAcrostic,
+      displayAcrostic,
+      isTruncatedAcrostic: rawAcrostic.length > 15,
+      length: rawAcrostic.replace(/\s+/g, '').length,
       type: meta.type || "coincidence",
       level: meta.level || "sentence",
       title: meta.title || "Без названия",
@@ -216,7 +212,39 @@ function shuffle(array) {
 }
 
 /* =========================================================
-   РЕЖИМ 1: ТАБЛИЦА (REGISTRY TABLE)
+   ЭКСПОРТ В CSV
+   ========================================================= */
+
+function exportAllToCSV() {
+  const fields = [
+    "acrostic", "type", "level", "title", "author", "year",
+    "url", "url_note", "found_by", "genre", "medium", "language", "comment", "text"
+  ];
+
+  const rows = exhibits.map(item => {
+    return fields.map(field => {
+      let val = item[field] || "";
+      val = String(val).replace(/"/g, '""');
+      return `"${val}"`;
+    }).join(",");
+  });
+
+  const csvContent = "\uFEFF" + [fields.join(","), ...rows].join("\r\n");
+  const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.setAttribute("href", url);
+  link.setAttribute("download", "acrostics_kultkod.csv");
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(url);
+}
+
+downloadCsvBtn.addEventListener("click", exportAllToCSV);
+
+/* =========================================================
+   РЕЖИМ 1: ТАБЛИЦА
    ========================================================= */
 
 function sortTableData(items) {
@@ -246,38 +274,64 @@ function renderRegistry(items) {
     const icon = STATUS_ICONS[item.type] || "";
     const isExpanded = openDetailRowId === item.id;
 
-    // Основная строка таблицы
     const tr = document.createElement("tr");
     tr.className = `reg-row ${isExpanded ? "is-expanded" : ""}`;
     tr.dataset.id = item.id;
     tr.innerHTML = `
-      <td class="reg-word">${item.acrostic}</td>
-      <td class="mono">${item.length}</td>
+      <td class="reg-word" title="${item.acrostic}">${item.displayAcrostic}</td>
+      <td class="mono col-hide-mobile">${item.length}</td>
       <td style="text-align: center;">
         <span class="table-status-icon status--${item.type}" title="${alias("type", item.type)}">${icon}</span>
       </td>
-      <td>${alias("level", item.level)}</td>
+      <td class="col-hide-mobile">${alias("level", item.level)}</td>
       <td><strong>${item.title}</strong>${item.author !== ALIASES.defaults.author ? `<br><small style="color:var(--muted)">${item.author}</small>` : ""}</td>
-      <td class="mono">${item.year}</td>
+      <td class="mono col-hide-mobile">${item.year}</td>
     `;
 
-    // Выкатывающаяся мини-карточка под строкой
     const detailTr = document.createElement("tr");
     detailTr.className = "reg-detail-row";
     detailTr.id = `detail-${item.id}`;
     detailTr.hidden = !isExpanded;
 
     const formattedText = item.text.replace(/\[\[(.*?)\]\]/g, '<mark class="acro-letter">$1</mark>');
+    const isLongText = item.text.length > 600;
+
     const url = safeUrl(item.url);
     const linkHtml = url 
       ? `<a href="${url}" target="_blank" rel="noopener noreferrer">Открыть источник ↗</a>` 
       : ALIASES.defaults.urlText;
     const urlNote = item.url_note ? ` (${item.url_note})` : "";
 
+    // Примечание: если длинное, убираем под спойлер
+    let commentHtml = "";
+    if (item.comment) {
+      if (item.comment.length > 150) {
+        commentHtml = `
+          <div class="reg-detail-comment-row">
+            <details>
+              <summary>Раскрыть примечание ↓</summary>
+              <p style="margin:6px 0 0;">${item.comment}</p>
+            </details>
+          </div>
+        `;
+      } else {
+        commentHtml = `
+          <div class="reg-detail-comment-row">
+            <strong>Примечание:</strong> ${item.comment}
+          </div>
+        `;
+      }
+    }
+
     detailTr.innerHTML = `
       <td colspan="6">
         <div class="reg-detail-card">
-          <div class="reg-detail-text">${formattedText}</div>
+          <div class="reg-detail-text-wrap">
+            <div class="reg-detail-text ${isLongText ? 'is-truncated' : ''}" id="text-${item.id}">
+              ${formattedText}
+            </div>
+            ${isLongText ? `<button class="expand-text-btn" data-target="text-${item.id}" type="button">Раскрыть оставшуюся часть ↓</button>` : ""}
+          </div>
           
           <div class="reg-detail-grid">
             <div class="reg-detail-col">
@@ -294,9 +348,21 @@ function renderRegistry(items) {
             </div>
           </div>
 
+          ${commentHtml}
         </div>
       </td>
     `;
+
+    // Кнопка разворачивания длинного текста
+    const expandBtn = detailTr.querySelector(".expand-text-btn");
+    if (expandBtn) {
+      expandBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const target = detailTr.querySelector(`#${expandBtn.dataset.target}`);
+        target.classList.remove("is-truncated");
+        expandBtn.remove();
+      });
+    }
 
     tr.addEventListener("click", () => {
       const willOpen = detailTr.hidden;
@@ -340,7 +406,7 @@ document.querySelectorAll(".registry-table th.sortable").forEach(th => {
 });
 
 /* =========================================================
-   РЕЖИМ 2: КАРТОЧКИ (СПОКОЙНОЕ ЧТЕНИЕ ВСЕХ НАХОДОК)
+   РЕЖИМ 2: КАРТОЧКИ
    ========================================================= */
 
 function buildMetaHtml(item) {
@@ -352,6 +418,7 @@ function buildMetaHtml(item) {
 
   return `
     <dl class="acro-card__meta">
+      ${item.isTruncatedAcrostic ? `<dt>${ALIASES.labels.full_acrostic}</dt><dd><strong>${item.acrostic}</strong></dd>` : ""}
       <dt>${ALIASES.labels.level}</dt><dd>${alias("level", item.level)}</dd>
       <dt>${ALIASES.labels.title}</dt><dd>${item.title}</dd>
       <dt>${ALIASES.labels.author}</dt><dd>${item.author}</dd>
@@ -381,7 +448,7 @@ function renderCards(items) {
       <span class="acro-card__corner-icon status--${item.type}" title="${alias("type", item.type)}">${icon}</span>
 
       <header class="acro-card__header">
-        <h2 class="acro-card__word">${item.acrostic}</h2>
+        <h2 class="acro-card__word" title="${item.acrostic}">${item.displayAcrostic}</h2>
         <p class="acro-card__subhead">
           <strong>${item.title}</strong> — ${item.author} 
           <span class="status-desc">(${alias("type", item.type)})</span>
@@ -400,11 +467,14 @@ function renderCards(items) {
 }
 
 /* =========================================================
-   РЕЖИМ 3: КВИЗ (КАРУСЕЛЬ ИЗ 5 СЛУЧАЙНЫХ ШИФРОВ)
+   РЕЖИМ 3: КВИЗ (КАРУСЕЛЬ ИЗ 5 ШИФРОВ)
    ========================================================= */
 
 function startQuiz() {
-  const pool = exhibits.length > 0 ? exhibits : currentDisplayList;
+  // Фильтруем: исключаем шифры длиннее 15 символов
+  const pool = (exhibits.length > 0 ? exhibits : currentDisplayList)
+    .filter(item => item.acrostic.replace(/\s+/g, '').length <= 15);
+
   quizState.items = shuffle(pool).slice(0, QUIZ_LENGTH);
   quizState.currentIndex = 0;
   quizState.score = 0;
@@ -419,12 +489,13 @@ function renderQuizStep() {
 
   quizProgressLabel.textContent = `Загадка ${quizState.currentIndex + 1} из ${QUIZ_LENGTH}`;
 
-  // Обновляем точки прогресса
+  // Обновляем индикаторы-точки
   quizProgressDots.innerHTML = quizState.items.map((_, i) => {
     let stateClass = "";
-    if (i === quizState.currentIndex) stateClass = "is-current";
-    else if (quizState.results[i] !== undefined) {
+    if (quizState.results[i] !== undefined) {
       stateClass = quizState.results[i].solved ? "is-solved" : "is-failed";
+    } else if (i === quizState.currentIndex) {
+      stateClass = "is-current";
     }
     return `<span class="quiz-dot ${stateClass}"></span>`;
   }).join("");
@@ -438,27 +509,27 @@ function renderQuizStep() {
       <span class="acro-card__corner-icon status--${item.type}" title="${alias("type", item.type)}">${icon}</span>
 
       <div class="card-quiz-panel">
+        <div class="card-quiz-instruction">Буквы в тексте кликабельны — нажимайте на них, чтобы собрать шифр</div>
         <div class="card-quiz-panel__header">
-          <span>Квиз: <strong>${targetCount} букв</strong></span>
+          <span>Слово: <strong>${targetCount} букв</strong></span>
           <span class="card-quiz-counter">0 / ${targetCount}</span>
         </div>
         <div class="card-quiz-word-preview" aria-live="polite">Слово: —</div>
         <div class="card-quiz-panel__actions">
           <button class="quiz-btn quiz-btn--check" type="button">Проверить</button>
-          <button class="quiz-btn quiz-btn--reset" type="button">Сбросить</button>
+          <button class="quiz-btn quiz-btn--reset" type="button">Сбросить выбор</button>
           <button class="quiz-btn quiz-btn--giveup" type="button">Сдаться</button>
         </div>
         <div class="card-quiz-panel__msg" role="alert"></div>
       </div>
 
-      <header class="acro-card__header is-obscured">
-        <h2 class="acro-card__word">${item.acrostic}</h2>
+      <header class="acro-card__header is-obscured" id="quiz-header">
+        <h2 class="acro-card__word">${item.displayAcrostic}</h2>
         <p class="acro-card__subhead">
           <strong>${item.title}</strong> — ${item.author} 
           <span class="status-desc">(${alias("type", item.type)})</span>
         </p>
 
-        <!-- Блок статуса и кнопки перехода -->
         <div class="acro-card__outcome" id="quiz-card-outcome" hidden>
           <div class="acro-solved-banner" id="quiz-solved-banner" hidden>✓ Дело раскрыто</div>
           <div class="acro-failed-banner" id="quiz-failed-banner" hidden>¯\\_(ツ)_/¯ Не разгадано</div>
@@ -493,7 +564,7 @@ function setupQuizCardInteraction(card, item, textArea) {
   const resetBtn = card.querySelector(".quiz-btn--reset");
   const giveupBtn = card.querySelector(".quiz-btn--giveup");
 
-  const headerEl = card.querySelector(".acro-card__header");
+  const headerEl = card.querySelector("#quiz-header");
   const metaWrapEl = card.querySelector(".acro-card__meta-wrap");
   const quizPanel = card.querySelector(".card-quiz-panel");
 
@@ -502,7 +573,6 @@ function setupQuizCardInteraction(card, item, textArea) {
   const failedBanner = card.querySelector("#quiz-failed-banner");
   const nextBtn = card.querySelector("#quiz-next-inline-btn");
 
-  // Разбиваем текст строго inline
   const fragment = document.createDocumentFragment();
   let charIndex = 0;
   const parts = item.text.split(/(\[\[[^\]]+\]\])/g);
@@ -575,6 +645,12 @@ function setupQuizCardInteraction(card, item, textArea) {
     quizState.results[quizState.currentIndex] = { solved, item };
     if (solved) quizState.score++;
 
+    // Мгновенно обновляем цвет текущей точки
+    const currentDot = quizProgressDots.children[quizState.currentIndex];
+    if (currentDot) {
+      currentDot.className = `quiz-dot ${solved ? 'is-solved' : 'is-failed'}`;
+    }
+
     headerEl.classList.remove("is-obscured");
     metaWrapEl.classList.remove("is-obscured");
     quizPanel.remove();
@@ -586,7 +662,11 @@ function setupQuizCardInteraction(card, item, textArea) {
       failedBanner.hidden = false;
     }
 
-    // Обработчик кнопки перехода (защита от 6-й карточки)
+    // Возвращаем читателя к заголовку с плашкой
+    setTimeout(() => {
+      headerEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }, 120);
+
     nextBtn.onclick = () => {
       if (quizState.currentIndex < QUIZ_LENGTH - 1) {
         quizState.currentIndex++;
@@ -677,7 +757,6 @@ function setupQuizCardInteraction(card, item, textArea) {
   });
 }
 
-// ВЫВОД ИТОГОВ КВИЗА НА МЕСТЕ КАРТОЧКИ
 function showQuizResults() {
   const score = quizState.score;
   let icon = "🏆";
@@ -702,7 +781,6 @@ function showQuizResults() {
     text = "Вы не разгадали ни одного шифра, а кто сказал, что будет легко?.. Попробуйте еще раз!";
   }
 
-  // Список слов с галочками и крестиками
   const summaryListHtml = quizState.results.map(res => `
     <li class="quiz-result-item ${res.solved ? 'is-win' : 'is-fail'}">
       <span class="res-icon">${res.solved ? '✓' : '✗'}</span>
@@ -755,7 +833,6 @@ function setView(view) {
   cardsContainer.hidden = view !== "cards";
   quizView.hidden = view !== "quiz";
 
-  // Панель фильтров и поиска не нужна в режиме квиза
   toolbarFilters.hidden = view === "quiz";
 
   if (view === "table") {
@@ -820,7 +897,6 @@ searchInput.addEventListener("input", (e) => {
   applyFilters();
 });
 
-
 /* =========================================================
    INIT
    ========================================================= */
@@ -834,6 +910,7 @@ async function init() {
     updateCounters();
     
     currentDisplayList = [...exhibits];
+    applyFilters();
     setView("table");
   } catch (err) {
     console.error("Ошибка загрузки acrostics.md:", err);

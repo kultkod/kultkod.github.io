@@ -15,15 +15,38 @@
 }
 
 /* ---------------------------------------------------------
-   INTRO & DISCLOSURES
+   INTRO & LEGEND
    --------------------------------------------------------- */
 
 .museum-intro {
   margin-top: 30px;
 }
 
+.status-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin: 18px 0 22px;
+  padding: 10px 14px;
+  background: color-mix(in oklab, var(--line) 20%, #fff);
+  border: 1px solid var(--line);
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legend-icon {
+  font-weight: 700;
+  font-size: 14px;
+}
+
 .museum-notes {
-  margin: 24px 0 0;
+  margin: 20px 0 0;
   padding: 14px 18px;
   background: color-mix(in oklab, var(--bg) 60%, #fff);
   border: 1px solid var(--line);
@@ -71,15 +94,15 @@
   position: sticky;
   top: 50px;
   z-index: 40;
-  margin: 44px 0 28px;
-  padding: 14px 0;
+  margin: 40px 0 26px;
+  padding: 12px 0;
   background: color-mix(in oklab, var(--bg) 95%, transparent);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--line);
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 12px;
 }
 
 .toolbar-primary {
@@ -87,7 +110,7 @@
   justify-content: space-between;
   align-items: center;
   flex-wrap: wrap;
-  gap: 16px;
+  gap: 14px;
 }
 
 .view-switch {
@@ -117,7 +140,6 @@
   font-weight: 500;
 }
 
-/* ВЫДЕЛЕННАЯ КНОПКА КВИЗА */
 .tool-btn--quiz {
   border-left: 1px solid var(--line);
   font-weight: 500;
@@ -134,12 +156,33 @@
   color: #ffffff;
 }
 
+.toolbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.csv-download-btn {
+  padding: 5px 10px;
+  border: 1px solid var(--line);
+  background: #ffffff;
+  font-family: var(--sans);
+  font-size: 11px;
+  color: var(--muted);
+  cursor: pointer;
+  border-radius: 2px;
+  transition: all 120ms ease;
+}
+
+.csv-download-btn:hover {
+  color: var(--text);
+  border-color: var(--text);
+}
+
 .toolbar-status-count {
   font-size: 12px;
   color: var(--muted2);
 }
-
-/* FILTERS & SEARCH */
 
 .toolbar-filters {
   display: flex;
@@ -210,12 +253,11 @@
   text-align: left;
 }
 
-/* ЗАКРЕПЛЕННЫЕ ЗАГОЛОВКИ ТАБЛИЦЫ */
 .registry-table th {
   position: sticky;
   top: 0;
   z-index: 10;
-  padding: 10px 14px;
+  padding: 10px 12px;
   background: #f0f0eb;
   border-bottom: 1px solid var(--line);
   font-family: var(--sans);
@@ -239,11 +281,11 @@
 .sort-arrow {
   display: inline-block;
   font-size: 9px;
-  margin-left: 4px;
+  margin-left: 3px;
 }
 
 .registry-table td {
-  padding: 12px 14px;
+  padding: 11px 12px;
   border-bottom: 1px solid var(--line);
   vertical-align: baseline;
 }
@@ -268,7 +310,6 @@
   text-transform: uppercase;
 }
 
-/* ПИКТОГРАММЫ СТАТУСА В ТАБЛИЦЕ */
 .table-status-icon {
   display: inline-block;
   font-size: 15px;
@@ -296,7 +337,7 @@
 }
 
 .reg-detail-card {
-  padding: 24px 28px;
+  padding: 22px 24px;
   animation: slideDown 150ms ease-out;
 }
 
@@ -305,21 +346,48 @@
   to { opacity: 1; transform: translateY(0); }
 }
 
+.reg-detail-text-wrap {
+  margin-bottom: 16px;
+  max-width: 680px;
+}
+
 .reg-detail-text {
   font-family: var(--serif);
   font-size: 15px;
   line-height: 1.75;
   color: var(--text);
-  white-space: pre-line; /* Сохраняет переносы строк в стихах */
-  max-width: 680px;
+  white-space: pre-line;
 }
 
-/* ТРИ РАВНЫХ КОЛОНКИ ДЛЯ МЕТАДАННЫХ */
+/* Приглушение и обрезка длинного текста */
+.reg-detail-text.is-truncated {
+  max-height: 220px;
+  overflow: hidden;
+  position: relative;
+  mask-image: linear-gradient(to bottom, black 65%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, black 65%, transparent 100%);
+}
+
+.expand-text-btn {
+  margin-top: 6px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--acro-accent);
+  font-family: var(--sans);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Сетка из трех колонок */
 .reg-detail-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 16px 20px;
-  margin-top: 20px;
+  gap: 14px 18px;
+  margin-top: 14px;
   padding-top: 14px;
   border-top: 1px dotted var(--line);
   font-size: 12px;
@@ -345,6 +413,22 @@
   color: var(--text);
 }
 
+/* Строка примечания */
+.reg-detail-comment-row {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px dotted var(--line);
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.reg-detail-comment-row details summary {
+  cursor: pointer;
+  color: var(--text);
+  font-weight: 500;
+}
+
 /* ---------------------------------------------------------
    КАРТОЧКИ (EXHIBIT CARDS)
    --------------------------------------------------------- */
@@ -357,32 +441,32 @@
 
 .acro-card {
   position: relative;
-  padding: 32px 32px 28px;
+  padding: 30px 32px 28px;
   background: var(--acro-card-bg);
   border: 1px solid var(--line);
 }
 
-/* ПИКТОГРАММА СТАТУСА В ПРАВОМ ВЕРХНЕМ УГЛУ */
 .acro-card__corner-icon {
   position: absolute;
   top: 28px;
   right: 28px;
-  font-size: 18px; /* Примерно в 2 раза меньше заголовка */
+  font-size: 18px;
   line-height: 1;
   user-select: none;
   cursor: help;
+  z-index: 5;
 }
 
 .acro-card__header {
-  margin-bottom: 24px;
-  padding-right: 40px; /* Отступ под значок в углу */
+  margin-bottom: 22px;
+  padding-right: 48px;
   transition: filter 200ms ease;
 }
 
 .acro-card__word {
   margin: 0;
   font-family: var(--serif);
-  font-size: clamp(30px, 4.2vw, 42px);
+  font-size: clamp(28px, 4vw, 40px);
   font-weight: 500;
   line-height: 1.1;
   letter-spacing: -0.01em;
@@ -406,12 +490,11 @@
   font-size: 12px;
 }
 
-/* БЛОК СТАТУСА РАЗГАДКИ + КНОПКА СЛЕДУЮЩЕГО ШАГА */
 .acro-card__outcome {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: 10px;
   margin-top: 14px;
 }
 
@@ -422,9 +505,9 @@
   background: var(--acro-correct-bg);
   color: #ffffff;
   font-family: var(--sans);
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
   border-radius: 2px;
 }
@@ -433,7 +516,7 @@
   display: inline-flex;
   align-items: center;
   padding: 6px 14px;
-  background: #6f6f6a;
+  background: #60605c;
   color: #ffffff;
   font-family: var(--mono);
   font-size: 13px;
@@ -441,15 +524,14 @@
   border-radius: 2px;
 }
 
-/* Кнопка "Следующая загадка" рядом с плашкой */
 .quiz-next-inline-btn {
   padding: 6px 16px;
   background: var(--text);
   color: var(--bg);
   border: 1px solid var(--text);
   font-family: var(--sans);
-  font-size: 13px;
-  font-weight: 500;
+  font-size: 12px;
+  font-weight: 600;
   cursor: pointer;
   border-radius: 2px;
   transition: opacity 120ms ease;
@@ -459,97 +541,13 @@
   opacity: 0.88;
 }
 
-/* Подсказка об уровнях */
-.quiz-hint-box {
-  padding: 12px 16px;
-  background: #ffffff;
-  border: 1px solid var(--line);
-  font-size: 13px;
-  line-height: 1.5;
-  color: var(--text);
-}
-
-/* ЭКРАН РЕЗУЛЬТАТОВ КВИЗА (ВМЕСТО КАРТОЧКИ) */
-.quiz-result-card {
-  padding: 36px 32px;
-  background: var(--acro-card-bg);
-  border: 1px solid var(--line);
-  text-align: center;
-}
-
-.quiz-result-card__icon {
-  font-size: 44px;
-  margin-bottom: 8px;
-}
-
-.quiz-result-card__title {
-  margin: 0 0 10px;
-  font-family: var(--serif);
-  font-size: 28px;
-  font-weight: 500;
-}
-
-.quiz-result-card__text {
-  margin: 0 auto 24px;
-  max-width: 540px;
-  font-size: 15px;
-  line-height: 1.6;
-  color: var(--muted);
-}
-
-.quiz-result-summary {
-  list-style: none;
-  padding: 0;
-  margin: 0 auto 28px;
-  max-width: 500px;
-  text-align: left;
-  border-top: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
-}
-
-.quiz-result-item {
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-  padding: 10px 4px;
-  font-size: 14px;
-  border-bottom: 1px dotted var(--line);
-}
-
-.quiz-result-item:last-child {
-  border-bottom: none;
-}
-
-.quiz-result-item .res-icon {
-  font-family: var(--mono);
-  font-weight: 700;
-  font-size: 15px;
-  flex-shrink: 0;
-}
-
-.quiz-result-item.is-win .res-icon {
-  color: var(--acro-correct-bg);
-}
-
-.quiz-result-item.is-fail .res-icon {
-  color: var(--acro-wrong-bg);
-}
-
-.quiz-result-actions {
-  display: flex;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-
-/* ТЕКСТ КАРТОЧКИ */
 .acro-card__text {
   max-width: 620px;
   font-family: var(--serif);
   font-size: 16px;
   line-height: 1.8;
   color: var(--text);
-  white-space: pre-line; /* Сохраняет переносы строк в стихах */
+  white-space: pre-line;
   overflow-wrap: break-word;
 }
 
@@ -570,8 +568,8 @@
 }
 
 .acro-card__meta-wrap {
-  margin-top: 32px;
-  padding-top: 18px;
+  margin-top: 30px;
+  padding-top: 16px;
   border-top: 1px solid var(--line);
   transition: filter 200ms ease;
 }
@@ -596,13 +594,22 @@
 }
 
 /* ---------------------------------------------------------
-   КВИЗ (QUIZ CAROUSEL)
+   КВИЗ (QUIZ VIEW & PANEL)
    --------------------------------------------------------- */
 
 .quiz-container {
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 20px;
+}
+
+.quiz-hint-box {
+  padding: 12px 16px;
+  background: #ffffff;
+  border: 1px solid var(--line);
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text);
 }
 
 .quiz-header-bar {
@@ -640,27 +647,34 @@
 }
 
 .quiz-dot.is-solved {
-  background: var(--acro-correct-bg);
-  border-color: var(--acro-correct-bg);
+  background: var(--acro-correct-bg) !important;
+  border-color: var(--acro-correct-bg) !important;
 }
 
 .quiz-dot.is-failed {
-  background: var(--muted2);
-  border-color: var(--muted2);
+  background: #888884 !important;
+  border-color: #888884 !important;
 }
 
-/* ПЛАВАЮЩАЯ ПАНЕЛЬКА КВИЗА ВНУТРИ КАРТОЧКИ (НЕ СДВИГАЕТ ТЕКСТ) */
+/* ПАНЕЛЬ КВИЗА ВНУТРИ КАРТОЧКИ */
 .card-quiz-panel {
   position: absolute;
   top: 18px;
-  right: 60px; /* Слева от значка в углу */
+  right: 60px;
   z-index: 20;
   background: var(--bg);
   border: 1px solid var(--line);
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
   padding: 10px 14px;
-  width: 290px;
+  width: 310px;
   max-width: calc(100% - 90px);
+}
+
+.card-quiz-instruction {
+  font-size: 10px;
+  color: var(--muted);
+  margin-bottom: 6px;
+  line-height: 1.35;
 }
 
 .card-quiz-panel__header {
@@ -715,7 +729,7 @@
   color: var(--acro-accent);
 }
 
-/* ИНТЕРАКТИВНЫЕ БУКВЫ — СТРОГО INLINE БЕЗ СМЕЩЕНИЙ */
+/* ИНТЕРАКТИВНЫЕ БУКВЫ */
 .is-obscured {
   filter: blur(8px);
   user-select: none;
@@ -752,75 +766,76 @@
   color: #ffffff !important;
 }
 
-/* КНОПКА СЛЕДУЮЩЕЙ ЗАГАДКИ В КВИЗЕ */
-.quiz-footer-actions {
-  display: flex;
-  justify-content: flex-end;
-  padding-top: 8px;
-}
-
-.museum-button--next {
-  background: var(--text);
-  color: var(--bg);
-  border-color: var(--text);
-  font-weight: 500;
-  padding: 10px 20px;
-}
-
-.museum-button--next:hover {
-  opacity: 0.9;
-}
-
-/* ---------------------------------------------------------
-   МОДАЛЬНОЕ ОКНО РЕЗУЛЬТАТОВ КВИЗА
-   --------------------------------------------------------- */
-
-.modal-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 9999;
-  background: rgba(23, 23, 23, 0.85);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 24px;
-}
-
-.modal-card {
-  background: var(--bg);
+/* ЭКРАН ИТОГОВ КВИЗА */
+.quiz-result-card {
+  padding: 36px 30px;
+  background: var(--acro-card-bg);
   border: 1px solid var(--line);
-  padding: 40px 32px;
-  max-width: 480px;
-  width: 100%;
   text-align: center;
-  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.3);
 }
 
-.modal-card__icon {
-  font-size: 48px;
-  margin-bottom: 12px;
+.quiz-result-card__icon {
+  font-size: 44px;
+  margin-bottom: 8px;
 }
 
-.modal-card__title {
-  margin: 0 0 12px;
+.quiz-result-card__title {
+  margin: 0 0 10px;
   font-family: var(--serif);
-  font-size: 26px;
+  font-size: 28px;
   font-weight: 500;
-  color: var(--text);
 }
 
-.modal-card__text {
-  margin: 0 0 28px;
+.quiz-result-card__text {
+  margin: 0 auto 24px;
+  max-width: 520px;
   font-size: 15px;
   line-height: 1.6;
   color: var(--muted);
 }
 
-.modal-card__actions {
+.quiz-result-summary {
+  list-style: none;
+  padding: 0;
+  margin: 0 auto 28px;
+  max-width: 520px;
+  text-align: left;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.quiz-result-item {
   display: flex;
-  flex-direction: column;
+  align-items: baseline;
+  gap: 12px;
+  padding: 11px 4px;
+  font-size: 14px;
+  border-bottom: 1px dotted var(--line);
+}
+
+.quiz-result-item:last-child {
+  border-bottom: none;
+}
+
+.quiz-result-item .res-icon {
+  font-family: var(--mono);
+  font-weight: 700;
+  font-size: 16px;
+  flex-shrink: 0;
+}
+
+.quiz-result-item.is-win .res-icon {
+  color: var(--acro-correct-bg);
+}
+
+.quiz-result-item.is-fail .res-icon {
+  color: var(--acro-wrong-bg);
+}
+
+.quiz-result-actions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
   gap: 10px;
 }
 
@@ -843,8 +858,6 @@
   border-color: var(--text);
 }
 
-/* CONTRIBUTION BANNER */
-
 .museum-contribute-section {
   margin-top: 60px;
 }
@@ -866,28 +879,59 @@
   color: var(--text);
 }
 
-/* RESPONSIVE */
+/* ---------------------------------------------------------
+   МОБИЛЬНАЯ ВЕРСИЯ (КОМПАКТНАЯ ТАБЛИЦА И КАРТОЧКИ)
+   --------------------------------------------------------- */
 
-@media (max-width: 600px) {
-  .acro-card {
-    padding: 22px 18px;
+@media (max-width: 640px) {
+  /* Прячем второстепенные колонки в таблице */
+  .col-hide-mobile {
+    display: none !important;
   }
+
+  .registry-table th,
+  .registry-table td {
+    padding: 10px 8px;
+  }
+
+  .reg-detail-grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .acro-card {
+    padding: 20px 18px;
+  }
+
+  /* Закрепляем панель квиза вверху экрана */
   .card-quiz-panel {
-    position: static;
+    position: sticky;
+    top: 50px;
+    right: auto;
     width: 100%;
     max-width: 100%;
-    margin-bottom: 20px;
+    margin-bottom: 16px;
+    z-index: 30;
   }
+
+  .acro-card__corner-icon {
+    top: 16px;
+    right: 16px;
+    font-size: 16px;
+  }
+
   .toolbar-primary,
   .toolbar-filters {
     flex-direction: column;
     align-items: flex-start;
   }
+
   .search-box input {
     width: 100%;
   }
-  .reg-detail-grid {
+
+  .acro-card__meta {
     grid-template-columns: 1fr;
-    gap: 12px;
+    gap: 4px;
   }
 }
