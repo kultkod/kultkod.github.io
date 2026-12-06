@@ -1,5 +1,6 @@
 /* =========================================================
-   ACROSTICS MUSEUM — LOGIC, CSV EXPORT, TRUNCATION & QUIZ
+   ACROSTICS MUSEUM
+   Парсер, таблица, карточки, квиз, CSV и ссылки на экспонаты
    ========================================================= */
 
 const STATUS_ICONS = {
@@ -14,21 +15,25 @@ const ALIASES = {
     probable: "Возможен",
     coincidence: "Случайное совпадение"
   },
+
   level: {
     word: "Каждое слово",
     sentence: "Первые буквы предложений",
     paragraph: "Первые буквы абзацев / строк"
   },
+
   genre: {
     fiction: "Худ. литература",
     journalism: "Медиа",
     poetry: "Поэзия",
     other: "Другое"
   },
+
   medium: {
     paper: "Печать",
     online: "Сеть"
   },
+
   language: {
     ru: "Русский",
     en: "Английский",
@@ -36,6 +41,7 @@ const ALIASES = {
     de: "Немецкий",
     other: "Другой"
   },
+
   labels: {
     acrostic: "Акростих",
     full_acrostic: "Полный текст акростиха",
@@ -51,11 +57,12 @@ const ALIASES = {
     language: "Язык",
     comment: "Примечание"
   },
+
   defaults: {
     author: "Автор не указан",
     year: "Год не указан",
     urlText: "Источник не указан",
-    found_by: "acrofinder",
+    found_by: "",
     language: "ru"
   }
 };
@@ -66,15 +73,16 @@ let currentView = "table"; // "table" | "cards" | "quiz"
 let activeFilter = "all";
 let searchQuery = "";
 
-// Сортировка таблицы
 let currentSort = {
   col: "acrostic",
   direction: "asc"
 };
+
 let openDetailRowId = null;
 
 // Состояние квиза
 const QUIZ_LENGTH = 5;
+
 let quizState = {
   items: [],
   currentIndex: 0,
@@ -82,7 +90,11 @@ let quizState = {
   results: []
 };
 
-// DOM ELEMENTS
+
+/* =========================================================
+   DOM ELEMENTS
+   ========================================================= */
+
 const registryView = document.getElementById("registry-view");
 const registryBody = document.getElementById("registry-body");
 const cardsContainer = document.getElementById("exhibition-view");
@@ -97,10 +109,12 @@ const viewQuizBtn = document.getElementById("view-quiz-btn");
 const introQuizLink = document.getElementById("intro-quiz-link");
 const downloadCsvBtn = document.getElementById("download-csv-btn");
 
+const toolbar = document.querySelector(".museum-toolbar");
 const toolbarFilters = document.getElementById("toolbar-filters");
 const filterChips = document.querySelectorAll(".filter-chips .chip");
 const searchInput = document.getElementById("search-input");
 const statusCounter = document.getElementById("status-counter");
+
 
 /* =========================================================
    PARSER & SLUGIFY
@@ -127,28 +141,44 @@ function slugify(value) {
 }
 
 function parseAcrostics(content) {
-  const blocks = content.replace(/\r\n?/g, "\n").split(/^\s*===\s*$/m).filter(Boolean);
+  const blocks = content
+    .replace(/\r\n?/g, "\n")
+    .split(/^\s*===\s*$/m)
+    .filter(Boolean);
+
   const parsed = [];
   const authorCounts = new Map();
 
   blocks.forEach(block => {
-    const match = block.trim().match(/^---[ \t]*\n([\s\S]*?)\n---[ \t]*\n([\s\S]*)$/);
+    const match = block.trim().match(
+      /^---[ \t]*\n([\s\S]*?)\n---[ \t]*\n([\s\S]*)$/
+    );
+
     if (!match) return;
 
     const meta = {};
+
     match[1].split("\n").forEach(line => {
       const sep = line.indexOf(":");
+
       if (sep !== -1) {
         const k = line.slice(0, sep).trim();
         const v = line.slice(sep + 1).trim();
+
         if (k) meta[k] = v;
       }
     });
 
     const text = match[2].trim();
-    if (!meta.acrostic || !meta.type || !meta.level || !meta.title || !text) return;
 
-    const authorKey = (meta.author || meta.source || "anon").trim().toLowerCase();
+    if (!meta.acrostic || !meta.type || !meta.level || !meta.title || !text) {
+      return;
+    }
+
+    const authorKey = (meta.author || meta.source || "anon")
+      .trim()
+      .toLowerCase();
+
     const authorNumber = (authorCounts.get(authorKey) || 0) + 1;
     authorCounts.set(authorKey, authorNumber);
 
@@ -157,14 +187,17 @@ function parseAcrostics(content) {
     const id = meta.id || `${authorSlug}-${wordSlug}-${authorNumber}`;
 
     const rawAcrostic = meta.acrostic.trim();
-    const displayAcrostic = rawAcrostic.length > 15 ? rawAcrostic.slice(0, 15) + "…" : rawAcrostic;
+
+    const displayAcrostic = rawAcrostic.length > 15
+      ? rawAcrostic.slice(0, 15) + "…"
+      : rawAcrostic;
 
     parsed.push({
       id,
       acrostic: rawAcrostic,
       displayAcrostic,
       isTruncatedAcrostic: rawAcrostic.length > 15,
-      length: rawAcrostic.replace(/\s+/g, '').length,
+      length: rawAcrostic.replace(/\s+/g, "").length,
       type: meta.type || "coincidence",
       level: meta.level || "sentence",
       title: meta.title || "Без названия",
@@ -175,14 +208,17 @@ function parseAcrostics(content) {
       found_by: meta.found_by || ALIASES.defaults.found_by,
       genre: meta.genre || "other",
       medium: meta.medium || "online",
+      language: meta.language || ALIASES.defaults.language,
       comment: meta.comment || "",
       text
     });
   });
 
   const ids = new Set();
+
   return parsed.filter(item => {
     if (ids.has(item.id)) return false;
+
     ids.add(item.id);
     return true;
   });
@@ -194,9 +230,13 @@ function alias(field, value) {
 
 function safeUrl(value) {
   if (!value) return null;
+
   try {
     const url = new URL(value, window.location.href);
-    return ["http:", "https:"].includes(url.protocol) ? url.href : null;
+
+    return ["http:", "https:"].includes(url.protocol)
+      ? url.href
+      : null;
   } catch {
     return null;
   }
@@ -204,12 +244,15 @@ function safeUrl(value) {
 
 function shuffle(array) {
   const arr = [...array];
+
   for (let i = arr.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
     [arr[i], arr[j]] = [arr[j], arr[i]];
   }
+
   return arr;
 }
+
 
 /* =========================================================
    ЭКСПОРТ В CSV
@@ -217,31 +260,53 @@ function shuffle(array) {
 
 function exportAllToCSV() {
   const fields = [
-    "acrostic", "type", "level", "title", "author", "year",
-    "url", "url_note", "found_by", "genre", "medium", "language", "comment", "text"
+    "acrostic",
+    "type",
+    "level",
+    "title",
+    "author",
+    "year",
+    "url",
+    "url_note",
+    "found_by",
+    "genre",
+    "medium",
+    "language",
+    "comment",
+    "text"
   ];
 
   const rows = exhibits.map(item => {
     return fields.map(field => {
       let val = item[field] || "";
       val = String(val).replace(/"/g, '""');
+
       return `"${val}"`;
     }).join(",");
   });
 
   const csvContent = "\uFEFF" + [fields.join(","), ...rows].join("\r\n");
-  const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+
+  const blob = new Blob(
+    [csvContent],
+    { type: "text/csv;charset=utf-8;" }
+  );
+
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
+
   link.setAttribute("href", url);
   link.setAttribute("download", "acrostics_kultkod.csv");
+
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);
+
   URL.revokeObjectURL(url);
 }
 
 downloadCsvBtn.addEventListener("click", exportAllToCSV);
+
 
 /* =========================================================
    РЕЖИМ 1: ТАБЛИЦА
@@ -255,19 +320,24 @@ function sortTableData(items) {
     if (col === "length") {
       return (a.length - b.length) * modifier;
     }
+
     if (col === "year") {
       const yA = parseInt(a.year, 10) || 0;
       const yB = parseInt(b.year, 10) || 0;
+
       return (yA - yB) * modifier;
     }
+
     const valA = String(a[col] || "");
     const valB = String(b[col] || "");
+
     return valA.localeCompare(valB, "ru") * modifier;
   });
 }
 
 function renderRegistry(items) {
   const sorted = sortTableData(items);
+
   registryBody.innerHTML = "";
 
   sorted.forEach(item => {
@@ -275,35 +345,55 @@ function renderRegistry(items) {
     const isExpanded = openDetailRowId === item.id;
 
     const tr = document.createElement("tr");
+
     tr.className = `reg-row ${isExpanded ? "is-expanded" : ""}`;
     tr.dataset.id = item.id;
+
     tr.innerHTML = `
-      <td class="reg-word" title="${item.acrostic}">${item.displayAcrostic}</td>
+      <td class="reg-word" title="${item.acrostic}">
+        ${item.displayAcrostic}
+      </td>
       <td class="mono col-hide-mobile">${item.length}</td>
       <td style="text-align: center;">
-        <span class="table-status-icon status--${item.type}" title="${alias("type", item.type)}">${icon}</span>
+        <span
+          class="table-status-icon status--${item.type}"
+          title="${alias("type", item.type)}"
+        >${icon}</span>
       </td>
       <td class="col-hide-mobile">${alias("level", item.level)}</td>
-      <td><strong>${item.title}</strong>${item.author !== ALIASES.defaults.author ? `<br><small style="color:var(--muted)">${item.author}</small>` : ""}</td>
+      <td>
+        <strong>${item.title}</strong>
+        ${
+          item.author !== ALIASES.defaults.author
+            ? `<br><small style="color:var(--muted)">${item.author}</small>`
+            : ""
+        }
+      </td>
       <td class="mono col-hide-mobile">${item.year}</td>
     `;
 
     const detailTr = document.createElement("tr");
+
     detailTr.className = "reg-detail-row";
     detailTr.id = `detail-${item.id}`;
     detailTr.hidden = !isExpanded;
 
-    const formattedText = item.text.replace(/\[\[(.*?)\]\]/g, '<mark class="acro-letter">$1</mark>');
-    const isLongText = item.text.length > 600;
+    const formattedText = item.text.replace(
+      /\[\[(.*?)\]\]/g,
+      '<mark class="acro-letter">$1</mark>'
+    );
 
+    const isLongText = item.text.length > 600;
     const url = safeUrl(item.url);
-    const linkHtml = url 
-      ? `<a href="${url}" target="_blank" rel="noopener noreferrer">Открыть источник ↗</a>` 
+
+    const linkHtml = url
+      ? `<a href="${url}" target="_blank" rel="noopener noreferrer">Открыть источник ↗</a>`
       : ALIASES.defaults.urlText;
+
     const urlNote = item.url_note ? ` (${item.url_note})` : "";
 
-    // Примечание: если длинное, убираем под спойлер
     let commentHtml = "";
+
     if (item.comment) {
       if (item.comment.length > 150) {
         commentHtml = `
@@ -327,21 +417,29 @@ function renderRegistry(items) {
       <td colspan="6">
         <div class="reg-detail-card">
           <div class="reg-detail-text-wrap">
-            <div class="reg-detail-text ${isLongText ? 'is-truncated' : ''}" id="text-${item.id}">
+            <div class="reg-detail-text ${isLongText ? "is-truncated" : ""}">
               ${formattedText}
             </div>
-            ${isLongText ? `<button class="expand-text-btn" data-target="text-${item.id}" type="button">Раскрыть оставшуюся часть ↓</button>` : ""}
+            ${
+              isLongText
+                ? `<button class="expand-text-btn" type="button">Раскрыть оставшуюся часть ↓</button>`
+                : ""
+            }
           </div>
-          
+
           <div class="reg-detail-grid">
             <div class="reg-detail-col">
               <span class="reg-detail-label">1. Источник</span>
-              <span class="reg-detail-val"><strong>${item.title}</strong> (${item.year})</span>
+              <span class="reg-detail-val">
+                <strong>${item.title}</strong> (${item.year})
+              </span>
             </div>
+
             <div class="reg-detail-col">
               <span class="reg-detail-label">2. Ссылка</span>
               <span class="reg-detail-val">${linkHtml}${urlNote}</span>
             </div>
+
             <div class="reg-detail-col">
               <span class="reg-detail-label">3. Кем найдено</span>
               <span class="reg-detail-val">${item.found_by}</span>
@@ -353,21 +451,29 @@ function renderRegistry(items) {
       </td>
     `;
 
-    // Кнопка разворачивания длинного текста
     const expandBtn = detailTr.querySelector(".expand-text-btn");
+
     if (expandBtn) {
-      expandBtn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        const target = detailTr.querySelector(`#${expandBtn.dataset.target}`);
-        target.classList.remove("is-truncated");
+      expandBtn.addEventListener("click", event => {
+        event.stopPropagation();
+
+        const textElement = detailTr.querySelector(".reg-detail-text");
+
+        textElement.classList.remove("is-truncated");
         expandBtn.remove();
       });
     }
 
     tr.addEventListener("click", () => {
       const willOpen = detailTr.hidden;
-      registryBody.querySelectorAll(".reg-detail-row").forEach(el => el.hidden = true);
-      registryBody.querySelectorAll(".reg-row").forEach(el => el.classList.remove("is-expanded"));
+
+      registryBody.querySelectorAll(".reg-detail-row").forEach(element => {
+        element.hidden = true;
+      });
+
+      registryBody.querySelectorAll(".reg-row").forEach(element => {
+        element.classList.remove("is-expanded");
+      });
 
       if (willOpen) {
         detailTr.hidden = false;
@@ -386,6 +492,7 @@ function renderRegistry(items) {
 document.querySelectorAll(".registry-table th.sortable").forEach(th => {
   th.addEventListener("click", () => {
     const col = th.dataset.sort;
+
     if (currentSort.col === col) {
       currentSort.direction = currentSort.direction === "asc" ? "desc" : "asc";
     } else {
@@ -393,17 +500,24 @@ document.querySelectorAll(".registry-table th.sortable").forEach(th => {
       currentSort.direction = "asc";
     }
 
-    document.querySelectorAll(".registry-table th.sortable").forEach(h => {
-      h.classList.remove("is-sorted-asc", "is-sorted-desc");
-      h.querySelector(".sort-arrow").textContent = "";
+    document.querySelectorAll(".registry-table th.sortable").forEach(header => {
+      header.classList.remove("is-sorted-asc", "is-sorted-desc");
+      header.querySelector(".sort-arrow").textContent = "";
     });
 
-    th.classList.add(currentSort.direction === "asc" ? "is-sorted-asc" : "is-sorted-desc");
-    th.querySelector(".sort-arrow").textContent = currentSort.direction === "asc" ? "▲" : "▼";
+    th.classList.add(
+      currentSort.direction === "asc"
+        ? "is-sorted-asc"
+        : "is-sorted-desc"
+    );
+
+    th.querySelector(".sort-arrow").textContent =
+      currentSort.direction === "asc" ? "▲" : "▼";
 
     renderRegistry(currentDisplayList);
   });
 });
+
 
 /* =========================================================
    РЕЖИМ 2: КАРТОЧКИ
@@ -411,24 +525,52 @@ document.querySelectorAll(".registry-table th.sortable").forEach(th => {
 
 function buildMetaHtml(item) {
   const url = safeUrl(item.url);
+
   const linkHtml = url
     ? `<a href="${url}" target="_blank" rel="noopener noreferrer">Открыть источник ↗</a>`
     : ALIASES.defaults.urlText;
+
   const urlNoteHtml = item.url_note ? ` (${item.url_note})` : "";
 
   return `
     <dl class="acro-card__meta">
-      ${item.isTruncatedAcrostic ? `<dt>${ALIASES.labels.full_acrostic}</dt><dd><strong>${item.acrostic}</strong></dd>` : ""}
-      <dt>${ALIASES.labels.level}</dt><dd>${alias("level", item.level)}</dd>
-      <dt>${ALIASES.labels.title}</dt><dd>${item.title}</dd>
-      <dt>${ALIASES.labels.author}</dt><dd>${item.author}</dd>
-      <dt>${ALIASES.labels.year}</dt><dd>${item.year}</dd>
-      <dt>${ALIASES.labels.url}</dt><dd>${linkHtml}${urlNoteHtml}</dd>
-      <dt>${ALIASES.labels.found_by}</dt><dd>${item.found_by}</dd>
-      <dt>${ALIASES.labels.genre}</dt><dd>${alias("genre", item.genre)}</dd>
-      <dt>${ALIASES.labels.medium}</dt><dd>${alias("medium", item.medium)}</dd>
-      <dt>${ALIASES.labels.language}</dt><dd>${alias("language", item.language || ALIASES.defaults.language)}</dd>
-      ${item.comment ? `<dt>${ALIASES.labels.comment}</dt><dd>${item.comment}</dd>` : ""}
+      ${
+        item.isTruncatedAcrostic
+          ? `<dt>${ALIASES.labels.full_acrostic}</dt><dd><strong>${item.acrostic}</strong></dd>`
+          : ""
+      }
+      <dt>${ALIASES.labels.level}</dt>
+      <dd>${alias("level", item.level)}</dd>
+
+      <dt>${ALIASES.labels.title}</dt>
+      <dd>${item.title}</dd>
+
+      <dt>${ALIASES.labels.author}</dt>
+      <dd>${item.author}</dd>
+
+      <dt>${ALIASES.labels.year}</dt>
+      <dd>${item.year}</dd>
+
+      <dt>${ALIASES.labels.url}</dt>
+      <dd>${linkHtml}${urlNoteHtml}</dd>
+
+      <dt>${ALIASES.labels.found_by}</dt>
+      <dd>${item.found_by}</dd>
+
+      <dt>${ALIASES.labels.genre}</dt>
+      <dd>${alias("genre", item.genre)}</dd>
+
+      <dt>${ALIASES.labels.medium}</dt>
+      <dd>${alias("medium", item.medium)}</dd>
+
+      <dt>${ALIASES.labels.language}</dt>
+      <dd>${alias("language", item.language)}</dd>
+
+      ${
+        item.comment
+          ? `<dt>${ALIASES.labels.comment}</dt><dd>${item.comment}</dd>`
+          : ""
+      }
     </dl>
   `;
 }
@@ -438,19 +580,30 @@ function renderCards(items) {
 
   items.forEach(item => {
     const card = document.createElement("article");
+
     card.className = "acro-card";
     card.id = item.id;
 
     const icon = STATUS_ICONS[item.type] || "";
-    const formatted = item.text.replace(/\[\[(.*?)\]\]/g, '<mark class="acro-letter">$1</mark>');
+
+    const formatted = item.text.replace(
+      /\[\[(.*?)\]\]/g,
+      '<mark class="acro-letter">$1</mark>'
+    );
 
     card.innerHTML = `
-      <span class="acro-card__corner-icon status--${item.type}" title="${alias("type", item.type)}">${icon}</span>
+      <span
+        class="acro-card__corner-icon status--${item.type}"
+        title="${alias("type", item.type)}"
+      >${icon}</span>
 
       <header class="acro-card__header">
-        <h2 class="acro-card__word" title="${item.acrostic}">${item.displayAcrostic}</h2>
+        <h2 class="acro-card__word" title="${item.acrostic}">
+          ${item.displayAcrostic}
+        </h2>
+
         <p class="acro-card__subhead">
-          <strong>${item.title}</strong> — ${item.author} 
+          <strong>${item.title}</strong> — ${item.author}
           <span class="status-desc">(${alias("type", item.type)})</span>
         </p>
       </header>
@@ -466,73 +619,116 @@ function renderCards(items) {
   });
 }
 
+
 /* =========================================================
-   РЕЖИМ 3: КВИЗ (КАРУСЕЛЬ ИЗ 5 ШИФРОВ)
+   РЕЖИМ 3: КВИЗ
    ========================================================= */
 
 function startQuiz() {
-  // Фильтруем: исключаем шифры длиннее 15 символов
-  const pool = (exhibits.length > 0 ? exhibits : currentDisplayList)
-    .filter(item => item.acrostic.replace(/\s+/g, '').length <= 15);
+  const pool = exhibits.filter(item => {
+    return item.acrostic.replace(/\s+/g, "").length <= 15;
+  });
 
   quizState.items = shuffle(pool).slice(0, QUIZ_LENGTH);
   quizState.currentIndex = 0;
   quizState.score = 0;
   quizState.results = [];
 
+  if (quizState.items.length === 0) {
+    quizProgressLabel.textContent = "Нет загадок";
+    quizProgressDots.innerHTML = "";
+    quizCardSlot.innerHTML = `
+      <div class="quiz-result-card">
+        <p>В коллекции пока нет подходящих загадок для квиза.</p>
+      </div>
+    `;
+    return;
+  }
+
   renderQuizStep();
 }
 
 function renderQuizStep() {
   const item = quizState.items[quizState.currentIndex];
+
   if (!item) return;
 
-  quizProgressLabel.textContent = `Загадка ${quizState.currentIndex + 1} из ${QUIZ_LENGTH}`;
+  const total = quizState.items.length;
 
-  // Обновляем индикаторы-точки
+  quizProgressLabel.textContent =
+    `Загадка ${quizState.currentIndex + 1} из ${total}`;
+
   quizProgressDots.innerHTML = quizState.items.map((_, i) => {
     let stateClass = "";
+
     if (quizState.results[i] !== undefined) {
-      stateClass = quizState.results[i].solved ? "is-solved" : "is-failed";
+      stateClass = quizState.results[i].solved
+        ? "is-solved"
+        : "is-failed";
     } else if (i === quizState.currentIndex) {
       stateClass = "is-current";
     }
+
     return `<span class="quiz-dot ${stateClass}"></span>`;
   }).join("");
 
   const icon = STATUS_ICONS[item.type] || "";
-  const targetCount = item.acrostic.replace(/\s+/g, '').length;
-  const isLastStep = quizState.currentIndex === QUIZ_LENGTH - 1;
+  const targetCount = item.acrostic.replace(/\s+/g, "").length;
+  const isLastStep = quizState.currentIndex === total - 1;
 
   quizCardSlot.innerHTML = `
     <article class="acro-card">
-      <span class="acro-card__corner-icon status--${item.type}" title="${alias("type", item.type)}">${icon}</span>
+      <span
+        class="acro-card__corner-icon status--${item.type}"
+        title="${alias("type", item.type)}"
+      >${icon}</span>
 
       <div class="card-quiz-panel">
-        <div class="card-quiz-instruction">Буквы в тексте кликабельны — нажимайте на них, чтобы собрать шифр</div>
+        <div class="card-quiz-instruction">
+          Буквы в тексте кликабельны — нажимайте на них, чтобы собрать шифр
+        </div>
+
         <div class="card-quiz-panel__header">
           <span>Слово: <strong>${targetCount} букв</strong></span>
           <span class="card-quiz-counter">0 / ${targetCount}</span>
         </div>
-        <div class="card-quiz-word-preview" aria-live="polite">Слово: —</div>
-        <div class="card-quiz-panel__actions">
-          <button class="quiz-btn quiz-btn--check" type="button">Проверить</button>
-          <button class="quiz-btn quiz-btn--reset" type="button">Сбросить выбор</button>
-          <button class="quiz-btn quiz-btn--giveup" type="button">Сдаться</button>
+
+        <div class="card-quiz-word-preview" aria-live="polite">
+          Слово: —
         </div>
+
+        <div class="card-quiz-panel__actions">
+          <button class="quiz-btn quiz-btn--check" type="button">
+            Проверить
+          </button>
+          <button class="quiz-btn quiz-btn--reset" type="button">
+            Сбросить выбор
+          </button>
+          <button class="quiz-btn quiz-btn--giveup" type="button">
+            Сдаться
+          </button>
+        </div>
+
         <div class="card-quiz-panel__msg" role="alert"></div>
       </div>
 
       <header class="acro-card__header is-obscured" id="quiz-header">
         <h2 class="acro-card__word">${item.displayAcrostic}</h2>
+
         <p class="acro-card__subhead">
-          <strong>${item.title}</strong> — ${item.author} 
+          <strong>${item.title}</strong> — ${item.author}
           <span class="status-desc">(${alias("type", item.type)})</span>
         </p>
 
         <div class="acro-card__outcome" id="quiz-card-outcome" hidden>
-          <div class="acro-solved-banner" id="quiz-solved-banner" hidden>✓ Дело раскрыто</div>
-          <div class="acro-failed-banner" id="quiz-failed-banner" hidden>¯\\_(ツ)_/¯ Не разгадано</div>
+          <div class="acro-solved-banner" id="quiz-solved-banner" hidden>
+            ✓ Дело раскрыто
+          </div>
+
+          <div class="acro-failed-banner" id="quiz-failed-banner" hidden>
+            ¯\\_(ツ)_/¯ Не разгадано
+          </div>
+
           <button class="quiz-next-inline-btn" id="quiz-next-inline-btn" type="button">
             ${isLastStep ? "Посмотреть результаты 🎉" : "Следующая загадка →"}
           </button>
@@ -549,6 +745,7 @@ function renderQuizStep() {
 
   const card = quizCardSlot.querySelector(".acro-card");
   const textArea = card.querySelector(".acro-card__text");
+
   setupQuizCardInteraction(card, item, textArea);
 }
 
@@ -560,6 +757,7 @@ function setupQuizCardInteraction(card, item, textArea) {
   const counterEl = card.querySelector(".card-quiz-counter");
   const wordPreviewEl = card.querySelector(".card-quiz-word-preview");
   const msgEl = card.querySelector(".card-quiz-panel__msg");
+
   const checkBtn = card.querySelector(".quiz-btn--check");
   const resetBtn = card.querySelector(".quiz-btn--reset");
   const giveupBtn = card.querySelector(".quiz-btn--giveup");
@@ -575,13 +773,17 @@ function setupQuizCardInteraction(card, item, textArea) {
 
   const fragment = document.createDocumentFragment();
   let charIndex = 0;
+  let finished = false;
+
   const parts = item.text.split(/(\[\[[^\]]+\]\])/g);
 
   parts.forEach(part => {
     if (part.startsWith("[[") && part.endsWith("]]")) {
       const letters = part.slice(2, -2);
+
       for (const char of letters) {
         const span = createLetterSpan(char, charIndex, true);
+
         correctTargetIndices.add(charIndex);
         charMap.set(charIndex, char);
         fragment.append(span);
@@ -591,6 +793,7 @@ function setupQuizCardInteraction(card, item, textArea) {
       for (const char of part) {
         if (/\p{L}/u.test(char)) {
           const span = createLetterSpan(char, charIndex, false);
+
           charMap.set(charIndex, char);
           fragment.append(span);
           charIndex++;
@@ -605,12 +808,18 @@ function setupQuizCardInteraction(card, item, textArea) {
 
   function createLetterSpan(char, index, isTarget) {
     const span = document.createElement("span");
+
     span.className = "quiz-char";
     span.textContent = char;
     span.dataset.index = String(index);
-    if (isTarget) span.dataset.target = "true";
+
+    if (isTarget) {
+      span.dataset.target = "true";
+    }
 
     span.addEventListener("click", () => {
+      if (finished) return;
+
       if (selectedIndices.has(index)) {
         selectedIndices.delete(index);
         span.classList.remove("is-selected", "is-wrong");
@@ -629,26 +838,38 @@ function setupQuizCardInteraction(card, item, textArea) {
   }
 
   function updatePreview() {
-    counterEl.textContent = `${selectedIndices.size} / ${correctTargetIndices.size}`;
+    counterEl.textContent =
+      `${selectedIndices.size} / ${correctTargetIndices.size}`;
+
     if (selectedIndices.size === 0) {
       wordPreviewEl.textContent = "Слово: —";
       return;
     }
+
     const currentWord = [...selectedIndices]
       .sort((a, b) => a - b)
-      .map(i => charMap.get(i))
+      .map(index => charMap.get(index))
       .join("");
+
     wordPreviewEl.textContent = `Слово: ${currentWord}`;
   }
 
   function finishStep(solved) {
-    quizState.results[quizState.currentIndex] = { solved, item };
-    if (solved) quizState.score++;
+    if (finished) return;
 
-    // Мгновенно обновляем цвет текущей точки
+    finished = true;
+
+    quizState.results[quizState.currentIndex] = { solved, item };
+
+    if (solved) {
+      quizState.score++;
+    }
+
     const currentDot = quizProgressDots.children[quizState.currentIndex];
+
     if (currentDot) {
-      currentDot.className = `quiz-dot ${solved ? 'is-solved' : 'is-failed'}`;
+      currentDot.className =
+        `quiz-dot ${solved ? "is-solved" : "is-failed"}`;
     }
 
     headerEl.classList.remove("is-obscured");
@@ -656,22 +877,29 @@ function setupQuizCardInteraction(card, item, textArea) {
     quizPanel.remove();
 
     outcomeBlock.hidden = false;
+
     if (solved) {
       solvedBanner.hidden = false;
     } else {
       failedBanner.hidden = false;
     }
 
-    // Возвращаем читателя к заголовку с плашкой
     setTimeout(() => {
-      headerEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      headerEl.scrollIntoView({
+        behavior: "smooth",
+        block: "nearest"
+      });
     }, 120);
 
     nextBtn.onclick = () => {
-      if (quizState.currentIndex < QUIZ_LENGTH - 1) {
+      if (quizState.currentIndex < quizState.items.length - 1) {
         quizState.currentIndex++;
         renderQuizStep();
-        window.scrollTo({ top: quizView.offsetTop - 80, behavior: "smooth" });
+
+        window.scrollTo({
+          top: quizView.offsetTop - 80,
+          behavior: "smooth"
+        });
       } else {
         showQuizResults();
       }
@@ -680,10 +908,18 @@ function setupQuizCardInteraction(card, item, textArea) {
 
   function markWrongs() {
     card.querySelectorAll(".quiz-char.is-selected").forEach(span => {
-      const idx = Number(span.dataset.index);
-      if (!correctTargetIndices.has(idx)) {
+      const index = Number(span.dataset.index);
+
+      if (!correctTargetIndices.has(index)) {
         span.classList.add("is-wrong");
       }
+    });
+  }
+
+  function revealSelected() {
+    card.querySelectorAll(".quiz-char.is-selected").forEach(span => {
+      span.classList.remove("is-selected");
+      span.classList.add("is-revealed");
     });
   }
 
@@ -691,18 +927,25 @@ function setupQuizCardInteraction(card, item, textArea) {
     let correctCount = 0;
     let wrongCount = 0;
 
-    selectedIndices.forEach(idx => {
-      if (correctTargetIndices.has(idx)) correctCount++;
-      else wrongCount++;
+    selectedIndices.forEach(index => {
+      if (correctTargetIndices.has(index)) {
+        correctCount++;
+      } else {
+        wrongCount++;
+      }
     });
 
-    if (correctCount === correctTargetIndices.size && wrongCount === 0) {
-      card.querySelectorAll(".quiz-char.is-selected").forEach(span => {
-        span.classList.remove("is-selected");
-        span.classList.add("is-revealed");
-      });
+    if (
+      correctTargetIndices.size > 0 &&
+      correctCount === correctTargetIndices.size &&
+      wrongCount === 0
+    ) {
+      revealSelected();
       finishStep(true);
-    } else if (correctCount === correctTargetIndices.size && wrongCount > 0) {
+    } else if (
+      correctCount === correctTargetIndices.size &&
+      wrongCount > 0
+    ) {
       msgEl.textContent = "Все нужные буквы на месте, но есть лишние!";
       msgEl.className = "card-quiz-panel__msg is-warning";
       markWrongs();
@@ -711,44 +954,53 @@ function setupQuizCardInteraction(card, item, textArea) {
 
   checkBtn.addEventListener("click", () => {
     let correctCount = 0;
-    selectedIndices.forEach(idx => {
-      if (correctTargetIndices.has(idx)) correctCount++;
+
+    selectedIndices.forEach(index => {
+      if (correctTargetIndices.has(index)) {
+        correctCount++;
+      }
     });
 
     markWrongs();
 
     if (selectedIndices.size === 0) {
-      msgEl.textContent = "Нажимайте на буквы в тексте, чтобы выделить скрытое слово.";
+      msgEl.textContent =
+        "Нажимайте на буквы в тексте, чтобы выделить скрытое слово.";
       msgEl.className = "card-quiz-panel__msg is-warning";
       return;
     }
 
-    if (correctCount === correctTargetIndices.size && selectedIndices.size === correctTargetIndices.size) {
-      card.querySelectorAll(".quiz-char.is-selected").forEach(span => {
-        span.classList.remove("is-selected");
-        span.classList.add("is-revealed");
-      });
+    if (
+      correctCount === correctTargetIndices.size &&
+      selectedIndices.size === correctTargetIndices.size
+    ) {
+      revealSelected();
       finishStep(true);
     } else {
-      msgEl.textContent = `Найдено ${correctCount} из ${correctTargetIndices.size} нужных букв.`;
+      msgEl.textContent =
+        `Найдено ${correctCount} из ${correctTargetIndices.size} нужных букв.`;
       msgEl.className = "card-quiz-panel__msg is-warning";
     }
   });
 
   resetBtn.addEventListener("click", () => {
     selectedIndices.clear();
+
     card.querySelectorAll(".quiz-char").forEach(span => {
       span.classList.remove("is-selected", "is-wrong", "is-revealed");
     });
+
     msgEl.textContent = "";
     updatePreview();
   });
 
   giveupBtn.addEventListener("click", () => {
     card.querySelectorAll(".quiz-char").forEach(span => {
-      const idx = Number(span.dataset.index);
+      const index = Number(span.dataset.index);
+
       span.classList.remove("is-selected", "is-wrong");
-      if (correctTargetIndices.has(idx)) {
+
+      if (correctTargetIndices.has(index)) {
         span.classList.add("is-revealed");
       }
     });
@@ -759,35 +1011,37 @@ function setupQuizCardInteraction(card, item, textArea) {
 
 function showQuizResults() {
   const score = quizState.score;
+  const total = quizState.items.length;
+
   let icon = "🏆";
-  let title = "Квиз завершен!";
+  let title = "Квиз завершён!";
   let text = "";
 
-  if (score === 5) {
+  if (score === total) {
     icon = "🏆";
     title = "У меня нет слов...";
-    text = "Вы разгадали все 5 шифров! Вы гениальный сыщик.";
-  } else if (score === 3 || score === 4) {
+    text = `Вы разгадали все ${total} шифров! Вы гениальный сыщик.`;
+  } else if (score >= Math.ceil(total / 2)) {
     icon = "🎉";
     title = "Отличная работа!";
-    text = `Вы угадали ${score} из 5 шифров. Прекрасный результат!`;
-  } else if (score === 1 || score === 2) {
+    text = `Вы угадали ${score} из ${total} шифров. Прекрасный результат!`;
+  } else if (score > 0) {
     icon = "🔍";
     title = "Неплохо!";
-    text = `Вы угадали ${score} из 5 шифров. Скрытые послания даются не сразу!`;
+    text = `Вы угадали ${score} из ${total} шифров. Скрытые послания даются не сразу!`;
   } else {
     icon = "🧐";
     title = "Ни одного шифра...";
-    text = "Вы не разгадали ни одного шифра, а кто сказал, что будет легко?.. Попробуйте еще раз!";
+    text = "Вы не разгадали ни одного шифра, а кто сказал, что будет легко?.. Попробуйте ещё раз!";
   }
 
-  const summaryListHtml = quizState.results.map(res => `
-    <li class="quiz-result-item ${res.solved ? 'is-win' : 'is-fail'}">
-      <span class="res-icon">${res.solved ? '✓' : '✗'}</span>
+  const summaryListHtml = quizState.results.map(result => `
+    <li class="quiz-result-item ${result.solved ? "is-win" : "is-fail"}">
+      <span class="res-icon">${result.solved ? "✓" : "✗"}</span>
       <div>
-        <strong>${res.item.acrostic}</strong> — 
-        <span>${res.item.title}</span> 
-        <small style="color:var(--muted)">(${res.item.author})</small>
+        <strong>${result.item.acrostic}</strong> —
+        <span>${result.item.title}</span>
+        <small style="color:var(--muted)">(${result.item.author})</small>
       </div>
     </li>
   `).join("");
@@ -797,29 +1051,46 @@ function showQuizResults() {
       <div class="quiz-result-card__icon">${icon}</div>
       <h2 class="quiz-result-card__title">${title}</h2>
       <p class="quiz-result-card__text">${text}</p>
-      
+
       <ul class="quiz-result-summary">
         ${summaryListHtml}
       </ul>
 
       <div class="quiz-result-actions">
-        <button class="museum-button" id="quiz-retry-btn" type="button">Пройти еще раз с другими акростихами</button>
-        <button class="museum-button" id="quiz-to-cards-btn" type="button">К карточкам</button>
-        <button class="museum-button" id="quiz-to-table-btn" type="button">К таблице акростихов</button>
+        <button class="museum-button" id="quiz-retry-btn" type="button">
+          Пройти ещё раз с другими акростихами
+        </button>
+        <button class="museum-button" id="quiz-to-cards-btn" type="button">
+          К карточкам
+        </button>
+        <button class="museum-button" id="quiz-to-table-btn" type="button">
+          К таблице акростихов
+        </button>
       </div>
     </div>
   `;
 
-  document.getElementById("quiz-retry-btn").onclick = () => startQuiz();
+  document.getElementById("quiz-retry-btn").onclick = () => {
+    startQuiz();
+  };
+
   document.getElementById("quiz-to-cards-btn").onclick = () => {
     setView("cards");
-    window.scrollTo({ top: cardsContainer.offsetTop - 80, behavior: "smooth" });
+
+    window.scrollTo({
+      top: cardsContainer.offsetTop - 80,
+      behavior: "smooth"
+    });
   };
-  document.getElementById("quiz-to-table-btn").onclick = () => setView("table");
+
+  document.getElementById("quiz-to-table-btn").onclick = () => {
+    setView("table");
+  };
 }
 
+
 /* =========================================================
-   VIEW SWITCH & FILTERS
+   ПЕРЕКЛЮЧЕНИЕ РЕЖИМОВ И ФИЛЬТРЫ
    ========================================================= */
 
 function setView(view) {
@@ -832,7 +1103,6 @@ function setView(view) {
   registryView.hidden = view !== "table";
   cardsContainer.hidden = view !== "cards";
   quizView.hidden = view !== "quiz";
-
   toolbarFilters.hidden = view === "quiz";
 
   if (view === "table") {
@@ -842,13 +1112,16 @@ function setView(view) {
   } else if (view === "quiz") {
     startQuiz();
   }
+
+  scheduleStickyUpdate();
 }
 
 viewTableBtn.addEventListener("click", () => setView("table"));
 viewCardsBtn.addEventListener("click", () => setView("cards"));
 viewQuizBtn.addEventListener("click", () => setView("quiz"));
-introQuizLink.addEventListener("click", (e) => {
-  e.preventDefault();
+
+introQuizLink.addEventListener("click", event => {
+  event.preventDefault();
   setView("quiz");
   quizView.scrollIntoView({ behavior: "smooth" });
 });
@@ -856,13 +1129,17 @@ introQuizLink.addEventListener("click", (e) => {
 function applyFilters() {
   currentDisplayList = exhibits.filter(item => {
     let matchesStatus = true;
+
     if (activeFilter === "verified") {
       matchesStatus = item.type === "verified";
     } else if (activeFilter === "unverified") {
-      matchesStatus = item.type === "coincidence" || item.type === "probable";
+      matchesStatus =
+        item.type === "coincidence" ||
+        item.type === "probable";
     }
 
     const q = searchQuery.toLowerCase();
+
     const matchesSearch = !q ||
       item.acrostic.toLowerCase().includes(q) ||
       item.title.toLowerCase().includes(q) ||
@@ -871,31 +1148,184 @@ function applyFilters() {
     return matchesStatus && matchesSearch;
   });
 
-  statusCounter.textContent = `Экспонатов: ${currentDisplayList.length} из ${exhibits.length}`;
+  statusCounter.textContent =
+    `Экспонатов: ${currentDisplayList.length} из ${exhibits.length}`;
 
-  if (currentView === "table") renderRegistry(currentDisplayList);
-  else if (currentView === "cards") renderCards(currentDisplayList);
+  if (currentView === "table") {
+    renderRegistry(currentDisplayList);
+  } else if (currentView === "cards") {
+    renderCards(currentDisplayList);
+  }
 }
 
 function updateCounters() {
   document.getElementById("count-all").textContent = exhibits.length;
-  document.getElementById("count-verified").textContent = exhibits.filter(e => e.type === "verified").length;
-  document.getElementById("count-unverified").textContent = exhibits.filter(e => e.type !== "verified").length;
+
+  document.getElementById("count-verified").textContent =
+    exhibits.filter(item => item.type === "verified").length;
+
+  document.getElementById("count-unverified").textContent =
+    exhibits.filter(item => item.type !== "verified").length;
 }
 
 filterChips.forEach(chip => {
   chip.addEventListener("click", () => {
-    filterChips.forEach(c => c.classList.remove("is-active"));
+    filterChips.forEach(element => {
+      element.classList.remove("is-active");
+    });
+
     chip.classList.add("is-active");
     activeFilter = chip.dataset.filter;
     applyFilters();
   });
 });
 
-searchInput.addEventListener("input", (e) => {
-  searchQuery = e.target.value.trim();
+searchInput.addEventListener("input", event => {
+  searchQuery = event.target.value.trim();
   applyFilters();
 });
+
+
+/* =========================================================
+   STICKY-ЗАГОЛОВКИ ТАБЛИЦЫ
+   ========================================================= */
+
+let stickyUpdateScheduled = false;
+
+function updateStickyHeaderPosition() {
+  stickyUpdateScheduled = false;
+
+  if (!toolbar) return;
+
+  const rect = toolbar.getBoundingClientRect();
+  const toolbarIsStuck = rect.top <= 51 && rect.bottom > 0;
+  const top = toolbarIsStuck ? Math.ceil(rect.bottom) : 0;
+
+  document.documentElement.style.setProperty(
+    "--registry-sticky-top",
+    `${top}px`
+  );
+}
+
+function scheduleStickyUpdate() {
+  if (stickyUpdateScheduled) return;
+
+  stickyUpdateScheduled = true;
+  requestAnimationFrame(updateStickyHeaderPosition);
+}
+
+window.addEventListener("scroll", scheduleStickyUpdate, { passive: true });
+window.addEventListener("resize", scheduleStickyUpdate);
+
+if (toolbar && "ResizeObserver" in window) {
+  const toolbarObserver = new ResizeObserver(scheduleStickyUpdate);
+  toolbarObserver.observe(toolbar);
+}
+
+scheduleStickyUpdate();
+
+
+/* =========================================================
+   ССЫЛКИ-ЯКОРЯ НА ЭКСПОНАТЫ
+   ========================================================= */
+
+function readAnchor() {
+  const raw = window.location.hash.slice(1);
+
+  if (!raw) return null;
+
+  try {
+    return decodeURIComponent(raw);
+  } catch {
+    return raw;
+  }
+}
+
+function scrollToExhibit(element) {
+  /*
+   * Рассчитываем отступ по высоте панели, а не по её текущей
+   * позиции: при переходе сверху она ещё не закреплена.
+   */
+  const toolbarHeight = toolbar ? toolbar.offsetHeight : 0;
+
+  const tableHeader = currentView === "table"
+    ? registryView.querySelector("thead")
+    : null;
+
+  const headerHeight = tableHeader ? tableHeader.offsetHeight : 0;
+  const stickyTop = 50;
+  const offset = stickyTop + toolbarHeight + headerHeight + 16;
+
+  const elementTop =
+    element.getBoundingClientRect().top + window.scrollY;
+
+  window.scrollTo({
+    top: Math.max(0, elementTop - offset),
+    behavior: "smooth"
+  });
+}
+
+function openAnchor() {
+  const id = readAnchor();
+
+  if (!id || id === "quiz" || id === "museum-content") {
+    return;
+  }
+
+  /*
+   * Проверяем существование записи до сброса фильтров:
+   * неизвестный якорь не должен менять состояние страницы.
+   */
+  const item = exhibits.find(exhibit => exhibit.id === id);
+
+  if (!item) return;
+
+  /*
+   * Сбрасываем фильтры, чтобы ссылка открывала запись,
+   * даже если она была скрыта поиском или фильтром.
+   */
+  activeFilter = "all";
+  searchQuery = "";
+  searchInput.value = "";
+
+  filterChips.forEach(chip => {
+    chip.classList.toggle("is-active", chip.dataset.filter === "all");
+  });
+
+  if (currentView === "quiz") {
+    currentView = "table";
+  }
+
+  /*
+   * В таблице запись раскрывается сразу при отрисовке.
+   * В карточках остаёмся в режиме карточек.
+   */
+  if (currentView === "table") {
+    openDetailRowId = id;
+  }
+
+  applyFilters();
+  setView(currentView);
+
+  requestAnimationFrame(() => {
+    let target;
+
+    if (currentView === "cards") {
+      target = Array.from(cardsContainer.querySelectorAll(".acro-card"))
+        .find(card => card.id === id);
+    } else {
+      target = Array.from(registryBody.querySelectorAll(".reg-row"))
+        .find(row => row.dataset.id === id);
+    }
+
+    if (target) {
+      scrollToExhibit(target);
+    }
+  });
+}
+
+window.addEventListener("hashchange", openAnchor);
+
 
 /* =========================================================
    INIT
@@ -904,14 +1334,24 @@ searchInput.addEventListener("input", (e) => {
 async function init() {
   try {
     const res = await fetch("./acrostics.md");
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+    if (!res.ok) {
+      throw new Error(`HTTP ${res.status}`);
+    }
 
     exhibits = parseAcrostics(await res.text());
+
     updateCounters();
-    
+
     currentDisplayList = [...exhibits];
     applyFilters();
     setView("table");
+
+    /*
+     * Данные уже загружены и таблица создана:
+     * теперь можно открыть экспонат из адресной строки.
+     */
+    openAnchor();
   } catch (err) {
     console.error("Ошибка загрузки acrostics.md:", err);
     statusCounter.textContent = "Ошибка загрузки";

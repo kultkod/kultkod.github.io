@@ -12,7 +12,9 @@
   --acro-card-bg: #eaeae5;
   --acro-correct-bg: #2b703e;
   --acro-wrong-bg: #b83a3a;
+  --registry-sticky-top: 50px;
 }
+
 
 /* ---------------------------------------------------------
    INTRO & LEGEND
@@ -86,6 +88,7 @@
   color: var(--text);
 }
 
+
 /* ---------------------------------------------------------
    TOOLBAR & SWITCHERS
    --------------------------------------------------------- */
@@ -153,7 +156,7 @@
 
 .tool-btn--quiz.is-active {
   background: var(--acro-accent);
-  color: #ffffff;
+  color: #fff;
 }
 
 .toolbar-actions {
@@ -165,7 +168,7 @@
 .csv-download-btn {
   padding: 5px 10px;
   border: 1px solid var(--line);
-  background: #ffffff;
+  background: #fff;
   font-family: var(--sans);
   font-size: 11px;
   color: var(--muted);
@@ -236,18 +239,24 @@
   border-color: var(--text);
 }
 
+
 /* ---------------------------------------------------------
-   ТАБЛИЦА (REGISTRY TABLE)
+   ТАБЛИЦА
    --------------------------------------------------------- */
 
 .registry-wrapper {
-  overflow-x: auto;
+  /*
+   * Не создаём отдельный контейнер прокрутки: иначе sticky
+   * заголовков будет привязан к нему, а не к окну страницы.
+   */
+  overflow: visible;
   border: 1px solid var(--line);
-  background: #ffffff;
+  background: #fff;
 }
 
 .registry-table {
   width: 100%;
+  table-layout: fixed;
   border-collapse: collapse;
   font-size: 13px;
   text-align: left;
@@ -255,7 +264,7 @@
 
 .registry-table th {
   position: sticky;
-  top: 0;
+  top: var(--registry-sticky-top, 50px);
   z-index: 10;
   padding: 10px 12px;
   background: #f0f0eb;
@@ -268,6 +277,11 @@
   letter-spacing: 0.05em;
   user-select: none;
   box-shadow: 0 1px 0 var(--line);
+}
+
+.registry-table th,
+.registry-table td {
+  overflow-wrap: anywhere;
 }
 
 .registry-table th.sortable {
@@ -329,7 +343,8 @@
   color: var(--acro-accent);
 }
 
-/* ВЫКАТЫВАЮЩАЯСЯ МИНИ-КАРТОЧКА В ТАБЛИЦЕ */
+/* Выкатывающаяся мини-карточка */
+
 .reg-detail-row td {
   padding: 0 !important;
   background: var(--acro-card-bg) !important;
@@ -342,8 +357,15 @@
 }
 
 @keyframes slideDown {
-  from { opacity: 0; transform: translateY(-4px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .reg-detail-text-wrap {
@@ -359,7 +381,6 @@
   white-space: pre-line;
 }
 
-/* Приглушение и обрезка длинного текста */
 .reg-detail-text.is-truncated {
   max-height: 220px;
   overflow: hidden;
@@ -382,7 +403,6 @@
   text-underline-offset: 3px;
 }
 
-/* Сетка из трех колонок */
 .reg-detail-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -413,7 +433,6 @@
   color: var(--text);
 }
 
-/* Строка примечания */
 .reg-detail-comment-row {
   margin-top: 12px;
   padding-top: 10px;
@@ -429,8 +448,9 @@
   font-weight: 500;
 }
 
+
 /* ---------------------------------------------------------
-   КАРТОЧКИ (EXHIBIT CARDS)
+   КАРТОЧКИ
    --------------------------------------------------------- */
 
 .exhibition-cards {
@@ -503,7 +523,7 @@
   align-items: center;
   padding: 6px 14px;
   background: var(--acro-correct-bg);
-  color: #ffffff;
+  color: #fff;
   font-family: var(--sans);
   font-size: 12px;
   font-weight: 600;
@@ -517,7 +537,7 @@
   align-items: center;
   padding: 6px 14px;
   background: #60605c;
-  color: #ffffff;
+  color: #fff;
   font-family: var(--mono);
   font-size: 13px;
   font-weight: 600;
@@ -561,7 +581,7 @@
 
 .acro-letter {
   background: var(--acro-accent);
-  color: #ffffff;
+  color: #fff;
   padding: 0 2px;
   border-radius: 2px;
   font-weight: 500;
@@ -593,8 +613,9 @@
   overflow-wrap: anywhere;
 }
 
+
 /* ---------------------------------------------------------
-   КВИЗ (QUIZ VIEW & PANEL)
+   КВИЗ
    --------------------------------------------------------- */
 
 .quiz-container {
@@ -605,7 +626,7 @@
 
 .quiz-hint-box {
   padding: 12px 16px;
-  background: #ffffff;
+  background: #fff;
   border: 1px solid var(--line);
   font-size: 13px;
   line-height: 1.5;
@@ -617,7 +638,7 @@
   justify-content: space-between;
   align-items: center;
   padding: 10px 14px;
-  background: #ffffff;
+  background: #fff;
   border: 1px solid var(--line);
 }
 
@@ -656,18 +677,23 @@
   border-color: #888884 !important;
 }
 
-/* ПАНЕЛЬ КВИЗА ВНУТРИ КАРТОЧКИ */
+/*
+ * Панель находится в потоке документа: на десктопе она
+ * занимает место над заголовком и не перекрывает текст.
+ */
 .card-quiz-panel {
-  position: absolute;
-  top: 18px;
-  right: 60px;
+  position: relative;
+  top: auto;
+  right: auto;
   z-index: 20;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  margin-bottom: 20px;
+  padding: 10px 14px;
   background: var(--bg);
   border: 1px solid var(--line);
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
-  padding: 10px 14px;
-  width: 310px;
-  max-width: calc(100% - 90px);
 }
 
 .card-quiz-instruction {
@@ -729,7 +755,8 @@
   color: var(--acro-accent);
 }
 
-/* ИНТЕРАКТИВНЫЕ БУКВЫ */
+/* Интерактивные буквы */
+
 .is-obscured {
   filter: blur(8px);
   user-select: none;
@@ -753,20 +780,21 @@
 
 .quiz-char.is-selected {
   background-color: #171717 !important;
-  color: #ffffff !important;
+  color: #fff !important;
 }
 
 .quiz-char.is-wrong {
   background-color: var(--acro-wrong-bg) !important;
-  color: #ffffff !important;
+  color: #fff !important;
 }
 
 .quiz-char.is-revealed {
   background-color: var(--acro-accent) !important;
-  color: #ffffff !important;
+  color: #fff !important;
 }
 
-/* ЭКРАН ИТОГОВ КВИЗА */
+/* Экран итогов */
+
 .quiz-result-card {
   padding: 36px 30px;
   background: var(--acro-card-bg);
@@ -843,7 +871,7 @@
   min-height: 38px;
   padding: 8px 14px;
   border: 1px solid var(--line);
-  background: #ffffff;
+  background: #fff;
   color: var(--text);
   font: inherit;
   font-size: 13px;
@@ -857,6 +885,11 @@
 .museum-button:hover {
   border-color: var(--text);
 }
+
+
+/* ---------------------------------------------------------
+   ПРЕДЛОЖИТЬ НАХОДКУ
+   --------------------------------------------------------- */
 
 .museum-contribute-section {
   margin-top: 60px;
@@ -879,14 +912,57 @@
   color: var(--text);
 }
 
+
 /* ---------------------------------------------------------
-   МОБИЛЬНАЯ ВЕРСИЯ (КОМПАКТНАЯ ТАБЛИЦА И КАРТОЧКИ)
+   ШИРИНА СТОЛБЦОВ: ДЕСКТОП
+   --------------------------------------------------------- */
+
+@media (min-width: 641px) {
+  .registry-table th:nth-child(1) {
+    width: 20%;
+  }
+
+  .registry-table th:nth-child(2) {
+    width: 8%;
+  }
+
+  .registry-table th:nth-child(3) {
+    width: 9%;
+  }
+
+  .registry-table th:nth-child(4) {
+    width: 20%;
+  }
+
+  .registry-table th:nth-child(5) {
+    width: 32%;
+  }
+
+  .registry-table th:nth-child(6) {
+    width: 11%;
+  }
+}
+
+
+/* ---------------------------------------------------------
+   МОБИЛЬНАЯ ВЕРСИЯ
    --------------------------------------------------------- */
 
 @media (max-width: 640px) {
-  /* Прячем второстепенные колонки в таблице */
   .col-hide-mobile {
     display: none !important;
+  }
+
+  .registry-table th:nth-child(1) {
+    width: 38%;
+  }
+
+  .registry-table th:nth-child(3) {
+    width: 16%;
+  }
+
+  .registry-table th:nth-child(5) {
+    width: 46%;
   }
 
   .registry-table th,
@@ -903,7 +979,7 @@
     padding: 20px 18px;
   }
 
-  /* Закрепляем панель квиза вверху экрана */
+  /* На мобильном сохраняем существующее sticky-поведение. */
   .card-quiz-panel {
     position: sticky;
     top: 50px;
@@ -934,4 +1010,37 @@
     grid-template-columns: 1fr;
     gap: 4px;
   }
+}
+
+
+/* Раскрывающаяся справка об акростихах */
+
+.acrostic-help {
+  margin: 16px 0;
+  font-size: 14px;
+}
+
+.acrostic-help summary {
+  color: var(--muted);
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.acrostic-help summary:hover {
+  color: var(--text);
+}
+
+.acrostic-help__body {
+  max-width: 680px;
+  margin-top: 12px;
+  line-height: 1.6;
+}
+
+.acrostic-help__body p {
+  margin: 0 0 10px;
+}
+
+.acrostic-help__body p:last-child {
+  margin-bottom: 0;
 }
