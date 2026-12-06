@@ -408,7 +408,33 @@
 
         </article>
 
+        <article class="collection-card">
 
+          <a class="collection-card__link" href="./collections/acrostics/"
+          aria-label="Акростихи в прозе — открыть коллекцию">
+
+            <div class="collection-card__visual">
+
+              <div class="collection-box">
+                <span class="collection-box__glyph">※</span>
+              </div>
+
+            </div>
+
+            <span class="collection-card__title">
+              Музей акростихов в прозе
+            </span>
+
+            <span
+              class="collection-card__count"
+              id="acrostics-count"
+            >
+              Коллекция пополняется
+            </span>
+
+          </a>
+
+        </article>
 
       </div>
 
@@ -521,6 +547,99 @@
 
   } catch (error) {
     console.warn("Не удалось загрузить количество фрагментов", error);
+  }
+})();
+</script>
+
+<script>
+(async function updateAcrosticsCount() {
+  const counter = document.getElementById("acrostics-count");
+  if (!counter) return;
+
+  try {
+    const response = await fetch("./collections/acrostics/acrostics.md");
+
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status}`);
+    }
+
+    const content = await response.text();
+
+    const blocks = content
+      .replace(/\r\n?/g, "\n")
+      .split(/^\s*===\s*$/m);
+
+    const ids = new Set();
+    const authorCounts = new Map();
+    let count = 0;
+
+    const translit = {
+      а: "a", б: "b", в: "v", г: "g", д: "d",
+      е: "e", ё: "e", ж: "zh", з: "z", и: "i",
+      й: "y", к: "k", л: "l", м: "m", н: "n",
+      о: "o", п: "p", р: "r", с: "s", т: "t",
+      у: "u", ф: "f", х: "h", ц: "ts", ч: "ch",
+      ш: "sh", щ: "sch", ъ: "", ы: "y", ь: "",
+      э: "e", ю: "yu", я: "ya"
+    };
+
+    function slugify(value) {
+      return [...String(value).toLowerCase()]
+        .map(char => translit[char] !== undefined ? translit[char] : char)
+        .join("")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "");
+    }
+
+    blocks.forEach(block => {
+      const match = block.trim().match(
+        /^---[ \t]*\n([\s\S]*?)\n---[ \t]*\n([\s\S]*)$/
+      );
+
+      if (!match) return;
+
+      const meta = {};
+
+      match[1].split("\n").forEach(line => {
+        const separator = line.indexOf(":");
+        if (separator === -1) return;
+
+        const key = line.slice(0, separator).trim();
+        const value = line.slice(separator + 1).trim();
+
+        if (key) meta[key] = value;
+      });
+
+      const text = match[2].trim();
+
+      if (!meta.acrostic || !meta.type || !meta.level || !meta.title || !text) {
+        return;
+      }
+
+      const authorKey = (meta.author || meta.source || "anon")
+        .trim()
+        .toLowerCase();
+
+      const authorNumber = (authorCounts.get(authorKey) || 0) + 1;
+      authorCounts.set(authorKey, authorNumber);
+
+      const authorSlug = slugify(meta.author || meta.source || "") || "author";
+      const wordSlug = slugify(meta.acrostic) || "acrostic";
+      const id = meta.id || `${authorSlug}-${wordSlug}-${authorNumber}`;
+
+      if (ids.has(id)) return;
+
+      ids.add(id);
+      count++;
+    });
+
+    if (count > 0) {
+      counter.textContent = `${count} шт`;
+    }
+  } catch (error) {
+    console.warn("Не удалось загрузить количество акростихов", error);
   }
 })();
 </script>
