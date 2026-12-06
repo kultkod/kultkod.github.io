@@ -259,7 +259,7 @@ title: Habr.ru
 author: makeitlab
 year: 2018
 url: https://habr.com/ru/companies/makeitlab/articles/411453/
-found_by: acrostic
+found_by: acrofinder
 genre: journalism
 medium: online
 comment: Забавное совпадение, в статье как раз рассказывают про станок. Для того, чтобы акростих сложился, нужно учитывать строку с подписью к картинке.
@@ -279,7 +279,7 @@ title: Habr.ru
 author: innostage
 year: 2023
 url: https://habr.com/ru/companies/innostage/articles/715884/
-found_by: acrostic
+found_by: acrofinder
 genre: journalism
 medium: online
 comment: Очень аккуратное совпадение: акростих ровно на всю вводную часть. Можно представить, что это авторская подпись.
@@ -298,7 +298,7 @@ title: Habr.ru
 author: homoluden
 year: 2013
 url: https://habr.com/ru/articles/194016/
-found_by: acrostic 
+found_by: acrofinder 
 genre: journalism
 medium: online
 comment: Найдено через acrofinder, однако, автор выделил первые буквы вступления курсивом (неизвестно, при публикации или позже), так что нельзя сказать, что шифр был скрытым.
@@ -315,7 +315,7 @@ title: Habr.ru
 author: homoluden
 year: 2013
 url: https://habr.com/ru/articles/201836/
-found_by: acrostic
+found_by: acrofinder
 genre: journalism
 medium: online
 comment: Найдено через acrofinder, однако, автор разместил каждое предложение в новой строке, выделив таким образом буквы шифра.
@@ -331,7 +331,7 @@ title: Habr.ru
 author: homoluden
 year: 2019
 url: https://habr.com/ru/articles/463067/
-found_by: acrostic
+found_by: acrofinder
 genre: journalism
 medium: online
 comment:
