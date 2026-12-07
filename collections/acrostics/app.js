@@ -1378,10 +1378,6 @@ function renderSingleExhibit(id) {
 
   const card = cardsContainer.querySelector(".acro-card");
 
-  // На отдельной странице показываем полное слово в заголовке.
-  const heading = card.querySelector(".acro-card__word");
-  heading.textContent = item.acrostic;
-
   // Убираем ссылку на отдельную карточку: мы уже на ней.
   const selfLink = card.querySelector('.acro-card__meta-wrap a[href^="?id="]');
   if (selfLink) {
