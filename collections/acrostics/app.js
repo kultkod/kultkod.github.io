@@ -447,6 +447,12 @@ function renderRegistry(items) {
           </div>
 
           ${commentHtml}
+
+          <p>
+            <a href="?id=${encodeURIComponent(item.id)}">
+              🔗 Отдельная страница с карточкой
+            </a>
+          </p>
         </div>
       </td>
     `;
@@ -612,6 +618,12 @@ function renderCards(items) {
 
       <div class="acro-card__meta-wrap">
         ${buildMetaHtml(item)}
+
+        <p style="font-size: 12px;">
+          <a href="?id=${encodeURIComponent(item.id)}">
+            🔗 Отдельная страница с карточкой
+          </a>
+        </p>
       </div>
     `;
 
@@ -1326,6 +1338,78 @@ function openAnchor() {
 
 window.addEventListener("hashchange", openAnchor);
 
+/* =========================================================
+   ОТДЕЛЬНАЯ КАРТОЧКА ПО ?id=
+   ========================================================= */
+
+function renderSingleExhibit(id) {
+  const main = document.querySelector("main");
+  const item = exhibits.find(exhibit => exhibit.id === id);
+
+  // Скрываем обычное содержимое музея на странице экспоната.
+  Array.from(main.children).forEach(element => {
+    element.hidden = true;
+  });
+
+  const section = document.createElement("section");
+  section.className = "exhibition-cards";
+
+  const backLink = document.createElement("a");
+  backLink.href = "./";
+  backLink.className = "essay-back";
+  backLink.textContent = "← Ко всему музею";
+
+  section.appendChild(backLink);
+
+  if (!item) {
+    const message = document.createElement("p");
+    message.textContent = "Экспонат с таким адресом не найден.";
+
+    section.appendChild(message);
+    main.appendChild(section);
+    return;
+  }
+
+  /*
+   * Используем ту же карточку, что и в обычном режиме музея,
+   * чтобы оформление и поля не расходились.
+   */
+  renderCards([item]);
+
+  const card = cardsContainer.querySelector(".acro-card");
+
+  // На отдельной странице показываем полное слово в заголовке.
+  const heading = card.querySelector(".acro-card__word");
+  heading.textContent = item.acrostic;
+
+  // Убираем ссылку на отдельную карточку: мы уже на ней.
+  const selfLink = card.querySelector('.acro-card__meta-wrap a[href^="?id="]');
+  if (selfLink) {
+    selfLink.parentElement.remove();
+  }
+
+  // Добавляем длину и ID к остальным метаданным.
+  const meta = card.querySelector(".acro-card__meta");
+
+  const lengthLabel = document.createElement("dt");
+  lengthLabel.textContent = "Длина";
+
+  const lengthValue = document.createElement("dd");
+  lengthValue.textContent = String(item.length);
+
+  const idLabel = document.createElement("dt");
+  idLabel.textContent = "ID экспоната";
+
+  const idValue = document.createElement("dd");
+  idValue.textContent = item.id;
+
+  meta.append(lengthLabel, lengthValue, idLabel, idValue);
+
+  section.appendChild(card);
+  main.appendChild(section);
+
+  document.title = `${item.acrostic} — Музей акростихов в прозе`;
+}
 
 /* =========================================================
    INIT
@@ -1341,16 +1425,21 @@ async function init() {
 
     exhibits = parseAcrostics(await res.text());
 
+    const params = new URLSearchParams(window.location.search);
+
+    // Если указан ?id=, показываем отдельную карточку.
+    if (params.has("id")) {
+      renderSingleExhibit(params.get("id"));
+      return;
+    }
+
+    // Иначе запускаем обычный музей.
     updateCounters();
 
     currentDisplayList = [...exhibits];
     applyFilters();
     setView("table");
 
-    /*
-     * Данные уже загружены и таблица создана:
-     * теперь можно открыть экспонат из адресной строки.
-     */
     openAnchor();
   } catch (err) {
     console.error("Ошибка загрузки acrostics.md:", err);
