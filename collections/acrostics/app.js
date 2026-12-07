@@ -183,7 +183,7 @@ function parseAcrostics(content) {
     authorCounts.set(authorKey, authorNumber);
 
     const authorSlug = slugify(meta.author || meta.source || "") || "author";
-    const wordSlug = slugify(meta.acrostic) || "acrostic";
+    const wordSlug = slugify(meta.acrostic.trim().slice(0, 15)) || "acrostic";
     const id = meta.id || `${authorSlug}-${wordSlug}-${authorNumber}`;
 
     const rawAcrostic = meta.acrostic.trim();
