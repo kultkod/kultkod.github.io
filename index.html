@@ -160,23 +160,19 @@
 
       <div class="inventory-grid">
 
-
         <!-- TEXT DYNAMICS -->
-
         <article class="project-card">
 
-          <a class="project-card__visual" 
-          href="https://sysblok.ru/blog/jevoljucija-hudozhestvennogo-teksta-ili-kak-podruzhit-gogolja-i-git/"
-          aria-label="Текст в динамике — о проекте">
-
+          <a
+            class="project-card__visual"
+            href="/projects/text-dynamics/"
+            aria-label="Текст в динамике — о проекте"
+          >
             <div class="td-preview" aria-hidden="true">
-
               <div class="td-preview__text">
-
                 <p class="td-preview__state td-preview__state--before">
                   Завтрак был у вас хорош.
                 </p>
-
                 <p class="td-preview__state td-preview__state--after">
                   Завтрак
                   <span class="td-preview__removed">был</span>
@@ -185,51 +181,36 @@
                   хорош<span class="td-preview__removed">.</span><span class="td-preview__added">...</span>
                   <span class="td-preview__added">Лабардан!</span>
                 </p>
-
               </div>
 
               <div class="td-preview__year">
-
-                <span class="td-preview__year-before">
-                  1836
-                </span>
-
-                <span class="td-preview__year-after">
-                  1842
-                </span>
-
+                <span class="td-preview__year-before">1836</span>
+                <span class="td-preview__year-after">1842</span>
               </div>
-
             </div>
-
           </a>
 
-
-          <a
-            class="project-card__main"
-            href="./text-dynamics.html"
-          >
-
+          <a class="project-card__main" href="/projects/text-dynamics/">
             <h2 class="project-card__title">
               Текст в динамике
             </h2>
-
             <p class="project-card__desc">
               Плеер литературных произведений как истории правок.
             </p>
-
           </a>
 
-
           <div class="project-card__links">
-
-            <a href="https://sysblok.ru/blog/jevoljucija-hudozhestvennogo-teksta-ili-kak-podruzhit-gogolja-i-git/">
+            <a
+              href="https://sysblok.ru/blog/jevoljucija-hudozhestvennogo-teksta-ili-kak-podruzhit-gogolja-i-git/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
               Статья
             </a>
 
             <span class="dot">·</span>
 
-            <a href="./text-dynamics/">
+            <a href="/text-dynamics/" target="_blank">
               Демо
             </a>
 
@@ -242,7 +223,6 @@
             >
               GitHub
             </a>
-
           </div>
 
         </article>
@@ -644,12 +624,7 @@
 })();
 </script>
 
-<script>
-fetch('/components/header.html')
-  .then(response => response.text())
-  .then(html => {
-    document.getElementById('site-header').innerHTML = html;
-  });
-</script>
+  <script src="/components/site.js"></script>
+
 </body>
 </html>

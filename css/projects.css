@@ -1,0 +1,281 @@
+/* =========================================================
+   PROJECT CARD / DOCUMENT — KULTKOD
+   ========================================================= */
+
+.project-doc {
+  padding: var(--s5) 0 var(--s6);
+  font-family: var(--sans);
+  font-size: 0.94rem;
+  line-height: 1.7;
+  color: var(--text-90);
+}
+
+/* Навигация назад */
+.project-back {
+  display: inline-block;
+  margin-bottom: var(--s4);
+  font-size: 13px;
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.project-back:hover {
+  color: var(--text);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* Шапка документа */
+.doc-header {
+  margin-bottom: var(--s3);
+}
+
+.doc-title {
+  margin: 0 0 8px;
+  color: var(--text);
+  font-family: var(--serif);
+  font-size: clamp(32px, 5vw, 42px);
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.doc-subtitle {
+  margin: 0;
+  color: var(--muted);
+  font-size: 17px;
+  line-height: 1.45;
+}
+
+/* Основные артефакты (пилюли) */
+.artifact-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: var(--s4) 0 var(--s5);
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.artifact-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--bg) 60%, #fff);
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1.4;
+  text-decoration: none;
+  transition: border-color 150ms ease, background 150ms ease;
+}
+
+.artifact-pill:hover {
+  border-color: var(--muted);
+  background: color-mix(in oklab, var(--bg) 30%, #fff);
+}
+
+.artifact-pill:focus-visible,
+.reference-link:focus-visible,
+.doc-toggle summary:focus-visible {
+  outline: 2px solid var(--muted);
+  outline-offset: 3px;
+}
+
+.artifact-icon,
+.reference-icon {
+  flex: 0 0 16px;
+  color: var(--muted2);
+  text-align: center;
+  font-size: 13px;
+  line-height: 1;
+}
+
+/* Текстовые блоки */
+.doc-body p {
+  margin: 0 0 1.15em;
+}
+
+.doc-body p:last-child {
+  margin-bottom: 0;
+}
+
+.doc-body strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.doc-section {
+  margin-top: var(--s5);
+}
+
+.doc-section-title {
+  margin: 0 0 var(--s3);
+  color: var(--text);
+  font-family: var(--serif);
+  font-size: 22px;
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+
+/* Демонстрация (гифка) */
+.doc-media {
+  margin: var(--s4) 0;
+}
+
+.doc-figure {
+  margin: 0;
+}
+
+.doc-figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: #fff;
+}
+
+.doc-caption {
+  margin-top: 8px;
+  color: var(--muted2);
+  font-size: 12px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+/* Сценарии использования */
+.doc-columns {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--s3);
+  margin: var(--s4) 0;
+  padding: 18px 20px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: color-mix(in oklab, var(--bg) 70%, #fff);
+}
+
+@media (min-width: 600px) {
+  .doc-columns {
+    grid-template-columns: 1fr 1fr;
+    gap: var(--s4);
+  }
+}
+
+.doc-column h3 {
+  margin: 0 0 6px;
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.doc-column p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13.5px;
+  line-height: 1.55;
+}
+
+/* Ограничения (Toggle / Details) */
+.doc-toggle {
+  margin: var(--s4) 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.doc-toggle summary {
+  width: fit-content;
+  padding: 4px 0;
+  cursor: pointer;
+  font-weight: 500;
+}
+
+.doc-toggle summary:hover {
+  color: var(--text);
+}
+
+.doc-toggle-content {
+  margin: 8px 0 0 6px;
+  padding: 6px 0 6px 14px;
+  border-left: 1px solid var(--line);
+}
+
+.doc-toggle-content ul {
+  margin: 0;
+  padding-left: 1.2em;
+}
+
+.doc-toggle-content li {
+  margin: 6px 0;
+}
+
+/* Простые списки планов */
+.plain-list {
+  margin: 0 0 var(--s3);
+  padding: 0;
+  list-style: none;
+}
+
+.plain-list li {
+  position: relative;
+  margin-bottom: 8px;
+  padding-left: 18px;
+  line-height: 1.6;
+}
+
+.plain-list li::before {
+  position: absolute;
+  left: 0;
+  color: var(--muted2);
+  content: "—";
+}
+
+/* Нижний блок материалов */
+.doc-references {
+  margin-top: var(--s6);
+  padding-top: var(--s4);
+  border-top: 1px solid var(--line);
+}
+
+.reference-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.reference-link {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 4px 0;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.reference-link:hover .reference-title {
+  text-decoration-color: var(--text);
+}
+
+.reference-title {
+  text-decoration: underline;
+  text-decoration-color: var(--link-border);
+  text-underline-offset: 3px;
+}
+
+.reference-desc {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.discussion {
+  margin-top: var(--s4);
+}

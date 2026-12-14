@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>Текст в динамике — kultkod</title>
+
+  <meta
+    name="description"
+    content="Текст в динамике — плеер истории правок литературных текстов."
+  />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Literata:opsz,wght@7..72,400;7..72,500&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Базовые переменные и стили карточки проекта -->
+  <link rel="stylesheet" href="../../css/base.css" />
+  <link rel="stylesheet" href="../../css/projects.css" />
+
+  <!-- Yandex.Metrika counter -->
+  <script>
+    (function(m,e,t,r,i,k,a){
+      m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
+      m[i].l=1*new Date();
+      for (var j=0; j<document.scripts.length; j++) {
+        if (document.scripts[j].src===r) return;
+      }
+      k=e.createElement(t);
+      a=e.getElementsByTagName(t)[0];
+      k.async=1;
+      k.src=r;
+      a.parentNode.insertBefore(k,a);
+    })(window, document, 'script', 'https://mc.yandex.ru/metrika/tag.js?id=113435962', 'ym');
+
+    ym(113435962, 'init', {
+      ssr: true,
+      webvisor: true,
+      clickmap: true,
+      ecommerce: 'dataLayer',
+      referrer: document.referrer,
+      url: location.href,
+      accurateTrackBounce: true,
+      trackLinks: true
+    });
+  </script>
+  <noscript>
+    <div>
+      <img
+        src="https://mc.yandex.ru/watch/113435962"
+        style="position:absolute; left:-9999px;"
+        alt=""
+      />
+    </div>
+  </noscript>
+  <!-- /Yandex.Metrika counter -->
+</head>
+
+<body>
+  <a class="skip" href="#content">К содержанию</a>
+
+  <div class="page">
+    <header class="topbar">
+      <div id="site-header"></div>
+    </header>
+
+    <main id="content" class="project-doc">
+      <nav aria-label="Навигация">
+        <a class="project-back" href="../../">← На главную</a>
+      </nav>
+
+      <header class="doc-header">
+        <h1 class="doc-title">Текст в динамике</h1>
+        <p class="doc-subtitle">Плеер истории правок литературных текстов</p>
+      </header>
+
+      <!-- Основные ссылки -->
+      <nav class="artifact-list" aria-label="Материалы проекта">
+        <a class="artifact-pill" href="../../text-dynamics/">
+          <span class="artifact-icon" aria-hidden="true">▶</span>
+          Веб-приложение
+        </a>
+
+        <a
+          class="artifact-pill"
+          href="https://sysblok.ru/blog/jevoljucija-hudozhestvennogo-teksta-ili-kak-podruzhit-gogolja-i-git/"
+          target="_blank"
+          rel="noreferrer"
+        >
+          <span class="artifact-icon" aria-hidden="true">▤</span>
+          Статья
+        </a>
+
+        <a
+          class="artifact-pill"
+          href="https://github.com/kultkod/text-dynamics/"
+          target="_blank"
+          rel="noreferrer"
+        >
+          <span class="artifact-icon" aria-hidden="true">&lt;/&gt;</span>
+          Код плеера
+        </a>
+
+        <a
+          class="artifact-pill"
+          href="https://github.com/zhenyacode/tdj_builder"
+          target="_blank"
+          rel="noreferrer"
+        >
+          <span class="artifact-icon" aria-hidden="true">&lt;/&gt;</span>
+          TDJ Builder
+        </a>
+      </nav>
+
+      <!-- Контекст и идея -->
+      <section class="doc-body" aria-label="Идея проекта">
+        <p>
+          Читатель видит готовый текст в книге, а не литературный процесс.
+          Из-за этого может складываться ощущение, что тексты так и появляются —
+          сразу готовыми книгами. На самом деле за текстом стоит эволюция:
+          из заметок на бумажных обрывках он становится полноценной рукописью,
+          рукопись проходит череду правок, что-то вычёркивают, что-то вписывают,
+          меняются фразы и слова. Текст проходит цензуру, которая тоже оставляет
+          свой след. Потом первая публикация, после которой может идти доработка,
+          следующая публикация и так далее.
+        </p>
+
+        <p>
+          <strong>Мне захотелось сделать этот процесс формирования
+          художественного текста видимым для читателя.</strong> Дать
+          пользователю возможность проследить переход от редакции к редакции,
+          увидеть конкретные правки. Сделать что-то вроде
+          <abbr title="Git — система контроля версий, которая позволяет отслеживать изменения в файлах">Git</abbr>,
+          только для литературы.
+        </p>
+      </section>
+
+      <!-- Результат -->
+      <section class="doc-section doc-body" aria-labelledby="result-title">
+        <h2 class="doc-section-title" id="result-title">Что получилось</h2>
+
+        <p>
+          В итоге был создан плеер. В нём можно увидеть карту всех версий
+          в виде графа и пошагово пройти конкретный переход между двумя
+          редакциями текста.
+        </p>
+
+        <figure class="doc-media doc-figure">
+          <img
+            src="../../demo.gif"
+            loading="lazy"
+            decoding="async"
+            alt="Плеер «Текст в динамике»: переход между редакциями «Ревизора» с подсветкой изменений"
+          />
+          <figcaption class="doc-caption">
+            Переход от первой черновой редакции «Ревизора» с авторскими
+            правками ко второй редакции.
+          </figcaption>
+        </figure>
+
+        <p>
+          Порядок правок в плеере условный: он не обязательно соответствует
+          реальной последовательности работы автора.
+        </p>
+
+        <p>
+          Отдельной задачей оказалось придумать формат файла, в котором можно
+          было бы хранить информацию о редакциях и изменениях между ними,
+          чтобы не обсчитывать разницу в самом плеере. Так была создана рабочая
+          версия формата для хранения информации о правках —
+          Text Dynamics JSON (TDJ).
+        </p>
+
+        <div class="doc-columns">
+          <div class="doc-column">
+            <h3>Для читателя</h3>
+            <p>
+              Интерактивная демонстрация 7 редакций фрагмента из «Ревизора»
+              с последовательной подсветкой правок.
+            </p>
+          </div>
+
+          <div class="doc-column">
+            <h3>Для исследователя</h3>
+            <p>
+              Возможность подготовить свой корпус через Python-скрипт
+              (TDJ Builder) и открыть его в этом же визуализаторе.
+            </p>
+          </div>
+        </div>
+
+        <details class="doc-toggle">
+          <summary>Допущения и ограничения текущей версии</summary>
+          <div class="doc-toggle-content">
+            <ul>
+              <li>
+                Порядок правок синтетический: он не обязательно соответствует
+                реальной последовательности работы автора.
+              </li>
+              <li>
+                Перемещение показывается как удаление и добавление;
+                отдельного типа для переноса пока нет.
+              </li>
+              <li>
+                Внутри одной рукописи Builder различает только два слоя
+                правок; произвольное количество пока не поддерживается.
+              </li>
+              <li>
+                Демонстрация «Ревизора» использует ограниченный набор
+                редакций; финальная версия — редакторский свод 1951 года
+                на базе редакции 1842 года.
+              </li>
+              <li>
+                На больших текстах проект не проверялся.
+              </li>
+            </ul>
+          </div>
+        </details>
+      </section>
+
+      <!-- Планы и обратная связь -->
+      <section class="doc-section doc-body" aria-labelledby="plans-title">
+        <h2 class="doc-section-title" id="plans-title">Планы</h2>
+
+        <ul class="plain-list">
+          <li>Формат TDJ требует обсуждения и доработки.</li>
+          <li>
+            Обсудить визуализатор с текстологами и другими профессионалами,
+            понять востребованность, доработать функционал.
+          </li>
+          <li>Сделать интерфейс для Builder.</li>
+        </ul>
+
+        <p>
+          Если вам это релевантно или у вас есть мысли по улучшению проекта,
+          напишите мне:
+          <a href="mailto:dunenkov.evgeniy@gmail.com">dunenkov.evgeniy@gmail.com</a>.
+        </p>
+      </section>
+
+      <!-- Материалы -->
+      <section class="doc-references doc-body" aria-labelledby="references-title">
+        <h2 class="doc-section-title" id="references-title">Материалы проекта</h2>
+
+        <ul class="reference-list">
+          <li>
+            <a class="reference-link" href="../../text-dynamics/">
+              <span class="reference-icon" aria-hidden="true">▶</span>
+              <span>
+                <span class="reference-title">Веб-приложение</span>
+                <span class="reference-desc"> — демонстрация плеера</span>
+              </span>
+            </a>
+          </li>
+
+          <li>
+            <a
+              class="reference-link"
+              href="https://sysblok.ru/blog/jevoljucija-hudozhestvennogo-teksta-ili-kak-podruzhit-gogolja-i-git/"
+              target="_blank"
+              rel="noreferrer"
+            >
+              <span class="reference-icon" aria-hidden="true">▤</span>
+              <span>
+                <span class="reference-title">Статья в «Системном Блоке»</span>
+                <span class="reference-desc"> — о разработке проекта</span>
+              </span>
+            </a>
+          </li>
+
+          <li>
+            <a
+              class="reference-link"
+              href="https://github.com/kultkod/text-dynamics/"
+              target="_blank"
+              rel="noreferrer"
+            >
+              <span class="reference-icon" aria-hidden="true">&lt;/&gt;</span>
+              <span>
+                <span class="reference-title">Репозиторий визуализатора</span>
+                <span class="reference-desc"> — код плеера</span>
+              </span>
+            </a>
+          </li>
+
+          <li>
+            <a
+              class="reference-link"
+              href="https://github.com/zhenyacode/tdj_builder"
+              target="_blank"
+              rel="noreferrer"
+            >
+              <span class="reference-icon" aria-hidden="true">&lt;/&gt;</span>
+              <span>
+                <span class="reference-title">Репозиторий TDJ Builder</span>
+                <span class="reference-desc"> — скрипты и спецификация TDJ</span>
+              </span>
+            </a>
+          </li>
+
+          <li>
+            <a
+              class="reference-link"
+              href="https://rvb.ru/gogol/toc_vol_04.htm"
+              target="_blank"
+              rel="noreferrer"
+            >
+              <span class="reference-icon" aria-hidden="true">▤</span>
+              <span>
+                <span class="reference-title">Источник текста — РВБ</span>
+                <span class="reference-desc">
+                  — Гоголь, Полное собрание сочинений, том 4, 1951
+                </span>
+              </span>
+            </a>
+          </li>
+        </ul>
+        <br>
+
+        <p class="discussion">
+          <strong>Обсудить</strong> проект можно в
+          <a href="https://t.me/chwzh_chat" target="_blank" rel="noreferrer">чате канала</a>.
+        </p>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div id="site-footer">
+        <div class="footer-row">
+          <a href="../../">kultkod</a>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script src="../../components/site.js"></script>
+</body>
+</html>
