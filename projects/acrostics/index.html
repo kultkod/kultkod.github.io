@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>Поиск акростихов — kultkod</title>
+
+  <meta
+    name="description"
+    content="Поиск акростихов — исследование скрытых посланий в прозе и инструмент для их автоматического поиска."
+  />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Literata:opsz,wght@7..72,400;7..72,500&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="../../css/base.css" />
+  <link rel="stylesheet" href="../../css/projects.css" />
+
+  <!-- Yandex.Metrika counter -->
+  <script>
+    (function(m,e,t,r,i,k,a){
+      m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
+      m[i].l=1*new Date();
+      for (var j=0; j<document.scripts.length; j++) {
+        if (document.scripts[j].src===r) return;
+      }
+      k=e.createElement(t);
+      a=e.getElementsByTagName(t)[0];
+      k.async=1;
+      k.src=r;
+      a.parentNode.insertBefore(k,a);
+    })(window, document, 'script', 'https://mc.yandex.ru/metrika/tag.js?id=113435962', 'ym');
+
+    ym(113435962, 'init', {
+      ssr: true,
+      webvisor: true,
+      clickmap: true,
+      ecommerce: 'dataLayer',
+      referrer: document.referrer,
+      url: location.href,
+      accurateTrackBounce: true,
+      trackLinks: true
+    });
+  </script>
+  <noscript>
+    <div>
+      <img
+        src="https://mc.yandex.ru/watch/113435962"
+        style="position:absolute; left:-9999px;"
+        alt=""
+      />
+    </div>
+  </noscript>
+  <!-- /Yandex.Metrika counter -->
+</head>
+
+<body>
+  <a class="skip" href="#content">К содержанию</a>
+
+  <div class="page">
+    <header class="topbar">
+      <div id="site-header"></div>
+    </header>
+
+    <main id="content" class="project-doc">
+      <nav aria-label="Навигация">
+        <a class="project-back" href="../../">← На главную</a>
+      </nav>
+
+      <header class="doc-header">
+        <h1 class="doc-title">Поиск акростихов</h1>
+        <p class="doc-subtitle">
+          Исследование скрытых посланий в прозе и инструмент для их автоматического поиска
+        </p>
+      </header>
+
+      <!-- Основные ссылки -->
+      <nav class="artifact-list" aria-label="Материалы проекта">
+        <a
+          class="artifact-pill"
+          href="https://acrofinder.streamlit.app/"
+          target="_blank"
+          rel="noreferrer"
+        >
+          <span class="artifact-icon" aria-hidden="true">▶</span>
+          Веб-приложение
+        </a>
+
+        <a class="artifact-pill" href="../../collections/acrostics/">
+          <span class="artifact-icon" aria-hidden="true">※</span>
+          Музей акростихов
+        </a>
+
+        <a
+          class="artifact-pill"
+          href="https://sysblok.ru/philology/chto-takoe-akrostih-i-kak-najti-zashifrovannye-poslanija-v-tekste/"
+          target="_blank"
+          rel="noreferrer"
+        >
+          <span class="artifact-icon" aria-hidden="true">▤</span>
+          Системный Блокъ
+        </a>
+
+        <a
+          class="artifact-pill"
+          href="https://habr.com/ru/articles/1118956/"
+          target="_blank"
+          rel="noreferrer"
+        >
+          <span class="artifact-icon" aria-hidden="true">▤</span>
+          Хабр
+        </a>
+
+        <a
+          class="artifact-pill"
+          href="https://github.com/kultkod/acrofinder"
+          target="_blank"
+          rel="noreferrer"
+        >
+          <span class="artifact-icon" aria-hidden="true">&lt;/&gt;</span>
+          GitHub
+        </a>
+      </nav>
+
+      <!-- Объяснение -->
+      <details class="doc-toggle" style="margin-top: 0; margin-bottom: 2rem;">
+        <summary>Что такое акростих в прозе?</summary>
+
+        <div class="doc-toggle-content doc-body">
+          <p>
+            Акростих — скрытое послание, которое можно прочитать по первым буквам. Например, во фразе «<b>С</b>коро <b>т</b>ы <b>р</b>еально <b>о</b>бнаружишь <b>к</b>расоту <b>а</b>кростиха» первые буквы слов образуют слово «строка».
+          </p>
+          <p>
+            В прозе послание может складываться из первых букв слов, предложений или абзацев.
+          </p>
+        </div>
+      </details>
+
+      <!-- Контекст и идея -->
+      <section class="doc-body" aria-label="Идея проекта">
+        <p>
+          Когда я узнал, что акростихи встречаются не только в поэзии, но и в прозе, мне показалось интересной инженерной задачей сделать алгоритм для их автоматического поиска.
+        </p>
+
+        <p>
+          На практике сам сбор букв и сопоставление со словарём оказались простой частью. Настоящей проблемой стал комбинаторный взрыв: случайных словарных совпадений в обычном тексте возникает огромное количество. <strong>В итоге главной и по-настоящему сложной задачей стал отсев шума</strong> и разработка фильтров, которые отличают намеренный шифр от случайности.
+        </p>
+
+        <p>
+          Проект вырос в полноценное исследование: появились веб-утилита, пара статей, музей находок и открытый код, но работа над задачей ещё продолжается.
+        </p>
+
+              <!-- Демонстрация алгоритма -->
+      <figure class="doc-media doc-figure">
+        <img
+          src="./demo.gif"
+          loading="lazy"
+          decoding="async"
+          alt="Поиск акростихов: демонстрация работы алгоритма"
+        />
+        <figcaption class="doc-caption">
+          Упрощённая демонстрация работы алгоритма на уровне первых букв предложений
+        </figcaption>
+      </figure>
+
+
+
+      </section>
+
+      <!-- Ход исследования / Результаты -->
+      <section class="doc-section doc-body" aria-labelledby="result-title">
+        <h2 class="doc-section-title" id="result-title">Что сделано</h2>
+
+        <ul class="plain-list">
+          <li>
+            <strong>Построил поисковый алгоритм:</strong> токенизация, сбор первых букв, скользящее окно и словарь на 1,5 млн словоформ.
+          </li>
+
+          
+
+          <li>
+            <strong>Решил проблему комбинаторного взрыва:</strong> разработал эвристику проверки соседних слов (длинные цепочки), чтобы отсеять статистический шум.
+          </li>
+          <li>
+            <strong>Просканировал корпуса:</strong> классическая проза (72k текстов с az.lib.ru), новостные архивы (Lenta.ru, Фонтанка, Известия) и статьи на Habr.
+          </li>
+          <li>
+            <strong>Собрал и верифицировал результаты:</strong> отделил настоящие акростихи и интересные совпадения от шума.
+          </li>
+        </ul>
+
+
+
+
+        <div class="doc-columns">
+          <div class="doc-column">
+            <h3>Для читателя</h3>
+            <ul style="margin: 0; padding-left: 1.1rem; font-size: 0.86rem; line-height: 1.55; color: var(--muted);">
+              <li>Проверить свой текст или готовые примеры в веб-утилите.</li>
+              <li>Посмотреть коллекцию находок и пройти квиз в «Музее акростихов».</li>
+            </ul>
+          </div>
+
+          <div class="doc-column">
+            <h3>Для исследователя</h3>
+            <ul style="margin: 0; padding-left: 1.1rem; font-size: 0.86rem; line-height: 1.55; color: var(--muted);">
+              <li>Запустить скрипты поиска по собственным корпусам через код на GitHub.</li>
+              <li>Посмотреть статистику частотности и почитать академическую статью по теме.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- Планы и обратная связь -->
+      <section class="doc-section doc-body" aria-labelledby="plans-title">
+        <h2 class="doc-section-title" id="plans-title">Планы</h2>
+
+        <ul class="plain-list">
+          <li>Прогнать алгоритм по новым корпусам текстов.</li>
+          <li>
+            Протестировать альтернативный вариант проверки совпадений вместо жёсткой сверки со словарём словоформ.
+          </li>
+        </ul>
+
+        <p>
+          Если вы знаете подтверждённые акростихи в прозе, которых ещё нет в музее — делитесь. Если вы нашли что-то интересное через acrofinder или есть соображения, как сделать алгоритм эффективнее, напишите мне:
+          <a href="mailto:dunenkov.evgeniy@gmail.com">dunenkov.evgeniy@gmail.com</a>.
+        </p>
+      </section>
+
+      <!-- Материалы -->
+      <section class="doc-references doc-body" aria-labelledby="references-title">
+        <h2 class="doc-section-title" id="references-title">Материалы проекта</h2>
+
+        <ul class="reference-list">
+          <li>
+            <a
+              class="reference-link"
+              href="https://acrofinder.streamlit.app/"
+              target="_blank"
+              rel="noreferrer"
+            >
+              <span class="reference-icon" aria-hidden="true">▶</span>
+              <span>
+                <span class="reference-title">Веб-утилита на Streamlit</span>
+                <span class="reference-desc"> — онлайн-поиск акростихов в тексте или по URL</span>
+              </span>
+            </a>
+          </li>
+
+          <li>
+            <a class="reference-link" href="../../collections/acrostics/">
+              <span class="reference-icon" aria-hidden="true">※</span>
+              <span>
+                <span class="reference-title">Музей акростихов в прозе</span>
+                <span class="reference-desc"> — коллекция подтверждённых шифров и редких находок</span>
+              </span>
+            </a>
+          </li>
+
+          <li>
+            <a
+              class="reference-link"
+              href="https://sysblok.ru/philology/chto-takoe-akrostih-i-kak-najti-zashifrovannye-poslanija-v-tekste/"
+              target="_blank"
+              rel="noreferrer"
+            >
+              <span class="reference-icon" aria-hidden="true">▤</span>
+              <span>
+                <span class="reference-title">Статья в «Системном Блоке» (2025)</span>
+                <span class="reference-desc"> — популярный разбор явления и истории</span>
+              </span>
+            </a>
+          </li>
+
+          <li>
+            <a
+              class="reference-link"
+              href="https://habr.com/ru/articles/1118956/"
+              target="_blank"
+              rel="noreferrer"
+            >
+              <span class="reference-icon" aria-hidden="true">▤</span>
+              <span>
+                <span class="reference-title">Статья на Хабре (2026)</span>
+                <span class="reference-desc"> — алгоритм, математика шума и фильтры</span>
+              </span>
+            </a>
+          </li>
+
+          <li>
+            <a
+              class="reference-link"
+              href="https://github.com/kultkod/acrofinder"
+              target="_blank"
+              rel="noreferrer"
+            >
+              <span class="reference-icon" aria-hidden="true">&lt;/&gt;</span>
+              <span>
+                <span class="reference-title">Репозиторий проекта</span>
+                <span class="reference-desc"> — код утилиты, скрипты и ноутбуки</span>
+              </span>
+            </a>
+          </li>
+
+          <li>
+            <a
+              class="reference-link"
+              href="https://aclanthology.org/2025.findings-naacl.414.pdf"
+              target="_blank"
+              rel="noreferrer"
+            >
+              <span class="reference-icon" aria-hidden="true">▤</span>
+              <span>
+                <span class="reference-title">Академическая статья (ACL, 2025)</span>
+                <span class="reference-desc"> — исследование коллег по смежной теме</span>
+              </span>
+            </a>
+          </li>
+        </ul>
+        <br>
+
+        <p class="discussion">
+          <strong>Обсудить</strong> проект можно в
+          <a href="https://t.me/chwzh_chat" target="_blank" rel="noreferrer">чате канала</a>.
+        </p>
+
+        <div style="margin-top: 2rem; color: var(--muted); font-size: 0.88rem; line-height: 1.6;">
+          <p>
+            <strong>P.S.</strong> Этот проект является частью области, которую я называю «комбинаторной филологией» (возможно, термин не совсем строгий, но какой есть). Из других примеров: генерация палиндромов, анализ текста на липограммы.
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div id="site-footer">
+        <div class="footer-row">
+          <a href="../../">kultkod</a>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script src="../../components/site.js"></script>
+</body>
+</html>
