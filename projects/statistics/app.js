@@ -1,163 +1,105 @@
 /*
-  ============================================================
-  НАСТРОЙКИ МОДЕЛИ
-  ============================================================
+  ЗОЛОТОЕ ЧИСЛО
 
-  При одинаковом seed:
-  - создаётся одинаковая популяция;
-  - воспроизводится последовательность выборок;
-  - воспроизводятся пять историй.
-
-  «Взять выборку заново» создаёт новую выборку из той же
-  популяции. «Начать заново» возвращает исходный сценарий.
+  Вымышленная модель.
+  Не является исследованием воды или медицинской рекомендацией.
 */
+
+"use strict";
+
+/* ============================================================
+   НАСТРОЙКИ
+   ============================================================ */
 
 const CONFIG = {
   seed: 42,
+  populationSize: 300,
+  yourPersonId: 42,
 
-  populationSize: 200,
-  storiesCount: 5,
+  generationDuration: 3500,
+  dataCountDuration: 1200,
+  winnerDelay: 450,
 
   water: {
     min: 0.5,
-    max: 4.0,
+    max: 4,
 
-    usualStdDev: 0.48,
     comfortCenterStdDev: 0.22,
-    comfortHalfWidth: 0.35
+    comfortHalfWidthMin: 0.22,
+    comfortHalfWidthMax: 0.48,
+
+    usualOffsetStdDev: 0.38
   },
 
   quality: {
-    mean: 76,
-    stdDev: 10,
     min: 0,
-    max: 100
-  },
-
-  risks: {
-    belowMin: 3,
-    belowMax: 7,
-
-    aboveMin: 3,
-    aboveMax: 7,
-
-    highRiskProbabilityBelow: 0.12,
-    highRiskProbabilityAbove: 0.12,
-
-    highRiskMultiplier: 3
+    max: 100,
+    mean: 76,
+    stdDev: 10
   },
 
   groups: [
     {
       id: "A",
-      name: "Группа А",
       share: 0.5,
-
       comfortCenter: 1.5,
-      usualWaterMean: 1.7
+      usualOffset: 0.2
     },
     {
       id: "B",
-      name: "Группа Б",
       share: 0.5,
-
       comfortCenter: 2.8,
-      usualWaterMean: 2.6
+      usualOffset: -0.2
     }
   ],
 
-  demoPerson: {
-    baseQuality: 82,
+  sensitivity: {
+    min: 3,
+    max: 7,
 
-    comfortMin: 1.5,
-    comfortMax: 2.1,
-
-    penaltyBelow: 15,
-    penaltyAbove: 10,
-
-    initialWater: 1.0
+    highProbabilityBelow: 0.12,
+    highProbabilityAbove: 0.12,
+    highMultiplier: 3
   },
 
   study: {
-    defaultSampleSize: 20,
-    minSampleSize: 5,
-
-    defaultMinComfort: 0,
-
-    minBuckets: 2,
-    maxBuckets: 5,
-    defaultBuckets: 3,
-
-    /*
-      Для границ используется шаг 0,1 л.
-
-      В этой версии диапазон воды должен делиться на шаг
-      без остатка. Это проверяется при запуске.
-    */
-    boundaryStep: 0.1,
-
-    /*
-      Корзина может победить, если в ней не меньше этого
-      количества участников.
-    */
-    minimumPeoplePerBucket: 2
+    minimumPeoplePerBucket: 2,
+    repetitions: 1000,
+    optimumTolerance: 0.1
   },
 
-  unchangedThreshold: 0.05,
+  outcomes: {
+    unchangedThreshold: 2,
+    significantThreshold: 10
+  },
 
-  graphs: {
-    population: {
-      width: 720,
-      height: 380,
-      left: 56,
-      right: 20,
-      top: 20,
-      bottom: 55,
+  visual: {
+    maximumColorChange: 15,
+    simulationNeutralThreshold: 0.1,
+    simulationMaximumColorChange: 5
+  },
 
-      personWidth: 10,
-      personHeight: 20
-    },
+  demoPerson: {
+    baseQuality: 82,
+    comfortMin: 1.5,
+    comfortMax: 2.1,
+    penaltyBelow: 15,
+    penaltyAbove: 10
+  },
 
-    study: {
-      width: 600,
-      height: 205,
-      left: 42,
-      right: 12,
-      top: 10,
-      bottom: 34,
-
-      personWidth: 9,
-      personHeight: 18
-    },
-
-    results: {
-      width: 720,
-      height: 380,
-      left: 56,
-      right: 20,
-      top: 20,
-      bottom: 55,
-
-      personWidth: 10,
-      personHeight: 20
-    },
-
-    demo: {
-      width: 520,
-      height: 230,
-      left: 45,
-      right: 15,
-      top: 15,
-      bottom: 38
-    }
+  demoGraph: {
+    width: 520,
+    height: 220,
+    left: 42,
+    right: 15,
+    top: 15,
+    bottom: 36
   }
 };
 
-/*
-  ============================================================
-  ОБЩИЕ ФУНКЦИИ
-  ============================================================
-*/
+/* ============================================================
+   ОБЩИЕ ФУНКЦИИ
+   ============================================================ */
 
 function createRandom(seed) {
   let current = seed >>> 0;
@@ -172,16 +114,15 @@ function randomBetween(random, min, max) {
   return min + random() * (max - min);
 }
 
-function standardNormal(random) {
+function normal(random, mean, stdDev) {
   const u1 = Math.max(random(), Number.EPSILON);
   const u2 = random();
 
-  return Math.sqrt(-2 * Math.log(u1)) *
-    Math.cos(2 * Math.PI * u2);
-}
-
-function normal(random, mean, stdDev) {
-  return mean + standardNormal(random) * stdDev;
+  return mean + (
+    Math.sqrt(-2 * Math.log(u1)) *
+    Math.cos(2 * Math.PI * u2) *
+    stdDev
+  );
 }
 
 function clamp(value, min, max) {
@@ -189,7 +130,7 @@ function clamp(value, min, max) {
 }
 
 function average(values) {
-  if (values.length === 0) return null;
+  if (!values.length) return null;
 
   return values.reduce((sum, value) => sum + value, 0) /
     values.length;
@@ -215,9 +156,15 @@ function formatSigned(value, digits = 1) {
     return "—";
   }
 
-  return value > 0
-    ? `+${formatNumber(value, digits)}`
-    : formatNumber(value, digits);
+  const rounded = roundTo(value, digits);
+
+  if (rounded === 0 || Object.is(rounded, -0)) {
+    return "0";
+  }
+
+  return rounded > 0
+    ? `+${formatNumber(rounded, digits)}`
+    : formatNumber(rounded, digits);
 }
 
 function pluralPeople(count) {
@@ -227,6 +174,7 @@ function pluralPeople(count) {
   if (lastTwo >= 11 && lastTwo <= 14) return "человек";
   if (last === 1) return "человек";
   if (last >= 2 && last <= 4) return "человека";
+
   return "человек";
 }
 
@@ -235,25 +183,40 @@ function shuffle(items, random) {
 
   for (let i = result.length - 1; i > 0; i--) {
     const j = Math.floor(random() * (i + 1));
+
     [result[i], result[j]] = [result[j], result[i]];
   }
 
   return result;
 }
 
+function prefersReducedMotion() {
+  return window.matchMedia(
+    "(prefers-reduced-motion: reduce)"
+  ).matches;
+}
+
+function scrollToElement(element, behavior = "smooth") {
+  element.scrollIntoView({
+    behavior: prefersReducedMotion() ? "auto" : behavior,
+    block: "start"
+  });
+}
+
 function revealAndScroll(element) {
   element.hidden = false;
 
-  const reducedMotion = window.matchMedia(
-    "(prefers-reduced-motion: reduce)"
-  ).matches;
-
   requestAnimationFrame(() => {
-    element.scrollIntoView({
-      behavior: reducedMotion ? "auto" : "smooth",
-      block: "start"
-    });
+    scrollToElement(element);
   });
+}
+
+function personIcon() {
+  return `
+    <svg viewBox="0 0 24 48" aria-hidden="true">
+      <use href="#person-symbol"></use>
+    </svg>
+  `;
 }
 
 function statMarkup(value, label) {
@@ -265,35 +228,19 @@ function statMarkup(value, label) {
   `;
 }
 
-function studyStatMarkup(value, label) {
-  return `
-    <div class="study-stat">
-      <strong>${value}</strong>
-      <span>${label}</span>
-    </div>
-  `;
+function mixColors(from, to, amount) {
+  const t = clamp(amount, 0, 1);
+
+  const channels = from.map((value, index) => {
+    return Math.round(value + (to[index] - value) * t);
+  });
+
+  return `rgb(${channels.join(", ")})`;
 }
 
-function personIcon(className = "legend-person") {
-  return `
-    <svg class="${className}" viewBox="0 0 24 48" aria-hidden="true">
-      <use href="#person-symbol"></use>
-    </svg>
-  `;
-}
-
-/*
-  ============================================================
-  МОДЕЛЬ ЧЕЛОВЕКА
-  ============================================================
-
-  Внутри личного диапазона штраф за воду равен нулю.
-  Вне диапазона штраф растёт линейно.
-
-  Базовый комфорт генерируется нормально.
-  Итоговый комфорт после штрафов и ограничения шкалой
-  не обязан быть нормально распределённым.
-*/
+/* ============================================================
+   МОДЕЛЬ
+   ============================================================ */
 
 function qualityAtWater(person, water) {
   const below = Math.max(0, person.comfortMin - water);
@@ -338,24 +285,28 @@ function createPerson(id, random) {
     CONFIG.water.max
   );
 
+  const halfWidth = randomBetween(
+    random,
+    CONFIG.water.comfortHalfWidthMin,
+    CONFIG.water.comfortHalfWidthMax
+  );
+
   const comfortMin = clamp(
-    comfortCenter - CONFIG.water.comfortHalfWidth,
+    comfortCenter - halfWidth,
     CONFIG.water.min,
     CONFIG.water.max
   );
 
   const comfortMax = clamp(
-    comfortCenter + CONFIG.water.comfortHalfWidth,
+    comfortCenter + halfWidth,
     CONFIG.water.min,
     CONFIG.water.max
   );
 
   const usualWater = clamp(
-    normal(
-      random,
-      group.usualWaterMean,
-      CONFIG.water.usualStdDev
-    ),
+    comfortCenter +
+      group.usualOffset +
+      normal(random, 0, CONFIG.water.usualOffsetStdDev),
     CONFIG.water.min,
     CONFIG.water.max
   );
@@ -370,49 +321,45 @@ function createPerson(id, random) {
     CONFIG.quality.max
   );
 
-  const highRiskBelow =
-    random() < CONFIG.risks.highRiskProbabilityBelow;
+  const highBelow =
+    random() < CONFIG.sensitivity.highProbabilityBelow;
 
-  const highRiskAbove =
-    random() < CONFIG.risks.highRiskProbabilityAbove;
+  const highAbove =
+    random() < CONFIG.sensitivity.highProbabilityAbove;
 
   let penaltyBelow = randomBetween(
     random,
-    CONFIG.risks.belowMin,
-    CONFIG.risks.belowMax
+    CONFIG.sensitivity.min,
+    CONFIG.sensitivity.max
   );
 
   let penaltyAbove = randomBetween(
     random,
-    CONFIG.risks.aboveMin,
-    CONFIG.risks.aboveMax
+    CONFIG.sensitivity.min,
+    CONFIG.sensitivity.max
   );
 
-  if (highRiskBelow) {
-    penaltyBelow *= CONFIG.risks.highRiskMultiplier;
+  if (highBelow) {
+    penaltyBelow *= CONFIG.sensitivity.highMultiplier;
   }
 
-  if (highRiskAbove) {
-    penaltyAbove *= CONFIG.risks.highRiskMultiplier;
+  if (highAbove) {
+    penaltyAbove *= CONFIG.sensitivity.highMultiplier;
   }
 
   const person = {
     id,
-
     groupId: group.id,
-    groupName: group.name,
+
+    comfortCenter,
+    comfortMin,
+    comfortMax,
 
     usualWater,
     baseQuality,
 
-    comfortMin,
-    comfortMax,
-
     penaltyBelow,
-    penaltyAbove,
-
-    highRiskBelow,
-    highRiskAbove
+    penaltyAbove
   };
 
   person.qualityBefore = qualityAtWater(person, usualWater);
@@ -427,93 +374,13 @@ function createPopulation(random) {
   );
 }
 
-/*
-  ============================================================
-  ИССЛЕДОВАНИЕ
-  ============================================================
-*/
-
-function pearsonCorrelation(people) {
-  if (people.length < 2) return null;
-
-  const meanX = average(
-    people.map(person => person.usualWater)
-  );
-
-  const meanY = average(
-    people.map(person => person.qualityBefore)
-  );
-
-  let numerator = 0;
-  let sumX = 0;
-  let sumY = 0;
-
-  for (const person of people) {
-    const dx = person.usualWater - meanX;
-    const dy = person.qualityBefore - meanY;
-
-    numerator += dx * dy;
-    sumX += dx * dx;
-    sumY += dy * dy;
-  }
-
-  const denominator = Math.sqrt(sumX * sumY);
-
-  if (denominator < 1e-12) return null;
-
-  return numerator / denominator;
-}
+/* ============================================================
+   ИССЛЕДОВАНИЕ
+   ============================================================ */
 
 /*
-  Работаем с целочисленными шагами границ, чтобы не получить
-  ошибки сравнения вроде 2.3000000000000003.
-*/
-
-function boundaryStepCount() {
-  return Math.round(
-    (CONFIG.water.max - CONFIG.water.min) /
-    CONFIG.study.boundaryStep
-  );
-}
-
-function boundaryIndexToWater(index) {
-  return roundTo(
-    CONFIG.water.min + index * CONFIG.study.boundaryStep,
-    6
-  );
-}
-
-function evenlySpacedBoundaryIndices(bucketCount) {
-  const totalSteps = boundaryStepCount();
-  const result = [];
-
-  for (let i = 1; i < bucketCount; i++) {
-    result.push(Math.round(totalSteps * i / bucketCount));
-  }
-
-  return result;
-}
-
-function filterSample(sample, settings) {
-  return sample.filter(person => {
-    const matchesGroup =
-      settings.group === "all" ||
-      person.groupId === settings.group;
-
-    return (
-      matchesGroup &&
-      person.qualityBefore >= settings.minComfort
-    );
-  });
-}
-
-/*
-  Корзины:
-  - включают левую границу;
-  - не включают правую;
-  - последняя включает и максимальное значение.
-
-  Поэтому каждый участник попадает ровно в одну корзину.
+  Корзины включают левую границу и исключают правую.
+  Последняя корзина включает максимальное значение.
 */
 
 function makeBuckets(people, boundaries) {
@@ -527,45 +394,51 @@ function makeBuckets(people, boundaries) {
     const to = edges[index + 1];
     const isLast = index === edges.length - 2;
 
-    const members = people.filter(person => {
-      const aboveLower = person.usualWater >= from;
+    const members = people
+      .filter(person => {
+        const aboveLower = person.usualWater >= from;
 
-      const belowUpper = isLast
-        ? person.usualWater <= to
-        : person.usualWater < to;
+        const belowUpper = isLast
+          ? person.usualWater <= to
+          : person.usualWater < to;
 
-      return aboveLower && belowUpper;
-    });
+        return aboveLower && belowUpper;
+      })
+      .sort((a, b) => {
+        return a.usualWater - b.usualWater || a.id - b.id;
+      });
 
     return {
       index,
       from,
       to,
       isLast,
-      count: members.length,
 
-      meanQuality: average(
-        members.map(person => person.qualityBefore)
-      ),
+      members,
+      count: members.length,
 
       meanWater: average(
         members.map(person => person.usualWater)
+      ),
+
+      meanQuality: average(
+        members.map(person => person.qualityBefore)
       )
     };
   });
 }
 
-function analyze(sample, settings) {
-  const people = filterSample(sample, settings);
-  const buckets = makeBuckets(people, settings.boundaries);
+function analyzeSample(sample, boundaries) {
+  const buckets = makeBuckets(sample, boundaries);
 
   const eligible = buckets.filter(bucket => {
     return bucket.count >= CONFIG.study.minimumPeoplePerBucket;
   });
 
   /*
-    При точном равенстве средних выбирается первая корзина.
+    При точном равенстве средних выбирается первая группа.
   */
+
   const winner = eligible.reduce((best, bucket) => {
     if (!best || bucket.meanQuality > best.meanQuality) {
       return bucket;
@@ -574,341 +447,2856 @@ function analyze(sample, settings) {
     return best;
   }, null);
 
-  /*
-    Совет для истории — середина победившего диапазона.
-    Округляем до публикации, чтобы опубликованное и применённое
-    значения совпадали.
-  */
-  const recommendation = winner
-    ? roundTo((winner.from + winner.to) / 2, 2)
-    : null;
-
   return {
-    people,
     buckets,
     winner,
-    recommendation,
 
-    meanWater: average(
-      people.map(person => person.usualWater)
-    ),
-
-    meanQuality: average(
-      people.map(person => person.qualityBefore)
-    ),
-
-    correlation: pearsonCorrelation(people)
+    recommendation: winner
+      ? roundTo((winner.from + winner.to) / 2, 2)
+      : null
   };
 }
 
-/*
-  ============================================================
-  ПОСЛЕДСТВИЯ
-  ============================================================
-*/
+function bucketLabel(bucket) {
+  const from = formatNumber(bucket.from, 3);
+  const to = formatNumber(bucket.to, 3);
+
+  return bucket.isLast
+    ? `${from}–${to} л включительно`
+    : `${from}–менее ${to} л`;
+}
+
+function equalCountBoundaries(sample) {
+  const values = sample
+    .map(person => person.usualWater)
+    .sort((a, b) => a - b);
+
+  const candidates = [];
+
+  for (let i = 1; i < values.length; i++) {
+    if (values[i - 1] < values[i]) {
+      candidates.push({
+        cut: i,
+        value: (values[i - 1] + values[i]) / 2
+      });
+    }
+  }
+
+  const targetOne = values.length / 3;
+  const targetTwo = (values.length * 2) / 3;
+
+  let best = null;
+  let bestScore = Infinity;
+
+  for (let i = 0; i < candidates.length; i++) {
+    for (let j = i + 1; j < candidates.length; j++) {
+      const first = candidates[i];
+      const second = candidates[j];
+
+      if (
+        first.value <= CONFIG.water.min ||
+        second.value >= CONFIG.water.max ||
+        first.value >= second.value
+      ) {
+        continue;
+      }
+
+      const score =
+        Math.abs(first.cut - targetOne) +
+        Math.abs(second.cut - targetTwo);
+
+      if (score < bestScore) {
+        bestScore = score;
+        best = [first.value, second.value];
+      }
+    }
+  }
+
+  if (best) return best;
+
+  const width = CONFIG.water.max - CONFIG.water.min;
+
+  return [
+    CONFIG.water.min + width / 3,
+    CONFIG.water.min + (width * 2) / 3
+  ];
+}
+
+/* ============================================================
+   ПОСЛЕДСТВИЯ
+   ============================================================ */
+
+const STATUS_ORDER = [
+  "much-worse",
+  "worse",
+  "same",
+  "better",
+  "much-better"
+];
+
+function outcomeStatus(change) {
+  const unchanged = CONFIG.outcomes.unchangedThreshold;
+  const significant = CONFIG.outcomes.significantThreshold;
+
+  if (change < -significant) return "much-worse";
+  if (change < -unchanged) return "worse";
+  if (change <= unchanged) return "same";
+  if (change <= significant) return "better";
+
+  return "much-better";
+}
+
+function outcomeLabel(status) {
+  const labels = {
+    "much-worse": "Значительно хуже",
+    "worse": "Немного хуже",
+    "same": "Почти без изменений",
+    "better": "Немного лучше",
+    "much-better": "Значительно лучше"
+  };
+
+  return labels[status];
+}
+
+function outcomeGroup(person) {
+  if (person.change > CONFIG.outcomes.unchangedThreshold) {
+    return "better";
+  }
+
+  if (person.change < -CONFIG.outcomes.unchangedThreshold) {
+    return "worse";
+  }
+
+  return "same";
+}
 
 function calculateOutcomes(population, recommendation) {
   return population.map(person => {
     const qualityAfter = qualityAtWater(person, recommendation);
     const change = qualityAfter - person.qualityBefore;
 
-    let status = "unchanged";
-
-    if (change > CONFIG.unchangedThreshold) {
-      status = "better";
-    } else if (change < -CONFIG.unchangedThreshold) {
-      status = "worse";
-    }
-
     return {
       ...person,
       qualityAfter,
       change,
-      status
+      status: outcomeStatus(change)
     };
   });
 }
 
-/*
-  ============================================================
-  ЭЛЕМЕНТЫ И СОСТОЯНИЕ
-  ============================================================
-*/
+function summarizeOutcomes(outcomes, recommendation) {
+  const counts = Object.fromEntries(
+    STATUS_ORDER.map(status => [status, 0])
+  );
 
-const ui = {
-  demoWater: document.querySelector("#demo-water"),
-  demoWaterValue: document.querySelector("#demo-water-value"),
-  demoPerson: document.querySelector("#demo-person"),
-  demoStatus: document.querySelector("#demo-status"),
-  demoStats: document.querySelector("#demo-stats"),
-  demoGraph: document.querySelector("#demo-graph"),
-  demoExplanation: document.querySelector("#demo-explanation"),
+  for (const person of outcomes) {
+    counts[person.status] += 1;
+  }
 
-  generateButton: document.querySelector("#generate-button"),
-  populationSection: document.querySelector("#population-section"),
-  populationSummary: document.querySelector("#population-summary"),
-  populationVisualization: document.querySelector("#population-visualization"),
-  populationDetail: document.querySelector("#population-detail"),
-  populationGraphButton: document.querySelector("#population-graph-button"),
-  populationTilesButton: document.querySelector("#population-tiles-button"),
-  showRisksToggle: document.querySelector("#show-risks-toggle"),
-
-  startStudyButton: document.querySelector("#start-study-button"),
-  studySection: document.querySelector("#study-section"),
-
-  sampleStep: document.querySelector("#sample-step"),
-  bucketStep: document.querySelector("#bucket-step"),
-  boundaryStep: document.querySelector("#boundary-step"),
-
-  sampleSize: document.querySelector("#sample-size"),
-  sampleSizeValue: document.querySelector("#sample-size-value"),
-  resampleButton: document.querySelector("#resample-button"),
-  confirmSampleButton: document.querySelector("#confirm-sample-button"),
-  sampleNumber: document.querySelector("#sample-number"),
-
-  bucketCount: document.querySelector("#bucket-count"),
-  bucketCountValue: document.querySelector("#bucket-count-value"),
-  confirmBucketsButton: document.querySelector("#confirm-buckets-button"),
-
-  boundaryControls: document.querySelector("#boundary-controls"),
-  resetBucketsButton: document.querySelector("#reset-buckets-button"),
-  confirmBoundariesButton: document.querySelector("#confirm-boundaries-button"),
-
-  extraControls: document.querySelector("#extra-controls"),
-  groupFilter: document.querySelector("#group-filter"),
-  minComfort: document.querySelector("#min-comfort"),
-  minComfortValue: document.querySelector("#min-comfort-value"),
-  resetFiltersButton: document.querySelector("#reset-filters-button"),
-
-  analysisSummary: document.querySelector("#analysis-summary"),
-  studyVisualization: document.querySelector("#study-visualization"),
-  studyPersonDetail: document.querySelector("#study-person-detail"),
-  studyCalculation: document.querySelector("#study-calculation"),
-  bucketTable: document.querySelector("#bucket-table"),
-  studyConclusion: document.querySelector("#study-conclusion"),
-  publishButton: document.querySelector("#publish-button"),
-  publishHint: document.querySelector("#publish-hint"),
-
-  publicationSection: document.querySelector("#publication-section"),
-  carouselTrack: document.querySelector("#carousel-track"),
-  carouselPrev: document.querySelector("#carousel-prev"),
-  carouselNext: document.querySelector("#carousel-next"),
-  carouselPosition: document.querySelector("#carousel-position"),
-  celebration: document.querySelector("#celebration"),
-
-  researchHeadline: document.querySelector("#research-headline"),
-  researchText: document.querySelector("#research-text"),
-  scienceHeadline: document.querySelector("#science-headline"),
-  scienceText: document.querySelector("#science-text"),
-  magazineHeadline: document.querySelector("#magazine-headline"),
-  magazineText: document.querySelector("#magazine-text"),
-  socialText: document.querySelector("#social-text"),
-  trendButton: document.querySelector("#trend-button"),
-
-  resultsSection: document.querySelector("#results-section"),
-  resultsDescription: document.querySelector("#results-description"),
-  resultsSummary: document.querySelector("#results-summary"),
-  commentCard: document.querySelector("#comment-card"),
-  resultsBeforeButton: document.querySelector("#results-before-button"),
-  resultsAfterButton: document.querySelector("#results-after-button"),
-  resultsVisualization: document.querySelector("#results-visualization"),
-  resultPersonDetail: document.querySelector("#result-person-detail"),
-
-  storiesButton: document.querySelector("#stories-button"),
-  storiesSection: document.querySelector("#stories-section"),
-  stories: document.querySelector("#stories"),
-  modelExplanation: document.querySelector("#model-explanation"),
-  restartButton: document.querySelector("#restart-button")
-};
-
-let state;
-
-function createState() {
   return {
-    random: createRandom(CONFIG.seed),
+    counts,
 
-    population: [],
-
-    /*
-      Случайная перестановка всей популяции.
-      Выборка — первые N человек этой последовательности.
-      Изменение размера добавляет или убирает людей.
-    */
-    sampleOrder: [],
-    sample: [],
-    sampleNumber: 0,
-
-    boundaryIndices: evenlySpacedBoundaryIndices(
-      CONFIG.study.defaultBuckets
+    meanWaterBefore: average(
+      outcomes.map(person => person.usualWater)
     ),
 
-    /*
-      1 — выборка;
-      2 — число корзин;
-      3 — границы;
-      4 — расчёт показан.
-    */
-    studyStage: 1,
+    meanWaterAfter: recommendation,
 
-    populationView: "graph",
-    selectedPopulationPersonId: null,
+    meanBefore: average(
+      outcomes.map(person => person.qualityBefore)
+    ),
 
-    analysis: null,
-    publishedAnalysis: null,
+    meanAfter: average(
+      outcomes.map(person => person.qualityAfter)
+    ),
 
-    carouselIndex: 0,
-    carouselMaxVisited: 0,
-
-    outcomes: [],
-    resultsView: "before",
-    selectedResultPersonId: null,
-
-    storyIds: null
-  };
-}
-
-function validateConfig() {
-  if (
-    !Number.isInteger(CONFIG.populationSize) ||
-    CONFIG.populationSize < 2
-  ) {
-    throw new Error(
-      "populationSize должен быть целым числом не меньше 2."
-    );
-  }
-
-  if (CONFIG.water.min >= CONFIG.water.max) {
-    throw new Error("water.min должен быть меньше water.max.");
-  }
-
-  if (CONFIG.quality.min >= CONFIG.quality.max) {
-    throw new Error("quality.min должен быть меньше quality.max.");
-  }
-
-  if (CONFIG.groups.length !== 2) {
-    throw new Error("Интерфейс рассчитан на две группы.");
-  }
-
-  const shareSum = CONFIG.groups.reduce(
-    (sum, group) => sum + group.share,
-    0
-  );
-
-  if (Math.abs(shareSum - 1) > 0.000001) {
-    throw new Error("Сумма долей групп должна быть равна 1.");
-  }
-
-  if (
-    CONFIG.groups.some(group => {
-      return group.share < 0 || group.share > 1;
-    })
-  ) {
-    throw new Error("Доли групп должны находиться между 0 и 1.");
-  }
-
-  if (
-    CONFIG.study.minSampleSize < 1 ||
-    CONFIG.study.minSampleSize > CONFIG.populationSize
-  ) {
-    throw new Error("Проверьте минимальный размер выборки.");
-  }
-
-  if (
-    CONFIG.study.defaultBuckets < CONFIG.study.minBuckets ||
-    CONFIG.study.defaultBuckets > CONFIG.study.maxBuckets
-  ) {
-    throw new Error("Проверьте число корзин по умолчанию.");
-  }
-
-  const steps =
-    (CONFIG.water.max - CONFIG.water.min) /
-    CONFIG.study.boundaryStep;
-
-  if (
-    CONFIG.study.boundaryStep <= 0 ||
-    Math.abs(steps - Math.round(steps)) > 1e-8 ||
-    steps < CONFIG.study.maxBuckets
-  ) {
-    throw new Error(
-      "Диапазон воды должен делиться на boundaryStep " +
-      "и содержать достаточно шагов для всех корзин."
-    );
-  }
-
-  if (
-    CONFIG.demoPerson.comfortMin < CONFIG.water.min ||
-    CONFIG.demoPerson.comfortMax > CONFIG.water.max ||
-    CONFIG.demoPerson.comfortMin > CONFIG.demoPerson.comfortMax
-  ) {
-    throw new Error("Проверьте диапазон демонстрационного человека.");
-  }
-}
-
-function configureInputs() {
-  ui.demoWater.min = CONFIG.water.min;
-  ui.demoWater.max = CONFIG.water.max;
-  ui.demoWater.step = 0.01;
-
-  ui.demoWater.value = clamp(
-    CONFIG.demoPerson.initialWater,
-    CONFIG.water.min,
-    CONFIG.water.max
-  );
-
-  ui.sampleSize.min = CONFIG.study.minSampleSize;
-  ui.sampleSize.max = CONFIG.populationSize;
-  ui.sampleSize.step = 1;
-
-  ui.sampleSize.value = clamp(
-    CONFIG.study.defaultSampleSize,
-    CONFIG.study.minSampleSize,
-    CONFIG.populationSize
-  );
-
-  ui.minComfort.min = CONFIG.quality.min;
-  ui.minComfort.max = CONFIG.quality.max;
-  ui.minComfort.step = 1;
-  ui.minComfort.value = CONFIG.study.defaultMinComfort;
-
-  ui.bucketCount.min = CONFIG.study.minBuckets;
-  ui.bucketCount.max = CONFIG.study.maxBuckets;
-  ui.bucketCount.step = 1;
-  ui.bucketCount.value = CONFIG.study.defaultBuckets;
-
-  ui.groupFilter.value = "all";
-
-  updateInputLabels();
-}
-
-function updateInputLabels() {
-  const sampleCount = Number(ui.sampleSize.value);
-
-  ui.sampleSizeValue.textContent =
-    `${sampleCount} ${pluralPeople(sampleCount)}`;
-
-  ui.minComfortValue.textContent =
-    formatNumber(Number(ui.minComfort.value));
-
-  ui.bucketCountValue.textContent =
-    ui.bucketCount.value;
-}
-
-function readAnalysisSettings() {
-  return {
-    group: ui.groupFilter.value,
-    minComfort: Number(ui.minComfort.value),
-
-    boundaries: state.boundaryIndices.map(
-      boundaryIndexToWater
+    meanChange: average(
+      outcomes.map(person => person.change)
     )
   };
 }
 
+/* ============================================================
+   ОПТИМУМ
+   ============================================================ */
+
+function optimumCandidates(people) {
+  const values = new Set([
+    CONFIG.water.min,
+    CONFIG.water.max
+  ]);
+
+  for (const person of people) {
+    values.add(person.comfortMin);
+    values.add(person.comfortMax);
+
+    if (person.penaltyBelow > 0) {
+      const point =
+        person.comfortMin -
+        (person.baseQuality - CONFIG.quality.min) /
+          person.penaltyBelow;
+
+      if (
+        point >= CONFIG.water.min &&
+        point <= CONFIG.water.max
+      ) {
+        values.add(point);
+      }
+    }
+
+    if (person.penaltyAbove > 0) {
+      const point =
+        person.comfortMax +
+        (person.baseQuality - CONFIG.quality.min) /
+          person.penaltyAbove;
+
+      if (
+        point >= CONFIG.water.min &&
+        point <= CONFIG.water.max
+      ) {
+        values.add(point);
+      }
+    }
+  }
+
+  return [...values].sort((a, b) => a - b);
+}
+
+function findMeanComfortOptimum(people) {
+  if (!people.length) return null;
+
+  const candidates = optimumCandidates(people);
+
+  let bestWater = candidates[0];
+  let bestMean = -Infinity;
+
+  for (const water of candidates) {
+    let sum = 0;
+
+    for (const person of people) {
+      sum += qualityAtWater(person, water);
+    }
+
+    const mean = sum / people.length;
+
+    if (mean > bestMean + 1e-10) {
+      bestMean = mean;
+      bestWater = water;
+    }
+  }
+
+  return {
+    water: bestWater,
+    meanQuality: bestMean
+  };
+}
+
+/* ============================================================
+   ЭЛЕМЕНТЫ СТРАНИЦЫ
+   ============================================================ */
+
+const ui = {
+  createButton: document.querySelector("#create-button"),
+  generationStatus: document.querySelector("#generation-status"),
+
+  populationSection: document.querySelector("#population-section"),
+  populationScrolly: document.querySelector("#population-scrolly"),
+  populationVisual: document.querySelector("#population-visual"),
+  populationCounter: document.querySelector("#population-counter"),
+  populationSceneLabel: document.querySelector("#population-scene-label"),
+  populationSceneHint: document.querySelector("#population-scene-hint"),
+  populationSceneDescription: document.querySelector(
+    "#population-scene-description"
+  ),
+  populationAxisX: document.querySelector("#population-axis-x"),
+  populationAxisY: document.querySelector("#population-axis-y"),
+  populationGrid: document.querySelector("#population-grid"),
+  populationPeople: document.querySelector("#population-people"),
+  populationTooltip: document.querySelector("#population-tooltip"),
+  populationYouCallout: document.querySelector(
+    "#population-you-callout"
+  ),
+  populationYouCalloutValue: document.querySelector(
+    "#population-you-callout-value"
+  ),
+  populationSteps: document.querySelector("#population-steps"),
+  populationMeanWater: document.querySelector("#population-mean-water"),
+  populationMeanComfort: document.querySelector(
+    "#population-mean-comfort"
+  ),
+  youIntro: document.querySelector("#you-intro"),
+  studyButton: document.querySelector("#study-button"),
+
+  studySection: document.querySelector("#study-section"),
+  studyVisualTitle: document.querySelector("#study-visual-title"),
+  studyCaption: document.querySelector("#study-caption"),
+  studySelectedCount: document.querySelector("#study-selected-count"),
+  studyStage: document.querySelector("#study-stage"),
+  studyPeople: document.querySelector("#study-people"),
+  studyTooltip: document.querySelector("#study-tooltip"),
+  studyGroupsVisual: document.querySelector("#study-groups-visual"),
+  studyGroupZones: [
+    document.querySelector("#study-group-zone-0"),
+    document.querySelector("#study-group-zone-1"),
+    document.querySelector("#study-group-zone-2")
+  ],
+  studyGroupLabels: [
+    document.querySelector("#study-group-label-0"),
+    document.querySelector("#study-group-label-1"),
+    document.querySelector("#study-group-label-2")
+  ],
+  studyGroupStats: [
+    document.querySelector("#study-group-stats-0"),
+    document.querySelector("#study-group-stats-1"),
+    document.querySelector("#study-group-stats-2")
+  ],
+  studyVisualDescription: document.querySelector(
+    "#study-visual-description"
+  ),
+  studyPosition: document.querySelector("#study-position"),
+  studySlides: document.querySelector("#study-slides"),
+  studyPrev: document.querySelector("#study-prev"),
+  studyNext: document.querySelector("#study-next"),
+  studyNavigationHint: document.querySelector(
+    "#study-navigation-hint"
+  ),
+
+  sampleSize: document.querySelector("#sample-size"),
+  sampleSizeValue: document.querySelector("#sample-size-value"),
+  sampleBudgetMessage: document.querySelector("#sample-budget-message"),
+
+  groupButton: document.querySelector("#group-button"),
+  bucketMethod: document.querySelector("#bucket-method"),
+
+  calculateButton: document.querySelector("#calculate-button"),
+  studyFinding: document.querySelector("#study-finding"),
+  studyResultExplanation: document.querySelector(
+    "#study-result-explanation"
+  ),
+
+  playBoundariesButton: document.querySelector(
+    "#play-boundaries-button"
+  ),
+  publishDirectButton: document.querySelector(
+    "#publish-direct-button"
+  ),
+  studyChoice: document.querySelector("#study-choice"),
+  boundaryExperiment: document.querySelector("#boundary-experiment"),
+  boundaryOne: document.querySelector("#boundary-one"),
+  boundaryTwo: document.querySelector("#boundary-two"),
+  boundaryOneValue: document.querySelector("#boundary-one-value"),
+  boundaryTwoValue: document.querySelector("#boundary-two-value"),
+  resetBoundariesButton: document.querySelector(
+    "#reset-boundaries-button"
+  ),
+  boundaryStatus: document.querySelector("#boundary-status"),
+  boundaryFinding: document.querySelector("#boundary-finding"),
+  publicationButton: document.querySelector("#publication-button"),
+
+  publicationSection: document.querySelector("#publication-section"),
+  publicationCard: document.querySelector("#publication-card"),
+  publicationLabel: document.querySelector("#publication-label"),
+  publicationPosition: document.querySelector("#publication-position"),
+  publicationDecoration: document.querySelector(
+    "#publication-decoration"
+  ),
+  publicationSocialHeader: document.querySelector(
+    "#publication-social-header"
+  ),
+  publicationSocialActions: document.querySelector(
+    "#publication-social-actions"
+  ),
+  publicationTitle: document.querySelector("#publication-title"),
+  publicationText: document.querySelector("#publication-text"),
+  publicationNote: document.querySelector("#publication-note"),
+  publicationPrev: document.querySelector("#publication-prev"),
+  publicationNext: document.querySelector("#publication-next"),
+  publicationInsight: document.querySelector("#publication-insight"),
+  applyButton: document.querySelector("#apply-button"),
+
+  resultsSection: document.querySelector("#results-section"),
+  resultsVisual: document.querySelector("#results-visual"),
+  resultsIntro: document.querySelector("#results-intro"),
+  resultsSceneLabel: document.querySelector("#results-scene-label"),
+  resultsSceneCounter: document.querySelector("#results-scene-counter"),
+  resultsSceneHint: document.querySelector("#results-scene-hint"),
+  resultsSceneDescription: document.querySelector(
+    "#results-scene-description"
+  ),
+  resultsBubble: document.querySelector("#results-bubble"),
+  resultsPeople: document.querySelector("#results-people"),
+  resultsTooltip: document.querySelector("#results-tooltip"),
+  resultsYouCallout: document.querySelector("#results-you-callout"),
+  resultsYouCalloutValue: document.querySelector(
+    "#results-you-callout-value"
+  ),
+  resultsSteps: document.querySelector("#results-steps"),
+
+  betterYouNote: document.querySelector("#better-you-note"),
+  worseYouNote: document.querySelector("#worse-you-note"),
+  sameYouNote: document.querySelector("#same-you-note"),
+
+  bestResult: document.querySelector("#best-result"),
+  worstResult: document.querySelector("#worst-result"),
+  highlightBestButton: document.querySelector(
+    "#highlight-best-button"
+  ),
+  highlightWorstButton: document.querySelector(
+    "#highlight-worst-button"
+  ),
+
+  resultsSummary: document.querySelector("#results-summary"),
+  meanSummary: document.querySelector("#mean-summary"),
+  categorySummary: document.querySelector("#category-summary"),
+
+  simulationSection: document.querySelector("#simulation-section"),
+  simulationButton: document.querySelector("#simulation-button"),
+  simulationProgress: document.querySelector("#simulation-progress"),
+  simulationProgressLabel: document.querySelector(
+    "#simulation-progress-label"
+  ),
+  simulationProgressPercent: document.querySelector(
+    "#simulation-progress-percent"
+  ),
+  simulationProgressBar: document.querySelector(
+    "#simulation-progress-bar"
+  ),
+  simulationStatus: document.querySelector("#simulation-status"),
+  simulationBoard: document.querySelector("#simulation-board"),
+  simulationTiles: document.querySelector("#simulation-tiles"),
+  simulationColorExplanation: document.querySelector(
+    "#simulation-color-explanation"
+  ),
+  simulationResults: document.querySelector("#simulation-results"),
+  simulationSummary: document.querySelector("#simulation-summary"),
+  simulationExplanation: document.querySelector(
+    "#simulation-explanation"
+  ),
+  revealButton: document.querySelector("#reveal-button"),
+
+  modelSection: document.querySelector("#model-section"),
+  demoWater: document.querySelector("#demo-water"),
+  demoWaterValue: document.querySelector("#demo-water-value"),
+  demoIcon: document.querySelector("#demo-icon"),
+  demoStatus: document.querySelector("#demo-status"),
+  demoStats: document.querySelector("#demo-stats"),
+  demoGraph: document.querySelector("#demo-graph"),
+  optimumSummary: document.querySelector("#optimum-summary"),
+  optimumExplanation: document.querySelector("#optimum-explanation"),
+  restartButton: document.querySelector("#restart-button")
+};
+
+/* ============================================================
+   СОСТОЯНИЕ
+   ============================================================ */
+
+const STUDY_SLIDES = [
+  "population",
+  "sample",
+  "groups",
+  "results",
+  "choice"
+];
+
+const state = {
+  population: [],
+  populationById: new Map(),
+
+  populationRandom: createRandom(CONFIG.seed),
+  sampleRandom: createRandom(CONFIG.seed + 1000),
+
+  populationMeanWater: null,
+  populationMeanComfort: null,
+
+  generationStarted: false,
+  generationComplete: false,
+
+  populationVisualNodes: new Map(),
+  populationLayout: "population",
+
+  studyVisualNodes: new Map(),
+  studySlideIndex: 0,
+
+  sample: [],
+  grouped: false,
+  calculated: false,
+  collectingData: false,
+
+  initialBoundaries: null,
+  boundaries: null,
+  analysis: null,
+
+  dataAnimationProgress: 0,
+  winnerVisible: false,
+
+  publishedAnalysis: null,
+  publicationIndex: 0,
+  publicationMaxVisited: 0,
+
+  outcomes: [],
+  outcomesById: new Map(),
+  outcomeSummary: null,
+
+  bestOutcome: null,
+  worstOutcome: null,
+
+  resultsVisualNodes: new Map(),
+  resultsLayout: "before",
+  highlightedExtreme: null,
+
+  populationOptimum: null,
+  groupOptima: {},
+
+  simulationComplete: false,
+  simulationRunning: false,
+
+  scrollFramePending: false
+};
+
+/* ============================================================
+   ЦВЕТА И ПОЗИЦИИ
+   ============================================================ */
+
+function comfortColor(quality) {
+  const intensity = clamp((quality - 50) / 50, 0, 1);
+
+  return mixColors(
+    [228, 241, 220],
+    [22, 112, 71],
+    intensity
+  );
+}
+
+function outcomeColor(change) {
+  if (Math.abs(change) <= CONFIG.outcomes.unchangedThreshold) {
+    return "rgb(191, 196, 186)";
+  }
+
+  const magnitude = clamp(
+    Math.abs(change) / CONFIG.visual.maximumColorChange,
+    0,
+    1
+  );
+
+  if (change > 0) {
+    return mixColors(
+      [188, 218, 192],
+      [63, 125, 85],
+      magnitude
+    );
+  }
+
+  return mixColors(
+    [239, 197, 189],
+    [173, 75, 63],
+    magnitude
+  );
+}
+
+function gridPosition(index, total, options = {}) {
+  const {
+    columns = 20,
+    left = 7,
+    right = 93,
+    top = 12,
+    bottom = 88
+  } = options;
+
+  const rows = Math.ceil(total / columns);
+  const row = Math.floor(index / columns);
+  const column = index % columns;
+
+  const x = columns === 1
+    ? (left + right) / 2
+    : left + (right - left) * column / (columns - 1);
+
+  const y = rows === 1
+    ? (top + bottom) / 2
+    : top + (bottom - top) * row / (rows - 1);
+
+  return { x, y };
+}
+
+function scatterX(water) {
+  const ratio =
+    (water - CONFIG.water.min) /
+    (CONFIG.water.max - CONFIG.water.min);
+
+  return 13 + ratio * 79;
+}
+
+function scatterY(quality) {
+  const displayedQuality = clamp(quality, 50, 100);
+  const ratio = (displayedQuality - 50) / 50;
+
+  return 86 - ratio * 76;
+}
+
+function setVisualPosition(node, x, y, scale = 1) {
+  node.style.left = `${x}%`;
+  node.style.top = `${y}%`;
+  node.style.setProperty("--person-scale", scale);
+}
+
+/* ============================================================
+   ПОДСКАЗКИ
+   ============================================================ */
+
+function positionFloatingElement(element, stage, node) {
+  if (!element || !stage || !node || element.hidden) return;
+
+  const stageRect = stage.getBoundingClientRect();
+  const nodeRect = node.getBoundingClientRect();
+
+  const centerX =
+    nodeRect.left - stageRect.left + nodeRect.width / 2;
+
+  const nodeTop = nodeRect.top - stageRect.top;
+  const nodeBottom = nodeRect.bottom - stageRect.top;
+
+  const width = element.offsetWidth;
+  const height = element.offsetHeight;
+  const margin = 8;
+
+  const left = clamp(
+    centerX - width / 2,
+    margin,
+    Math.max(margin, stageRect.width - width - margin)
+  );
+
+  let top = nodeTop - height - 10;
+
+  if (top < margin) {
+    top = nodeBottom + 10;
+  }
+
+  top = clamp(
+    top,
+    margin,
+    Math.max(margin, stageRect.height - height - margin)
+  );
+
+  element.style.left = `${left}px`;
+  element.style.top = `${top}px`;
+}
+
+function tooltipElements(mode) {
+  if (mode === "population") {
+    return {
+      tooltip: ui.populationTooltip,
+      stage: ui.populationVisual
+    };
+  }
+
+  if (mode === "study") {
+    return {
+      tooltip: ui.studyTooltip,
+      stage: ui.studyStage
+    };
+  }
+
+  return {
+    tooltip: ui.resultsTooltip,
+    stage: ui.resultsVisual
+  };
+}
+
+function resultHasAppeared(person) {
+  const layout = state.resultsLayout;
+  const group = outcomeGroup(person);
+
+  if (layout === "before") return false;
+  if (layout === "better") return group === "better";
+
+  if (layout === "worse") {
+    return group === "better" || group === "worse";
+  }
+
+  return true;
+}
+
+function tooltipMarkup(person, mode) {
+  const isYou = person.id === CONFIG.yourPersonId;
+
+  const heading = isYou
+    ? `Житель №${person.id} — это вы`
+    : `Житель №${person.id}`;
+
+  if (mode === "results" && resultHasAppeared(person)) {
+    return `
+      <strong>${heading}</strong>
+
+      <span>
+        Вода: ${formatNumber(person.usualWater, 2)}
+        → ${formatNumber(
+          state.publishedAnalysis.recommendation,
+          2
+        )} л/день
+      </span>
+
+      <span>
+        Комфорт: ${formatNumber(person.qualityBefore)}
+        → ${formatNumber(person.qualityAfter)}
+      </span>
+
+      <span>
+        Изменение: ${formatSigned(person.change)} ·
+        ${outcomeLabel(person.status)}
+      </span>
+    `;
+  }
+
+  return `
+    <strong>${heading}</strong>
+
+    <span>
+      Обычно пьёт:
+      ${formatNumber(person.usualWater, 2)} л/день
+    </span>
+
+    <span>
+      Текущий комфорт:
+      ${formatNumber(person.qualityBefore)} из 100
+    </span>
+  `;
+}
+
+function showPersonTooltip(node, person, mode) {
+  const { tooltip, stage } = tooltipElements(mode);
+
+  tooltip.innerHTML = tooltipMarkup(person, mode);
+  tooltip.hidden = false;
+
+  positionFloatingElement(tooltip, stage, node);
+}
+
+function hidePersonTooltip(mode) {
+  const { tooltip } = tooltipElements(mode);
+  tooltip.hidden = true;
+}
+
+function createVisualPerson(person, mode, options = {}) {
+  const node = document.createElement("button");
+
+  node.type = "button";
+  node.className = "visual-person";
+  node.dataset.personId = String(person.id);
+  node.innerHTML = personIcon();
+
+  const isYou = person.id === CONFIG.yourPersonId;
+
+  node.setAttribute(
+    "aria-label",
+    isYou
+      ? `Житель ${person.id}, это вы`
+      : `Житель ${person.id}`
+  );
+
+  const tooltipId = {
+    population: "population-tooltip",
+    study: "study-tooltip",
+    results: "results-tooltip"
+  }[mode];
+
+  node.setAttribute("aria-describedby", tooltipId);
+
+  node.addEventListener("mouseenter", () => {
+    showPersonTooltip(node, person, mode);
+  });
+
+  node.addEventListener("mouseleave", () => {
+    if (document.activeElement !== node) {
+      hidePersonTooltip(mode);
+    }
+  });
+
+  node.addEventListener("focus", () => {
+    showPersonTooltip(node, person, mode);
+  });
+
+  node.addEventListener("blur", () => {
+    hidePersonTooltip(mode);
+  });
+
+  node.addEventListener("click", () => {
+    showPersonTooltip(node, person, mode);
+  });
+
+  node.addEventListener("keydown", event => {
+    if (event.key === "Escape") {
+      hidePersonTooltip(mode);
+      node.blur();
+    }
+  });
+
+  if (options.entering) {
+    node.classList.add("is-entering");
+
+    node.addEventListener(
+      "animationend",
+      () => {
+        node.classList.remove("is-entering");
+      },
+      { once: true }
+    );
+  }
+
+  return node;
+}
+
+function positionYouCallout(mode) {
+  const isPopulation = mode === "population";
+
+  const callout = isPopulation
+    ? ui.populationYouCallout
+    : ui.resultsYouCallout;
+
+  const stage = isPopulation
+    ? ui.populationVisual
+    : ui.resultsVisual;
+
+  const nodes = isPopulation
+    ? state.populationVisualNodes
+    : state.resultsVisualNodes;
+
+  const node = nodes.get(CONFIG.yourPersonId);
+
+  if (!node || callout.hidden) return;
+
+  positionFloatingElement(callout, stage, node);
+}
+
+function scheduleYouCalloutPosition(mode) {
+  requestAnimationFrame(() => {
+    positionYouCallout(mode);
+  });
+
+  if (!prefersReducedMotion()) {
+    window.setTimeout(() => {
+      positionYouCallout(mode);
+    }, 900);
+  }
+}
+
+/* ============================================================
+   ГЕНЕРАЦИЯ СТРАНЫ
+   ============================================================ */
+
+function renderPopulationMeans() {
+  state.populationMeanWater = average(
+    state.population.map(person => person.usualWater)
+  );
+
+  state.populationMeanComfort = average(
+    state.population.map(person => person.qualityBefore)
+  );
+
+  ui.populationMeanWater.textContent =
+    `${formatNumber(state.populationMeanWater, 2)} л`;
+
+  ui.populationMeanComfort.textContent =
+    `${formatNumber(state.populationMeanComfort, 1)} / 100`;
+}
+
+function renderYourIntro() {
+  const person = state.populationById.get(CONFIG.yourPersonId);
+
+  ui.youIntro.innerHTML = `
+    Вы — житель №${person.id}.
+
+    Обычно вы пьёте около
+    <strong>${formatNumber(person.usualWater, 2)} л воды в день</strong>.
+
+    Сейчас ваш условный комфорт —
+    <strong>${formatNumber(person.qualityBefore)} из 100</strong>.
+  `;
+
+  ui.populationYouCalloutValue.textContent =
+    `${formatNumber(person.usualWater, 2)} л/день · ` +
+    `комфорт ${formatNumber(person.qualityBefore)} из 100`;
+}
+
+function addPopulationVisualPerson(person, index, entering) {
+  const node = createVisualPerson(
+    person,
+    "population",
+    { entering }
+  );
+
+  const position = gridPosition(
+    index,
+    state.population.length,
+    {
+      columns: 20,
+      left: 7,
+      right: 93,
+      top: 10,
+      bottom: 90
+    }
+  );
+
+  setVisualPosition(node, position.x, position.y);
+  node.style.color = comfortColor(person.qualityBefore);
+
+  state.populationVisualNodes.set(person.id, node);
+  ui.populationPeople.appendChild(node);
+}
+
+function completeGeneration() {
+  state.generationComplete = true;
+
+  ui.populationCounter.textContent =
+    `${state.population.length} / ${state.population.length}`;
+
+  ui.generationStatus.textContent =
+    `Страна создана: ${state.population.length} жителей.`;
+
+  ui.populationSceneHint.textContent =
+    "Прокрутите вниз, чтобы познакомиться с жителями";
+
+  scheduleScrollUpdate();
+}
+
+function animatePopulationGeneration() {
+  const total = state.population.length;
+  let rendered = 0;
+
+  if (prefersReducedMotion()) {
+    state.population.forEach((person, index) => {
+      addPopulationVisualPerson(person, index, false);
+    });
+
+    completeGeneration();
+    return;
+  }
+
+  const startedAt = performance.now();
+
+  function frame(now) {
+    const progress = clamp(
+      (now - startedAt) / CONFIG.generationDuration,
+      0,
+      1
+    );
+
+    const target = Math.min(
+      total,
+      Math.floor(progress * total)
+    );
+
+    while (rendered < target) {
+      addPopulationVisualPerson(
+        state.population[rendered],
+        rendered,
+        true
+      );
+
+      rendered += 1;
+    }
+
+    ui.populationCounter.textContent =
+      `${rendered} / ${total}`;
+
+    ui.generationStatus.textContent =
+      `Появились ${rendered} из ${total} жителей.`;
+
+    if (progress < 1) {
+      requestAnimationFrame(frame);
+      return;
+    }
+
+    completeGeneration();
+  }
+
+  requestAnimationFrame(frame);
+}
+
+function startPopulation() {
+  if (state.generationStarted) return;
+
+  state.generationStarted = true;
+  ui.createButton.disabled = true;
+
+  state.population = createPopulation(state.populationRandom);
+
+  state.populationById = new Map(
+    state.population.map(person => [person.id, person])
+  );
+
+  renderPopulationMeans();
+  renderYourIntro();
+
+  ui.populationSection.hidden = false;
+  ui.generationStatus.textContent = "Создаём жителей…";
+
+  requestAnimationFrame(() => {
+    scrollToElement(ui.populationScrolly, "auto");
+
+    requestAnimationFrame(() => {
+      animatePopulationGeneration();
+    });
+  });
+}
+
+/* ============================================================
+   SCROLL-СЦЕНА НАСЕЛЕНИЯ
+   ============================================================ */
+
+function setPopulationLayout(layout) {
+  if (!state.generationComplete) return;
+  if (state.populationLayout === layout) return;
+
+  state.populationLayout = layout;
+
+  const showGraph = layout === "graph" || layout === "you";
+  const showYou = layout === "you";
+
+  ui.populationAxisX.classList.toggle("is-visible", showGraph);
+  ui.populationAxisY.classList.toggle("is-visible", showGraph);
+  ui.populationGrid.classList.toggle("is-visible", showGraph);
+
+  ui.populationYouCallout.hidden = !showYou;
+
+  hidePersonTooltip("population");
+
+  state.population.forEach((person, index) => {
+    const node = state.populationVisualNodes.get(person.id);
+    if (!node) return;
+
+    const isYou = person.id === CONFIG.yourPersonId;
+
+    node.classList.toggle("is-you", showYou && isYou);
+    node.classList.toggle("is-highlighted", showYou && isYou);
+    node.classList.toggle("is-dimmed", showYou && !isYou);
+
+    if (!showGraph) {
+      const position = gridPosition(
+        index,
+        state.population.length,
+        {
+          columns: 20,
+          left: 7,
+          right: 93,
+          top: 10,
+          bottom: 90
+        }
+      );
+
+      setVisualPosition(node, position.x, position.y);
+      return;
+    }
+
+    setVisualPosition(
+      node,
+      scatterX(person.usualWater),
+      scatterY(person.qualityBefore)
+    );
+  });
+
+  const text = {
+    population: {
+      label: "Жители страны",
+      hint: "Каждый человечек — один житель",
+      description:
+        "Насыщенность зелёного показывает текущий комфорт."
+    },
+
+    graph: {
+      label: "Потребление и комфорт",
+      hint: "Выше — больше комфорта",
+      description:
+        "По горизонтали — вода, по вертикали — текущий комфорт. " +
+        "Значения ниже 50 показаны у нижней границы."
+    },
+
+    you: {
+      label: "Ваш персонаж",
+      hint: "Фигурка в рамке — это вы",
+      description:
+        "Ваш персонаж остаётся на своём месте среди остальных жителей."
+    }
+  };
+
+  const current = text[layout] || text.population;
+
+  ui.populationSceneLabel.textContent = current.label;
+  ui.populationSceneHint.textContent = current.hint;
+  ui.populationSceneDescription.textContent = current.description;
+
+  if (showYou) {
+    scheduleYouCalloutPosition("population");
+  }
+}
+
+function activeScrollStep(container, attribute) {
+  const steps = [...container.querySelectorAll(`[${attribute}]`)];
+
+  if (!steps.length) return null;
+
+  const activationLine = window.innerWidth <= 700
+    ? window.innerHeight * 0.82
+    : window.innerHeight * 0.5;
+
+  let active = steps[0];
+
+  for (const step of steps) {
+    if (step.getBoundingClientRect().top <= activationLine) {
+      active = step;
+    } else {
+      break;
+    }
+  }
+
+  return active;
+}
+
+function updatePopulationScroll() {
+  if (
+    ui.populationSection.hidden ||
+    !state.generationComplete
+  ) {
+    return;
+  }
+
+  const step = activeScrollStep(
+    ui.populationSteps,
+    "data-population-step"
+  );
+
+  if (!step) return;
+
+  setPopulationLayout(step.dataset.populationStep);
+}
+
+/* ============================================================
+   СЦЕНА ИССЛЕДОВАНИЯ
+   ============================================================ */
+
+function createStudyVisual() {
+  ui.studyPeople.innerHTML = "";
+  state.studyVisualNodes.clear();
+
+  const fragment = document.createDocumentFragment();
+
+  state.population.forEach((person, index) => {
+    const node = createVisualPerson(person, "study");
+
+    const position = gridPosition(
+      index,
+      state.population.length,
+      {
+        columns: 20,
+        left: 7,
+        right: 93,
+        top: 9,
+        bottom: 89
+      }
+    );
+
+    setVisualPosition(node, position.x, position.y);
+    node.style.color = comfortColor(person.qualityBefore);
+
+    state.studyVisualNodes.set(person.id, node);
+    fragment.appendChild(node);
+  });
+
+  ui.studyPeople.appendChild(fragment);
+}
+
+function currentSampleSize() {
+  return clamp(
+    Number(ui.sampleSize.value),
+    1,
+    state.population.length
+  );
+}
+
 /*
-  ============================================================
-  ОБЩИЙ SVG-ГРАФИК
-  ============================================================
+  Каждый input ползунка создаёт новую случайную выборку.
+  После перехода дальше выбранная в этот момент выборка
+  сохраняется для исследования.
 */
+
+function updateSamplePreview() {
+  if (state.grouped) return;
+
+  const size = currentSampleSize();
+
+  state.sample = shuffle(
+    state.population,
+    state.sampleRandom
+  ).slice(0, size);
+
+  ui.sampleSizeValue.textContent =
+    `${size} ${pluralPeople(size)}`;
+
+  ui.sampleBudgetMessage.hidden =
+    size !== Number(ui.sampleSize.max);
+
+  renderStudyScene();
+}
+
+function startStudy() {
+  if (!state.generationComplete || !ui.studySection.hidden) {
+    return;
+  }
+
+  ui.studyButton.disabled = true;
+
+  state.studySlideIndex = 0;
+
+  createStudyVisual();
+  updateSamplePreview();
+  renderStudyCarousel();
+
+  revealAndScroll(ui.studySection);
+}
+
+function samplePositionMap() {
+  const sorted = [...state.sample].sort((a, b) => a.id - b.id);
+  const map = new Map();
+
+  const columns = Math.min(
+    15,
+    Math.max(1, Math.ceil(Math.sqrt(sorted.length * 1.5)))
+  );
+
+  sorted.forEach((person, index) => {
+    map.set(
+      person.id,
+      gridPosition(index, sorted.length, {
+        columns,
+        left: 10,
+        right: 90,
+        top: 12,
+        bottom: 82
+      })
+    );
+  });
+
+  return map;
+}
+
+function bucketPositionMap() {
+  const map = new Map();
+
+  if (!state.analysis) return map;
+
+  state.analysis.buckets.forEach((bucket, bucketIndex) => {
+    const count = bucket.members.length;
+
+    const columns = Math.min(
+      8,
+      Math.max(1, Math.ceil(Math.sqrt(count * 0.9)))
+    );
+
+    /*
+      Фигурки занимают верхнюю часть группы.
+      Нижняя часть отведена под средние значения.
+    */
+
+    const zoneLeft = 4 + bucketIndex * 31;
+    const zoneRight = zoneLeft + 27;
+
+    bucket.members.forEach((person, index) => {
+      map.set(
+        person.id,
+        gridPosition(index, count, {
+          columns,
+          left: zoneLeft + 3,
+          right: zoneRight - 3,
+          top: 9,
+          bottom: 64
+        })
+      );
+    });
+  });
+
+  return map;
+}
+
+function groupStatsMarkup(bucket, progress, winnerVisible) {
+  if (!state.calculated && !state.collectingData) {
+    return "";
+  }
+
+  const water = bucket.meanWater === null
+    ? "—"
+    : formatNumber(bucket.meanWater * progress, 2);
+
+  const quality = bucket.meanQuality === null
+    ? "—"
+    : formatNumber(bucket.meanQuality * progress, 1);
+
+  const isWinner =
+    winnerVisible &&
+    state.analysis.winner &&
+    state.analysis.winner.index === bucket.index;
+
+  const eligibility =
+    bucket.count < CONFIG.study.minimumPeoplePerBucket
+      ? `<span class="study-group-stats__note">
+           Недостаточно участников
+         </span>`
+      : "";
+
+  return `
+    <span class="study-group-stats__count">
+      ${bucket.count} ${pluralPeople(bucket.count)}
+    </span>
+
+    <span>
+      Вода: <strong>${water}</strong> л/день
+    </span>
+
+    <span>
+      Комфорт: <strong>${quality}</strong> / 100
+    </span>
+
+    ${eligibility}
+
+    ${
+      isWinner
+        ? `<span class="study-group-stats__winner">
+             🏅 Самый высокий средний комфорт
+           </span>`
+        : ""
+    }
+  `;
+}
+
+function renderStudyGroupStats() {
+  if (!state.analysis) return;
+
+  state.analysis.buckets.forEach((bucket, index) => {
+    ui.studyGroupStats[index].innerHTML = groupStatsMarkup(
+      bucket,
+      state.dataAnimationProgress,
+      state.winnerVisible
+    );
+
+    const isWinner =
+      state.winnerVisible &&
+      state.analysis.winner &&
+      state.analysis.winner.index === index;
+
+    ui.studyGroupZones[index].classList.toggle(
+      "is-winner",
+      Boolean(isWinner)
+    );
+  });
+}
+
+function renderStudyScene() {
+  if (!state.studyVisualNodes.size) return;
+
+  const slide = STUDY_SLIDES[state.studySlideIndex];
+
+  const isPopulation = slide === "population";
+
+  const showGroups =
+    state.grouped &&
+    (
+      slide === "results" ||
+      slide === "choice"
+    );
+
+  const selectedIds = new Set(
+    state.sample.map(person => person.id)
+  );
+
+  const samplePositions = samplePositionMap();
+
+  const bucketPositions = showGroups
+    ? bucketPositionMap()
+    : new Map();
+
+  ui.studyGroupsVisual.hidden = !showGroups;
+
+  if (showGroups && state.analysis) {
+    state.analysis.buckets.forEach((bucket, index) => {
+      ui.studyGroupLabels[index].textContent =
+        bucketLabel(bucket);
+    });
+
+    renderStudyGroupStats();
+  }
+
+  state.population.forEach((person, index) => {
+    const node = state.studyVisualNodes.get(person.id);
+    if (!node) return;
+
+    const selected = selectedIds.has(person.id);
+    const visible = isPopulation || selected;
+
+    node.style.opacity = visible ? "1" : "0";
+    node.style.pointerEvents = visible ? "auto" : "none";
+    node.tabIndex = visible ? 0 : -1;
+
+    node.classList.remove(
+      "is-you",
+      "is-dimmed",
+      "is-highlighted"
+    );
+
+    if (isPopulation) {
+      const position = gridPosition(
+        index,
+        state.population.length,
+        {
+          columns: 20,
+          left: 7,
+          right: 93,
+          top: 9,
+          bottom: 89
+        }
+      );
+
+      setVisualPosition(node, position.x, position.y);
+      return;
+    }
+
+    if (!selected) return;
+
+    const position = showGroups
+      ? bucketPositions.get(person.id)
+      : samplePositions.get(person.id);
+
+    if (position) {
+      setVisualPosition(node, position.x, position.y);
+    }
+  });
+
+  if (isPopulation) {
+    ui.studyVisualTitle.textContent = "Вся страна";
+
+    ui.studyCaption.textContent =
+      "Сначала посмотрим на всё население.";
+
+    ui.studySelectedCount.textContent =
+      `${state.population.length} жителей`;
+
+    ui.studyVisualDescription.textContent =
+      "Каждый человечек — один житель страны.";
+
+    return;
+  }
+
+  if (!showGroups) {
+    ui.studyVisualTitle.textContent = "Участники исследования";
+
+    ui.studyCaption.textContent = state.grouped
+      ? "Это выборка, с которой проводится исследование."
+      : "При каждом изменении размера состав выборки меняется.";
+
+    ui.studySelectedCount.textContent =
+      `Выбрано: ${state.sample.length}`;
+
+    ui.studyVisualDescription.textContent =
+      "На сцене остались только выбранные участники.";
+
+    return;
+  }
+
+  ui.studyVisualTitle.textContent = "Участники по группам";
+
+  ui.studyCaption.textContent = state.calculated
+    ? "Сравниваем средний комфорт в группах."
+    : "Участники разделены по привычному потреблению воды.";
+
+  ui.studySelectedCount.textContent =
+    `Участников: ${state.sample.length}`;
+
+  ui.studyVisualDescription.textContent =
+    "Каждый участник находится ровно в одной группе.";
+}
+
+/* ============================================================
+   КАРУСЕЛЬ ИССЛЕДОВАНИЯ
+   ============================================================ */
+
+function canMoveToNextStudySlide() {
+  const slide = STUDY_SLIDES[state.studySlideIndex];
+
+  if (state.collectingData) return false;
+
+  if (slide === "groups") return state.grouped;
+  if (slide === "results") return state.calculated;
+
+  return slide !== "choice";
+}
+
+function studyNavigationMessage() {
+  const slide = STUDY_SLIDES[state.studySlideIndex];
+
+  if (state.collectingData) {
+    return "Собираем данные и сравниваем группы…";
+  }
+
+  if (slide === "groups" && !state.grouped) {
+    return "Разбейте участников на группы.";
+  }
+
+  if (slide === "results" && !state.calculated) {
+    return "Сначала соберите данные.";
+  }
+
+  return "";
+}
+
+function renderStudyCarousel() {
+  const activeName = STUDY_SLIDES[state.studySlideIndex];
+
+  const slides = [
+    ...ui.studySlides.querySelectorAll("[data-study-slide]")
+  ];
+
+  slides.forEach(slide => {
+    slide.hidden = slide.dataset.studySlide !== activeName;
+  });
+
+  ui.studyPosition.textContent =
+    `${state.studySlideIndex + 1} / ${STUDY_SLIDES.length}`;
+
+  ui.studyPrev.disabled =
+    state.studySlideIndex === 0 ||
+    state.collectingData ||
+    Boolean(state.publishedAnalysis);
+
+  ui.studyNext.disabled = !canMoveToNextStudySlide();
+
+  ui.studyNavigationHint.textContent =
+    studyNavigationMessage();
+
+  /*
+    Когда группы уже созданы, возвращаться к ползунку можно
+    для просмотра, но изменять выборку нельзя: иначе результаты
+    перестанут соответствовать участникам.
+  */
+
+  ui.sampleSize.disabled =
+    state.grouped || Boolean(state.publishedAnalysis);
+
+  hidePersonTooltip("study");
+  renderStudyScene();
+}
+
+function moveStudySlide(direction) {
+  const next = state.studySlideIndex + direction;
+
+  if (next < 0 || next >= STUDY_SLIDES.length) return;
+  if (direction > 0 && !canMoveToNextStudySlide()) return;
+
+  state.studySlideIndex = next;
+  renderStudyCarousel();
+}
+
+function groupSample() {
+  if (state.grouped || !state.sample.length) return;
+
+  state.grouped = true;
+
+  state.initialBoundaries = equalCountBoundaries(state.sample);
+  state.boundaries = [...state.initialBoundaries];
+
+  state.analysis = analyzeSample(
+    state.sample,
+    state.boundaries
+  );
+
+  ui.groupButton.disabled = true;
+
+  ui.bucketMethod.textContent =
+    "Первоначальное разделение: примерно равное число " +
+    "участников в каждой группе.";
+
+  updateBoundaryInputs();
+
+  /*
+    Сразу переходим к экрану сбора данных.
+  */
+
+  state.studySlideIndex = STUDY_SLIDES.indexOf("results");
+  renderStudyCarousel();
+}
+
+function comparisonWithPopulation(recommendation) {
+  const difference = recommendation - state.populationMeanWater;
+  const displayedDifference = roundTo(difference, 2);
+
+  if (displayedDifference === 0) {
+    return (
+      "После округления это совпадает со средним потреблением " +
+      "воды в стране."
+    );
+  }
+
+  const direction = displayedDifference > 0 ? "больше" : "меньше";
+
+  return (
+    `Это на ${formatNumber(Math.abs(displayedDifference), 2)} л ` +
+    `${direction}, чем среднее привычное потребление в стране ` +
+    `(${formatNumber(state.populationMeanWater, 2)} л в день).`
+  );
+}
+
+function findingMarkup(analysis) {
+  if (!analysis || !analysis.winner) {
+    return (
+      "Ни в одной группе нет хотя бы " +
+      `${CONFIG.study.minimumPeoplePerBucket} участников. ` +
+      "Измените границы групп."
+    );
+  }
+
+  const winner = analysis.winner;
+
+  return `
+    Самый высокий средний комфорт —
+    <strong>${formatNumber(winner.meanQuality)}</strong> —
+    оказался у группы, участники которой обычно пили
+    <strong>${bucketLabel(winner)}</strong>.
+
+    В группе было
+    ${winner.count} ${pluralPeople(winner.count)}.
+
+    Середина диапазона —
+    <strong>${formatNumber(analysis.recommendation, 2)} л</strong>.
+
+    <br><br>
+
+    ${comparisonWithPopulation(analysis.recommendation)}
+  `;
+}
+
+function renderStudyFinding() {
+  if (!state.analysis) return;
+
+  const markup = findingMarkup(state.analysis);
+
+  ui.studyFinding.innerHTML = markup;
+  ui.boundaryFinding.innerHTML = markup;
+
+  const hasWinner = Boolean(state.analysis.winner);
+
+  ui.publicationButton.disabled = !hasWinner;
+  ui.publishDirectButton.disabled = !hasWinner;
+
+  ui.boundaryStatus.textContent = hasWinner
+    ? `Сейчас побеждает диапазон ${bucketLabel(
+        state.analysis.winner
+      )}.`
+    : "Пока невозможно получить результат для публикации.";
+}
+
+function recalculateStudy() {
+  if (!state.boundaries) return;
+
+  state.analysis = analyzeSample(
+    state.sample,
+    state.boundaries
+  );
+
+  if (state.calculated) {
+    state.dataAnimationProgress = 1;
+    state.winnerVisible = true;
+    renderStudyFinding();
+  }
+
+  renderStudyScene();
+}
+
+function conductStudy() {
+  if (
+    !state.grouped ||
+    state.calculated ||
+    state.collectingData
+  ) {
+    return;
+  }
+
+  state.collectingData = true;
+  state.dataAnimationProgress = 0;
+  state.winnerVisible = false;
+
+  ui.calculateButton.disabled = true;
+  ui.studyFinding.hidden = true;
+  ui.studyResultExplanation.hidden = true;
+
+  renderStudyCarousel();
+  renderStudyGroupStats();
+
+  const duration = prefersReducedMotion()
+    ? 0
+    : CONFIG.dataCountDuration;
+
+  const startedAt = performance.now();
+
+  function frame(now) {
+    const progress = duration === 0
+      ? 1
+      : clamp((now - startedAt) / duration, 0, 1);
+
+    state.dataAnimationProgress = progress;
+    renderStudyGroupStats();
+
+    if (progress < 1) {
+      requestAnimationFrame(frame);
+      return;
+    }
+
+    const delay = prefersReducedMotion()
+      ? 0
+      : CONFIG.winnerDelay;
+
+    window.setTimeout(() => {
+      state.collectingData = false;
+      state.calculated = true;
+      state.winnerVisible = true;
+
+      ui.studyFinding.hidden = false;
+      ui.studyResultExplanation.hidden = false;
+
+      renderStudyFinding();
+      renderStudyCarousel();
+    }, delay);
+  }
+
+  requestAnimationFrame(frame);
+}
+
+/* ============================================================
+   ГРАНИЦЫ ГРУПП
+   ============================================================ */
+
+function updateBoundaryInputs() {
+  if (!state.boundaries) return;
+
+  const [first, second] = state.boundaries;
+  const gap = 0.000001;
+
+  ui.boundaryOne.min = CONFIG.water.min;
+  ui.boundaryOne.max = second - gap;
+  ui.boundaryOne.step = "any";
+  ui.boundaryOne.value = first;
+
+  ui.boundaryTwo.min = first + gap;
+  ui.boundaryTwo.max = CONFIG.water.max;
+  ui.boundaryTwo.step = "any";
+  ui.boundaryTwo.value = second;
+
+  ui.boundaryOneValue.textContent =
+    `${formatNumber(first, 3)} л`;
+
+  ui.boundaryTwoValue.textContent =
+    `${formatNumber(second, 3)} л`;
+
+  ui.boundaryOne.setAttribute(
+    "aria-valuetext",
+    `${formatNumber(first, 3)} литра`
+  );
+
+  ui.boundaryTwo.setAttribute(
+    "aria-valuetext",
+    `${formatNumber(second, 3)} литра`
+  );
+}
+
+function setBoundary(index, value) {
+  if (
+    !state.calculated ||
+    state.publishedAnalysis ||
+    !Number.isFinite(value)
+  ) {
+    return;
+  }
+
+  const gap = 0.000001;
+
+  if (index === 0) {
+    state.boundaries[0] = clamp(
+      value,
+      CONFIG.water.min,
+      state.boundaries[1] - gap
+    );
+  } else {
+    state.boundaries[1] = clamp(
+      value,
+      state.boundaries[0] + gap,
+      CONFIG.water.max
+    );
+  }
+
+  ui.bucketMethod.textContent =
+    "Границы изменены вручную; число участников " +
+    "в группах может различаться.";
+
+  updateBoundaryInputs();
+  recalculateStudy();
+}
+
+function resetBoundaries() {
+  if (state.publishedAnalysis || !state.initialBoundaries) return;
+
+  state.boundaries = [...state.initialBoundaries];
+
+  ui.bucketMethod.textContent =
+    "Восстановлено первоначальное разделение: примерно " +
+    "равное число участников в группах.";
+
+  updateBoundaryInputs();
+  recalculateStudy();
+}
+
+function openBoundaryExperiment() {
+  if (!state.calculated || state.publishedAnalysis) return;
+
+  ui.studyChoice.hidden = true;
+  ui.boundaryExperiment.hidden = false;
+
+  updateBoundaryInputs();
+  renderStudyFinding();
+  renderStudyScene();
+
+  requestAnimationFrame(() => {
+    ui.boundaryOne.focus({ preventScroll: true });
+  });
+}
+
+/* ============================================================
+   ПУБЛИКАЦИЯ
+   ============================================================ */
+
+function publicationStages() {
+  const published = state.publishedAnalysis;
+  const winner = published.winner;
+
+  const range = bucketLabel(winner);
+  const mean = formatNumber(winner.meanQuality);
+  const amount = formatNumber(published.recommendation, 2);
+
+  const comparison = comparisonWithPopulation(
+    published.recommendation
+  );
+
+  return [
+    {
+      className: "publication--research",
+      label: "01 / Исследовательская статья",
+      decoration: "",
+
+      title:
+        "Потребление воды и комфорт: результаты наблюдения",
+
+      text:
+        `В выборке из ${published.sampleSize} человек ` +
+        `в диапазоне ${range} средний комфорт составил ${mean}. ` +
+        `Это наибольшее значение среди групп, в которых ` +
+        `было достаточно участников.`,
+
+      note:
+        `В выбранной группе было ${winner.count} ` +
+        `${pluralPeople(winner.count)}. Исследование не проверяло ` +
+        `последствия изменения привычки.`
+    },
+
+    {
+      className: "publication--science",
+      label: "02 / Научпоп",
+      decoration: "✳",
+
+      title:
+        "Исследователи нашли связь между привычками и комфортом",
+
+      text:
+        `В этой выборке люди, обычно пьющие ${range}, ` +
+        `имели наиболее высокий средний комфорт среди подходящих групп. ` +
+        `Середина диапазона — ${amount} л в день. ${comparison}`,
+
+      note:
+        "Связь между показателями ещё не доказывает, что " +
+        "изменение привычки вызовет такой же результат."
+    },
+
+    {
+      className: "publication--magazine",
+      label: "03 / Популярный журнал",
+      decoration: "✦",
+
+      title:
+        `Золотое число найдено: ${amount} л воды в день!`,
+
+      text:
+        "Новое исследование подсказывает простой способ " +
+        "почувствовать себя лучше.",
+
+      note:
+        "Из заголовка исчезли размер выборки, границы сравнения " +
+        "и слово «средний»."
+    },
+
+    {
+      className: "publication--social",
+      label: "04 / Социальные сети",
+      decoration: "",
+
+      title:
+        "Наконец-то простой ответ! 💚",
+
+      text:
+        `«Теперь я пью ${amount} л каждый день — и будто ожил! ` +
+        `Попробуйте тоже! 🙌💧»`,
+
+      note:
+        `Число ${amount} л — середина победившего диапазона. ` +
+        `Исследование не проверяло, что произойдёт при переходе на него.`
+    }
+  ];
+}
+
+function renderPublication() {
+  const stages = publicationStages();
+  const stage = stages[state.publicationIndex];
+
+  ui.publicationCard.className =
+    `publication ${stage.className}`;
+
+  ui.publicationLabel.textContent = stage.label;
+
+  ui.publicationPosition.textContent =
+    `${state.publicationIndex + 1} / ${stages.length}`;
+
+  ui.publicationDecoration.textContent = stage.decoration;
+  ui.publicationTitle.textContent = stage.title;
+  ui.publicationText.textContent = stage.text;
+  ui.publicationNote.textContent = stage.note;
+
+  const isSocial = stage.className === "publication--social";
+
+  ui.publicationSocialHeader.hidden = !isSocial;
+  ui.publicationSocialActions.hidden = !isSocial;
+
+  ui.publicationPrev.disabled = state.publicationIndex === 0;
+
+  ui.publicationNext.disabled =
+    state.publicationIndex === stages.length - 1;
+
+  const reachedEnd =
+    state.publicationMaxVisited >= stages.length - 1;
+
+  ui.publicationInsight.hidden = !reachedEnd;
+  ui.applyButton.hidden = !reachedEnd;
+}
+
+function publishStudy() {
+  if (
+    !state.calculated ||
+    !state.analysis?.winner ||
+    state.publishedAnalysis
+  ) {
+    return;
+  }
+
+  const winner = state.analysis.winner;
+
+  state.publishedAnalysis = {
+    boundaries: [...state.boundaries],
+    sampleSize: state.sample.length,
+    recommendation: state.analysis.recommendation,
+
+    winner: {
+      index: winner.index,
+      from: winner.from,
+      to: winner.to,
+      isLast: winner.isLast,
+      count: winner.count,
+      meanWater: winner.meanWater,
+      meanQuality: winner.meanQuality
+    }
+  };
+
+  ui.boundaryOne.disabled = true;
+  ui.boundaryTwo.disabled = true;
+  ui.resetBoundariesButton.disabled = true;
+  ui.publicationButton.disabled = true;
+  ui.publishDirectButton.disabled = true;
+  ui.playBoundariesButton.disabled = true;
+  ui.studyPrev.disabled = true;
+  ui.studyNext.disabled = true;
+
+  ui.boundaryStatus.textContent =
+    "Результат и границы зафиксированы для публикации.";
+
+  state.publicationIndex = 0;
+  state.publicationMaxVisited = 0;
+
+  renderPublication();
+  revealAndScroll(ui.publicationSection);
+}
+
+/* ============================================================
+   РЕЗУЛЬТАТЫ: ТЕКСТ
+   ============================================================ */
+
+function resultPersonMarkup(person) {
+  const isYou = person.id === CONFIG.yourPersonId;
+
+  return `
+    <strong>
+      Житель №${person.id}${isYou ? " — это вы" : ""}
+    </strong>
+
+    <p>
+      Вода:
+      ${formatNumber(person.usualWater, 2)}
+      → ${formatNumber(
+        state.publishedAnalysis.recommendation,
+        2
+      )} л/день.
+    </p>
+
+    <p>
+      Комфорт:
+      ${formatNumber(person.qualityBefore)}
+      → ${formatNumber(person.qualityAfter)}
+      (${formatSigned(person.change)}).
+
+      <strong>${outcomeLabel(person.status)}.</strong>
+    </p>
+  `;
+}
+
+function renderOutcomeStories() {
+  const yourPerson = state.outcomesById.get(CONFIG.yourPersonId);
+  const yourGroup = outcomeGroup(yourPerson);
+
+  ui.betterYouNote.hidden = yourGroup !== "better";
+  ui.worseYouNote.hidden = yourGroup !== "worse";
+  ui.sameYouNote.hidden = yourGroup !== "same";
+
+  const personalMarkup = resultPersonMarkup(yourPerson);
+
+  if (yourGroup === "better") {
+    ui.betterYouNote.innerHTML = `
+      <strong>Вы тоже в этой группе: вам стало лучше.</strong>
+      ${personalMarkup}
+    `;
+  } else if (yourGroup === "worse") {
+    ui.worseYouNote.innerHTML = `
+      <strong>Вы тоже в этой группе: вам стало хуже.</strong>
+      ${personalMarkup}
+    `;
+  } else {
+    ui.sameYouNote.innerHTML = `
+      <strong>Вы тоже в этой группе: существенных изменений нет.</strong>
+      ${personalMarkup}
+    `;
+  }
+
+  state.bestOutcome = state.outcomes.reduce((best, person) => {
+    return person.change > best.change ? person : best;
+  });
+
+  state.worstOutcome = state.outcomes.reduce((worst, person) => {
+    return person.change < worst.change ? person : worst;
+  });
+
+  if (state.bestOutcome.change > 0) {
+    ui.bestResult.innerHTML = `
+      <h4>Самое большое улучшение</h4>
+      ${resultPersonMarkup(state.bestOutcome)}
+      <p class="caption">
+        Этот житель выбран после расчёта. Его история не обязательно
+        типична для остальных.
+      </p>
+    `;
+
+    ui.highlightBestButton.hidden = false;
+  } else {
+    ui.bestResult.innerHTML = `
+      <p>
+        В этом сценарии ни у одного жителя комфорт не вырос.
+      </p>
+    `;
+
+    ui.highlightBestButton.hidden = true;
+  }
+
+  if (state.worstOutcome.change < 0) {
+    ui.worstResult.innerHTML = `
+      <h4>Самое большое ухудшение</h4>
+      ${resultPersonMarkup(state.worstOutcome)}
+      <p class="caption">
+        Этот житель выбран после расчёта. Его история показывает
+        крайний результат, а не типичный.
+      </p>
+    `;
+
+    ui.highlightWorstButton.hidden = false;
+  } else {
+    ui.worstResult.innerHTML = `
+      <p>
+        В этом сценарии ни у одного жителя комфорт не снизился.
+      </p>
+    `;
+
+    ui.highlightWorstButton.hidden = true;
+  }
+
+  ui.resultsYouCalloutValue.textContent =
+    `Комфорт ${formatNumber(yourPerson.qualityBefore)} → ` +
+    `${formatNumber(yourPerson.qualityAfter)} ` +
+    `(${formatSigned(yourPerson.change)})`;
+}
+
+function renderOutcomeSummary() {
+  const summary = state.outcomeSummary;
+  const counts = summary.counts;
+
+  ui.meanSummary.innerHTML = [
+    statMarkup(
+      `${formatNumber(summary.meanWaterBefore, 2)} л`,
+      "среднее потребление до совета"
+    ),
+
+    statMarkup(
+      `${formatNumber(summary.meanWaterAfter, 2)} л`,
+      "среднее потребление после совета"
+    ),
+
+    statMarkup(
+      formatNumber(summary.meanBefore, 2),
+      "средний комфорт до совета"
+    ),
+
+    statMarkup(
+      formatNumber(summary.meanAfter, 2),
+      "средний комфорт после совета"
+    ),
+
+    statMarkup(
+      formatSigned(summary.meanChange, 2),
+      "среднее изменение комфорта"
+    )
+  ].join("");
+
+  ui.categorySummary.innerHTML = [
+    statMarkup(
+      counts["much-worse"],
+      "значительно хуже: менее −10"
+    ),
+
+    statMarkup(
+      counts["worse"],
+      "немного хуже: от −10 до менее −2"
+    ),
+
+    statMarkup(
+      counts["same"],
+      "почти без изменений: от −2 до +2"
+    ),
+
+    statMarkup(
+      counts["better"],
+      "немного лучше: более +2 до +10"
+    ),
+
+    statMarkup(
+      counts["much-better"],
+      "значительно лучше: более +10"
+    )
+  ].join("");
+}
+
+/* ============================================================
+   РЕЗУЛЬТАТЫ: SCROLL-СЦЕНА
+   ============================================================ */
+
+function createResultsVisual() {
+  ui.resultsPeople.innerHTML = "";
+  state.resultsVisualNodes.clear();
+
+  const fragment = document.createDocumentFragment();
+
+  state.outcomes.forEach((person, index) => {
+    const node = createVisualPerson(person, "results");
+
+    const position = gridPosition(
+      index,
+      state.outcomes.length,
+      {
+        columns: 20,
+        left: 7,
+        right: 93,
+        top: 11,
+        bottom: 90
+      }
+    );
+
+    setVisualPosition(node, position.x, position.y);
+    node.style.color = "rgb(205, 209, 201)";
+
+    state.resultsVisualNodes.set(person.id, node);
+    fragment.appendChild(node);
+  });
+
+  ui.resultsPeople.appendChild(fragment);
+}
+
+function resultsStageText(layout) {
+  const amount = formatNumber(
+    state.publishedAnalysis.recommendation,
+    2
+  );
+
+  return {
+    before: {
+      label: "Та же страна",
+      hint: "До применения совета",
+      description:
+        "Пока последствия ещё не показаны."
+    },
+
+    better: {
+      label: "Кому стало лучше",
+      hint: `${amount} л воды в день`,
+      description:
+        "Зелёным показаны жители, чей комфорт вырос более чем на 2 балла."
+    },
+
+    worse: {
+      label: "Кому стало хуже",
+      hint: "Появляются результаты остальных жителей",
+      description:
+        "Красным показаны жители, чей комфорт снизился более чем на 2 балла."
+    },
+
+    same: {
+      label: "Почти без изменений",
+      hint: "Есть и третий результат",
+      description:
+        "Здесь выделены жители, у которых изменение составило " +
+        "от −2 до +2 баллов включительно."
+    }
+  }[layout];
+}
+
+function setResultsLayout(layout) {
+  if (!state.outcomes.length) return;
+
+  const previousLayout = state.resultsLayout;
+  const layoutChanged = previousLayout !== layout;
+
+  state.resultsLayout = layout;
+
+  const yourPerson = state.outcomesById.get(CONFIG.yourPersonId);
+  const yourGroup = outcomeGroup(yourPerson);
+
+  const showYou =
+    layout === yourGroup &&
+    !state.highlightedExtreme;
+
+  const highlightedPerson =
+    state.highlightedExtreme === "best"
+      ? state.bestOutcome
+      : state.highlightedExtreme === "worst"
+        ? state.worstOutcome
+        : null;
+
+  state.outcomes.forEach((person, index) => {
+    const node = state.resultsVisualNodes.get(person.id);
+    if (!node) return;
+
+    const group = outcomeGroup(person);
+    const isYou = person.id === CONFIG.yourPersonId;
+
+    const isExtreme =
+      highlightedPerson &&
+      person.id === highlightedPerson.id;
+
+    const position = gridPosition(
+      index,
+      state.outcomes.length,
+      {
+        columns: 20,
+        left: 7,
+        right: 93,
+        top: 11,
+        bottom: 90
+      }
+    );
+
+    /*
+      Фигурки всегда остаются на своих местах.
+
+      better: окрашены только улучшения.
+      worse: улучшения и ухудшения окрашены, улучшения бледнеют.
+      same: показаны все результаты, группа без существенных
+      изменений выделена за счёт затемнения остальных.
+    */
+
+    if (layout === "before") {
+      node.style.color = "rgb(205, 209, 201)";
+    } else if (layout === "better") {
+      node.style.color = group === "better"
+        ? outcomeColor(person.change)
+        : "rgb(205, 209, 201)";
+    } else {
+      node.style.color = outcomeColor(person.change);
+    }
+
+    let dimmed = false;
+
+    if (layout === "worse") {
+      dimmed = group === "better";
+    } else if (layout === "same") {
+      dimmed = group !== "same";
+    }
+
+    if (showYou) {
+      dimmed = !isYou;
+    }
+
+    if (highlightedPerson) {
+      dimmed = !isExtreme;
+    }
+
+    node.classList.toggle("is-you", showYou && isYou);
+
+    node.classList.toggle(
+      "is-highlighted",
+      (showYou && isYou) || Boolean(isExtreme)
+    );
+
+    node.classList.toggle("is-dimmed", dimmed);
+
+    setVisualPosition(node, position.x, position.y);
+  });
+
+  const text = resultsStageText(layout);
+
+  ui.resultsSceneLabel.textContent = text.label;
+  ui.resultsSceneHint.textContent = text.hint;
+  ui.resultsSceneDescription.textContent = text.description;
+
+  ui.resultsYouCallout.hidden = !showYou;
+
+  if (layout === "better") {
+    ui.resultsBubble.hidden = false;
+
+    const count = state.outcomes.filter(person => {
+      return outcomeGroup(person) === "better";
+    }).length;
+
+    ui.resultsBubble.textContent = count
+      ? "«Мне стало лучше! Похоже, золотое число действительно найдено!»"
+      : "В этом сценарии никому не стало лучше более чем на 2 балла.";
+  } else if (layout === "worse") {
+    ui.resultsBubble.hidden = false;
+
+    const count = state.outcomes.filter(person => {
+      return outcomeGroup(person) === "worse";
+    }).length;
+
+    ui.resultsBubble.textContent = count
+      ? "«Странно, мне как будто стало хуже. Может, я недостаточно долго следую совету?»"
+      : "В этом сценарии никому не стало хуже более чем на 2 балла.";
+  } else if (layout === "same") {
+    ui.resultsBubble.hidden = false;
+
+    ui.resultsBubble.textContent =
+      "«Особой разницы я не заметил. Зато теперь кажется, " +
+      "что я контролирую свою жизнь».";
+  } else {
+    ui.resultsBubble.hidden = true;
+  }
+
+  if (layoutChanged) {
+    hidePersonTooltip("results");
+  }
+
+  if (showYou && layoutChanged) {
+    scheduleYouCalloutPosition("results");
+  }
+}
+
+function updateResultsScroll() {
+  if (
+    ui.resultsSection.hidden ||
+    !state.outcomes.length
+  ) {
+    return;
+  }
+
+  const step = activeScrollStep(
+    ui.resultsSteps,
+    "data-results-step"
+  );
+
+  if (!step) return;
+
+  const nextLayout = step.dataset.resultsStep;
+
+  if (nextLayout !== state.resultsLayout) {
+    state.highlightedExtreme = null;
+
+    ui.highlightBestButton.setAttribute("aria-pressed", "false");
+    ui.highlightWorstButton.setAttribute("aria-pressed", "false");
+  }
+
+  setResultsLayout(nextLayout);
+}
+
+function toggleExtreme(kind) {
+  const person = kind === "best"
+    ? state.bestOutcome
+    : state.worstOutcome;
+
+  if (!person) return;
+
+  state.highlightedExtreme =
+    state.highlightedExtreme === kind ? null : kind;
+
+  ui.highlightBestButton.setAttribute(
+    "aria-pressed",
+    String(state.highlightedExtreme === "best")
+  );
+
+  ui.highlightWorstButton.setAttribute(
+    "aria-pressed",
+    String(state.highlightedExtreme === "worst")
+  );
+
+  setResultsLayout(state.resultsLayout);
+}
+
+function startResults() {
+  if (!state.publishedAnalysis || !ui.resultsSection.hidden) return;
+
+  const recommendation =
+    state.publishedAnalysis.recommendation;
+
+  state.outcomes = calculateOutcomes(
+    state.population,
+    recommendation
+  );
+
+  state.outcomesById = new Map(
+    state.outcomes.map(person => [person.id, person])
+  );
+
+  state.outcomeSummary = summarizeOutcomes(
+    state.outcomes,
+    recommendation
+  );
+
+  ui.resultsIntro.textContent =
+    `В этой истории все ${state.population.length} жителей ` +
+    `переходят на ${formatNumber(recommendation, 2)} л воды в день.`;
+
+  ui.resultsSceneCounter.textContent =
+    `${state.population.length} жителей`;
+
+  renderOutcomeStories();
+  renderOutcomeSummary();
+  createResultsVisual();
+
+  state.resultsLayout = "before";
+  state.highlightedExtreme = null;
+
+  setResultsLayout("before");
+
+  ui.applyButton.disabled = true;
+
+  /*
+    Блоки метрик и повторов открываются одновременно с историей.
+    Они находятся после scrolly-сцены в документе и не создают
+    повторную визуализацию населения.
+  */
+
+  ui.resultsSummary.hidden = false;
+  ui.simulationSection.hidden = false;
+
+  revealAndScroll(ui.resultsSection);
+}
+
+/* ============================================================
+   ОПТИМУМЫ
+   ============================================================ */
+
+function calculateOptima() {
+  if (state.populationOptimum) return;
+
+  state.populationOptimum =
+    findMeanComfortOptimum(state.population);
+
+  for (const group of CONFIG.groups) {
+    const members = state.population.filter(person => {
+      return person.groupId === group.id;
+    });
+
+    state.groupOptima[group.id] =
+      findMeanComfortOptimum(members);
+  }
+}
+
+/* ============================================================
+   1000 ПОВТОРЕНИЙ
+   ============================================================ */
+
+function simulationColor(change) {
+  const neutral = CONFIG.visual.simulationNeutralThreshold;
+  const maximum = CONFIG.visual.simulationMaximumColorChange;
+
+  if (Math.abs(change) <= neutral) {
+    return "rgb(191, 196, 186)";
+  }
+
+  const intensity = clamp(
+    (Math.abs(change) - neutral) / (maximum - neutral),
+    0,
+    1
+  );
+
+  if (change < 0) {
+    return mixColors(
+      [239, 197, 189],
+      [173, 75, 63],
+      intensity
+    );
+  }
+
+  return mixColors(
+    [188, 218, 192],
+    [63, 125, 85],
+    intensity
+  );
+}
+
+function createSimulationTile(index, analysis, summary) {
+  const tile = document.createElement("span");
+
+  tile.className = "simulation-tile";
+
+  if (!analysis.winner || !summary) {
+    tile.classList.add("simulation-tile--invalid");
+
+    tile.title =
+      `Исследование ${index}: нет подходящей группы`;
+
+    return tile;
+  }
+
+  tile.style.setProperty(
+    "--simulation-tile-color",
+    simulationColor(summary.meanChange)
+  );
+
+  tile.title =
+    `Исследование ${index}: совет ` +
+    `${formatNumber(analysis.recommendation, 2)} л; ` +
+    `среднее изменение ` +
+    `${formatSigned(summary.meanChange, 2)} балла`;
+
+  return tile;
+}
+
+function updateSimulationProgress(done, total) {
+  ui.simulationProgressLabel.textContent =
+    `Проведено исследований: ${done} / ${total}`;
+
+  ui.simulationProgressPercent.textContent =
+    `${Math.round((done / total) * 100)}%`;
+
+  ui.simulationProgressBar.max = total;
+  ui.simulationProgressBar.value = done;
+  ui.simulationProgressBar.textContent = `${done} / ${total}`;
+
+  ui.simulationTiles.setAttribute(
+    "aria-label",
+    `Плитки с результатами повторных исследований: ` +
+    `${done} из ${total} выполнено`
+  );
+}
+
+function renderSimulationResults(result) {
+  ui.simulationSummary.innerHTML = [
+    statMarkup(
+      formatSigned(result.averageMeanChange, 2),
+      "среднее изменение комфорта по повторам"
+    ),
+
+    statMarkup(
+      formatNumber(result.averageMuchWorse, 1),
+      "в среднем жителей со значительным ухудшением"
+    ),
+
+    statMarkup(
+      `${result.negativeMeanCount} / ${result.validCount}`,
+      "повторов, где средний комфорт снизился"
+    ),
+
+    statMarkup(
+      `${result.worseThanOriginal} / ${result.validCount}`,
+      "повторов со средним результатом хуже первого исследования"
+    ),
+
+    statMarkup(
+      `${result.nearOptimumCount} / ${result.validCount}`,
+      "повторов близко к максимуму среднего комфорта"
+    ),
+
+    statMarkup(
+      result.minRecommendation === null
+        ? "—"
+        : `${formatNumber(result.minRecommendation, 2)}–` +
+          `${formatNumber(result.maxRecommendation, 2)} л`,
+      "диапазон полученных рекомендаций"
+    )
+  ].join("");
+
+  ui.simulationExplanation.innerHTML = `
+    <p>
+      «Хуже первого исследования» означает меньшее
+      <strong>среднее изменение комфорта всей популяции</strong>.
+
+      В первом исследовании оно составило
+      <strong>
+        ${formatSigned(state.outcomeSummary.meanChange, 2)}
+      </strong>.
+    </p>
+
+    <p>
+      «Близко к максимуму» означает, что средний комфорт после
+      совета отличается от максимального не более чем на
+      <strong>
+        ${formatNumber(CONFIG.study.optimumTolerance, 2)} балла
+      </strong>.
+    </p>
+
+    <p>
+      Из ${result.repetitions} повторений
+      <strong>${result.invalidCount}</strong>
+      не дали подходящей группы и исключены из остальных
+      показателей.
+
+      Во всех повторах использовались те же границы групп,
+      которые были зафиксированы перед публикацией.
+    </p>
+  `;
+
+  ui.simulationResults.hidden = false;
+}
+
+function startSimulation() {
+  if (state.simulationComplete || state.simulationRunning) return;
+  if (!state.publishedAnalysis || !state.outcomeSummary) return;
+
+  state.simulationRunning = true;
+
+  ui.simulationButton.disabled = true;
+  ui.simulationResults.hidden = true;
+
+  ui.simulationProgress.hidden = false;
+  ui.simulationBoard.hidden = false;
+  ui.simulationTiles.innerHTML = "";
+
+  ui.simulationColorExplanation.textContent =
+    "Цвет отражает среднее изменение комфорта всей страны. " +
+    "Серый означает изменение от −0,1 до +0,1 балла включительно. " +
+    "Максимальная насыщенность соответствует изменению " +
+    "на 5 баллов и больше по модулю.";
+
+  const repetitions = CONFIG.study.repetitions;
+  const sampleSize = state.sample.length;
+  const boundaries = [...state.publishedAnalysis.boundaries];
+
+  const random = createRandom(CONFIG.seed + 2000);
+  const outcomeCache = new Map();
+
+  const result = {
+    repetitions,
+    validCount: 0,
+    invalidCount: 0,
+    worseThanOriginal: 0,
+    negativeMeanCount: 0,
+    nearOptimumCount: 0,
+    averageMeanChange: null,
+    averageMuchWorse: null,
+    minRecommendation: null,
+    maxRecommendation: null
+  };
+
+  let completed = 0;
+  let sumMeanChange = 0;
+  let sumMuchWorse = 0;
+  let minRecommendation = Infinity;
+  let maxRecommendation = -Infinity;
+
+  const batchSize = prefersReducedMotion() ? 100 : 10;
+
+  updateSimulationProgress(0, repetitions);
+
+  ui.simulationStatus.textContent =
+    "Подготавливаем расчёт и проводим исследования…";
+
+  function fail(error) {
+    console.error(error);
+
+    state.simulationRunning = false;
+    ui.simulationButton.disabled = false;
+
+    ui.simulationStatus.textContent =
+      "Не удалось завершить расчёт. Попробуйте ещё раз.";
+  }
+
+  function processBatch() {
+    try {
+      const fragment = document.createDocumentFragment();
+
+      const batchEnd = Math.min(
+        completed + batchSize,
+        repetitions
+      );
+
+      while (completed < batchEnd) {
+        const sample = shuffle(
+          state.population,
+          random
+        ).slice(0, sampleSize);
+
+        const analysis = analyzeSample(sample, boundaries);
+
+        let summary = null;
+
+        if (!analysis.winner) {
+          result.invalidCount += 1;
+        } else {
+          result.validCount += 1;
+
+          const recommendation = analysis.recommendation;
+
+          minRecommendation = Math.min(
+            minRecommendation,
+            recommendation
+          );
+
+          maxRecommendation = Math.max(
+            maxRecommendation,
+            recommendation
+          );
+
+          /*
+            При фиксированных границах возможны только три
+            рекомендации. Последствия каждой вычисляются один раз.
+          */
+
+          if (!outcomeCache.has(recommendation)) {
+            const outcomes = calculateOutcomes(
+              state.population,
+              recommendation
+            );
+
+            outcomeCache.set(
+              recommendation,
+              summarizeOutcomes(outcomes, recommendation)
+            );
+          }
+
+          summary = outcomeCache.get(recommendation);
+
+          sumMeanChange += summary.meanChange;
+          sumMuchWorse += summary.counts["much-worse"];
+
+          if (
+            summary.meanChange <
+            state.outcomeSummary.meanChange - 1e-10
+          ) {
+            result.worseThanOriginal += 1;
+          }
+
+          if (summary.meanChange < -1e-10) {
+            result.negativeMeanCount += 1;
+          }
+
+          if (
+            state.populationOptimum.meanQuality -
+              summary.meanAfter <=
+            CONFIG.study.optimumTolerance + 1e-10
+          ) {
+            result.nearOptimumCount += 1;
+          }
+        }
+
+        completed += 1;
+
+        fragment.appendChild(
+          createSimulationTile(completed, analysis, summary)
+        );
+      }
+
+      ui.simulationTiles.appendChild(fragment);
+      updateSimulationProgress(completed, repetitions);
+
+      if (completed < repetitions) {
+        requestAnimationFrame(processBatch);
+        return;
+      }
+
+      if (result.validCount > 0) {
+        result.averageMeanChange =
+          sumMeanChange / result.validCount;
+
+        result.averageMuchWorse =
+          sumMuchWorse / result.validCount;
+
+        result.minRecommendation = minRecommendation;
+        result.maxRecommendation = maxRecommendation;
+      }
+
+      renderSimulationResults(result);
+
+      state.simulationRunning = false;
+      state.simulationComplete = true;
+
+      ui.simulationStatus.textContent =
+        `Расчёт завершён: ${repetitions} исследований.`;
+
+      ui.simulationTiles.setAttribute(
+        "aria-label",
+        `Результаты ${repetitions} повторных исследований. ` +
+        `Подходящую группу дали ${result.validCount}; ` +
+        `без подходящей группы — ${result.invalidCount}. ` +
+        `Среднее изменение комфорта по подходящим повторам: ` +
+        `${formatSigned(result.averageMeanChange, 2)} балла.`
+      );
+    } catch (error) {
+      fail(error);
+    }
+  }
+
+  /*
+    Сначала показываем доску и переводим экран к ней,
+    затем начинаем расчёт.
+  */
+
+  requestAnimationFrame(() => {
+    scrollToElement(ui.simulationProgress);
+
+    window.setTimeout(() => {
+      try {
+        calculateOptima();
+        requestAnimationFrame(processBatch);
+      } catch (error) {
+        fail(error);
+      }
+    }, prefersReducedMotion() ? 0 : 500);
+  });
+}
+
+/* ============================================================
+   ДЕМОНСТРАЦИОННЫЙ ЧЕЛОВЕК
+   ============================================================ */
 
 function graphCoordinates(graph) {
   const plotWidth =
@@ -939,55 +3327,30 @@ function graphCoordinates(graph) {
   };
 }
 
-function graphAxesMarkup(graph, coordinates, compact = false) {
-  const yTicks = compact
-    ? [0, 50, 100]
-    : [0, 25, 50, 75, 100];
+function graphAxesMarkup(graph, coordinates) {
+  const yTicks = [0, 50, 100];
+  const xTicks = [0.5, 1, 2, 3, 4];
 
-  const xTicks = [
-    CONFIG.water.min,
-    1,
-    2,
-    3,
-    CONFIG.water.max
-  ]
-    .filter((value, index, items) => {
-      return (
-        value >= CONFIG.water.min &&
-        value <= CONFIG.water.max &&
-        items.indexOf(value) === index
-      );
-    })
-    .sort((a, b) => a - b);
+  const horizontal = yTicks.map(value => {
+    const y = coordinates.y(value);
 
-  const horizontal = yTicks
-    .filter(value => {
-      return (
-        value >= CONFIG.quality.min &&
-        value <= CONFIG.quality.max
-      );
-    })
-    .map(value => {
-      const y = coordinates.y(value);
+    return `
+      <line
+        class="graph-grid"
+        x1="${graph.left}"
+        y1="${y}"
+        x2="${graph.left + coordinates.plotWidth}"
+        y2="${y}"
+      />
 
-      return `
-        <line
-          class="graph-grid"
-          x1="${graph.left}"
-          y1="${y}"
-          x2="${graph.left + coordinates.plotWidth}"
-          y2="${y}"
-        />
-
-        <text
-          class="graph-label"
-          x="${graph.left - 8}"
-          y="${y + 4}"
-          text-anchor="end"
-        >${formatNumber(value)}</text>
-      `;
-    })
-    .join("");
+      <text
+        class="graph-label"
+        x="${graph.left - 8}"
+        y="${y + 4}"
+        text-anchor="end"
+      >${formatNumber(value)}</text>
+    `;
+  }).join("");
 
   const vertical = xTicks.map(value => {
     const x = coordinates.x(value);
@@ -1030,131 +3393,25 @@ function graphAxesMarkup(graph, coordinates, compact = false) {
       y2="${graph.top + coordinates.plotHeight}"
     />
 
-    ${
-      compact
-        ? `
-          <text
-            class="graph-axis-title"
-            x="${graph.width - 4}"
-            y="${graph.height - 2}"
-            text-anchor="end"
-          >Вода, л</text>
+    <text
+      class="graph-title"
+      x="${graph.width - 5}"
+      y="${graph.height - 3}"
+      text-anchor="end"
+    >Вода, л/день</text>
 
-          <text
-            class="graph-axis-title"
-            x="${graph.left + 4}"
-            y="${graph.top + 12}"
-          >Комфорт</text>
-        `
-        : `
-          <text
-            class="graph-axis-title"
-            x="${graph.left + coordinates.plotWidth / 2}"
-            y="${graph.height - 5}"
-            text-anchor="middle"
-          >Вода, л/день</text>
-
-          <text
-            class="graph-axis-title"
-            transform="translate(
-              15
-              ${graph.top + coordinates.plotHeight / 2}
-            ) rotate(-90)"
-            text-anchor="middle"
-          >Комфорт жизни</text>
-        `
-    }
+    <text
+      class="graph-title"
+      x="${graph.left + 4}"
+      y="${graph.top + 12}"
+    >Комфорт</text>
   `;
 }
-
-/*
-  Координата человека — центр фигурки.
-  После применения совета несколько фигурок могут наложиться:
-  это настоящие одинаковые или близкие координаты, без jitter.
-*/
-
-function graphPersonMarkup({
-  person,
-  graph,
-  coordinates,
-  water,
-  quality,
-  colorClass,
-  dataAttribute,
-  selected = false,
-  extraLabel = ""
-}) {
-  const x = coordinates.x(water) - graph.personWidth / 2;
-  const y = coordinates.y(quality) - graph.personHeight / 2;
-
-  const selectedClass = selected
-    ? "graph-person--selected"
-    : "";
-
-  return `
-    <use
-      href="#person-symbol"
-      class="graph-person ${colorClass} ${selectedClass}"
-      ${dataAttribute}="${person.id}"
-      x="${x}"
-      y="${y}"
-      width="${graph.personWidth}"
-      height="${graph.personHeight}"
-      tabindex="0"
-      role="button"
-      aria-label="Человек ${person.id}: ${
-        formatNumber(water, 2)
-      } литра, комфорт ${
-        formatNumber(quality)
-      }. ${extraLabel}"
-    >
-      <title>
-        Человек №${person.id}:
-        ${formatNumber(water, 2)} л,
-        комфорт ${formatNumber(quality)}
-      </title>
-    </use>
-  `;
-}
-
-function bindSvgPersonEvents(container, attribute, onShow, onSelect) {
-  container.querySelectorAll(`[${attribute}]`).forEach(item => {
-    const personId = Number(item.getAttribute(attribute));
-
-    item.addEventListener("mouseenter", () => {
-      onShow(personId);
-    });
-
-    item.addEventListener("focus", () => {
-      onShow(personId);
-    });
-
-    item.addEventListener("click", () => {
-      onSelect(personId);
-    });
-
-    item.addEventListener("keydown", event => {
-      if (event.key === "Enter" || event.key === " ") {
-        event.preventDefault();
-        onSelect(personId);
-      }
-    });
-  });
-}
-
-/*
-  ============================================================
-  ПРИМЕР ОДНОГО ЧЕЛОВЕКА
-  ============================================================
-*/
 
 function renderDemo() {
   const person = CONFIG.demoPerson;
   const water = Number(ui.demoWater.value);
   const quality = qualityAtWater(person, water);
-
-  const graph = CONFIG.graphs.demo;
-  const coordinates = graphCoordinates(graph);
 
   ui.demoWaterValue.textContent =
     `${formatNumber(water, 2)} л/день`;
@@ -1167,54 +3424,36 @@ function renderDemo() {
 
     <div class="demo-stat">
       <strong>
-        ${formatNumber(person.comfortMin, 2)}–${formatNumber(person.comfortMax, 2)}
+        ${formatNumber(person.comfortMin, 2)}–${
+          formatNumber(person.comfortMax, 2)
+        } л
       </strong>
-      <span>личный диапазон, л</span>
+
+      <span>личный диапазон</span>
     </div>
   `;
 
-  ui.demoPerson.classList.remove(
-    "demo-person--low",
-    "demo-person--comfort",
-    "demo-person--high"
-  );
-
   if (water < person.comfortMin) {
-    ui.demoPerson.classList.add("demo-person--low");
     ui.demoStatus.textContent = "Ниже диапазона";
-
-    ui.demoExplanation.textContent =
-      `Потребление ниже диапазона. ` +
-      `Коэффициент снижения: ${formatNumber(person.penaltyBelow)}.`;
+    ui.demoIcon.style.color = "#c98472";
   } else if (water > person.comfortMax) {
-    ui.demoPerson.classList.add("demo-person--high");
     ui.demoStatus.textContent = "Выше диапазона";
-
-    ui.demoExplanation.textContent =
-      `Потребление выше диапазона. ` +
-      `Коэффициент снижения: ${formatNumber(person.penaltyAbove)}.`;
+    ui.demoIcon.style.color = "#b58c68";
   } else {
-    ui.demoPerson.classList.add("demo-person--comfort");
     ui.demoStatus.textContent = "В диапазоне";
-
-    ui.demoExplanation.textContent =
-      "Потребление внутри диапазона: штраф за воду равен нулю.";
+    ui.demoIcon.style.color = "#6c9d79";
   }
 
-  ui.demoPerson.setAttribute(
-    "aria-label",
-    `${ui.demoStatus.textContent}. Комфорт ${formatNumber(quality)} из 100.`
-  );
+  const graph = CONFIG.demoGraph;
+  const coordinates = graphCoordinates(graph);
+  const points = [];
 
-  const curvePoints = [];
-  const steps = 100;
-
-  for (let i = 0; i <= steps; i++) {
+  for (let i = 0; i <= 100; i++) {
     const value =
       CONFIG.water.min +
-      (CONFIG.water.max - CONFIG.water.min) * i / steps;
+      (CONFIG.water.max - CONFIG.water.min) * i / 100;
 
-    curvePoints.push(
+    points.push(
       `${coordinates.x(value)},${coordinates.y(
         qualityAtWater(person, value)
       )}`
@@ -1231,1322 +3470,246 @@ function renderDemo() {
       class="demo-graph"
       viewBox="0 0 ${graph.width} ${graph.height}"
       role="img"
-      aria-label="Зависимость комфорта от потребления воды"
+      aria-label="Зависимость комфорта от воды для демонстрационного человека"
     >
       <rect
-        class="graph-comfort-zone"
         x="${zoneX}"
         y="${graph.top}"
         width="${zoneWidth}"
         height="${coordinates.plotHeight}"
+        fill="#e8f0e8"
       />
 
-      ${graphAxesMarkup(graph, coordinates, true)}
+      ${graphAxesMarkup(graph, coordinates)}
 
       <polyline
-        class="graph-curve"
-        points="${curvePoints.join(" ")}"
+        points="${points.join(" ")}"
+        fill="none"
+        stroke="#345344"
+        stroke-width="3"
       />
 
       <circle
-        class="graph-demo-point"
         cx="${coordinates.x(water)}"
         cy="${coordinates.y(quality)}"
         r="6"
+        fill="#345344"
+        stroke="white"
+        stroke-width="2"
       />
     </svg>
   `;
 }
 
-/*
-  ============================================================
-  ПОПУЛЯЦИЯ
-  ============================================================
-*/
+/* ============================================================
+   ОПТИМУМЫ: ОТОБРАЖЕНИЕ
+   ============================================================ */
 
-function riskDescription(person) {
-  const risks = [];
+function renderOptima() {
+  const overall = state.populationOptimum;
+  const groupA = state.groupOptima.A;
+  const groupB = state.groupOptima.B;
 
-  if (person.highRiskBelow) {
-    risks.push("ниже диапазона");
-  }
-
-  if (person.highRiskAbove) {
-    risks.push("выше диапазона");
-  }
-
-  return risks.length > 0
-    ? `Высокая чувствительность: ${risks.join(" и ")}`
-    : "Высокой чувствительности нет";
-}
-
-function personDetailMarkup(person) {
-  return `
-    <strong>Человек №${person.id} · ${person.groupName}</strong>
-
-    <p>
-      Обычно пьёт:
-      <strong>${formatNumber(person.usualWater, 2)} л/день</strong>.
-      Комфорт:
-      <strong>${formatNumber(person.qualityBefore)} / 100</strong>.
-    </p>
-
-    <p>
-      Личный диапазон:
-      ${formatNumber(person.comfortMin, 2)}–${formatNumber(person.comfortMax, 2)} л.
-    </p>
-
-    <p>
-      Коэффициент ниже диапазона:
-      ${formatNumber(person.penaltyBelow, 2)};
-      выше диапазона:
-      ${formatNumber(person.penaltyAbove, 2)}.
-      ${riskDescription(person)}.
-    </p>
-  `;
-}
-
-function renderPopulationSummary() {
-  const people = state.population;
-
-  const highRiskCount = people.filter(person => {
-    return person.highRiskBelow || person.highRiskAbove;
-  }).length;
-
-  ui.populationSummary.innerHTML = [
-    statMarkup(
-      people.length,
-      "человек в популяции"
-    ),
-
-    statMarkup(
-      `${formatNumber(
-        average(people.map(person => person.usualWater)),
-        2
-      )} л`,
-      "среднее привычное потребление"
-    ),
-
-    statMarkup(
-      highRiskCount,
-      "человек с высокой чувствительностью"
-    )
-  ].join("");
-}
-
-function populationColorClass(person) {
-  if (
-    ui.showRisksToggle.checked &&
-    (person.highRiskBelow || person.highRiskAbove)
-  ) {
-    return "high-risk";
-  }
-
-  return person.groupId === CONFIG.groups[0].id
-    ? "group-a"
-    : "group-b";
-}
-
-function populationLegendMarkup() {
-  return `
-    <div class="visual-legend">
-      <span class="group-a">
-        ${personIcon()} ${CONFIG.groups[0].name}
-      </span>
-
-      <span class="group-b">
-        ${personIcon()} ${CONFIG.groups[1].name}
-      </span>
-
-      ${
-        ui.showRisksToggle.checked
-          ? `
-            <span class="high-risk">
-              ${personIcon()} Высокая чувствительность
-            </span>
-          `
-          : ""
-      }
-    </div>
-  `;
-}
-
-function renderPopulationGraph() {
-  const graph = CONFIG.graphs.population;
-  const coordinates = graphCoordinates(graph);
-
-  const people = state.population.map(person => {
-    return graphPersonMarkup({
-      person,
-      graph,
-      coordinates,
-      water: person.usualWater,
-      quality: person.qualityBefore,
-      colorClass: populationColorClass(person),
-      dataAttribute: "data-population-person-id",
-      selected: person.id === state.selectedPopulationPersonId
-    });
-  }).join("");
-
-  ui.populationVisualization.innerHTML = `
-    <div class="graph-wrap">
-      <svg
-        class="population-graph"
-        viewBox="0 0 ${graph.width} ${graph.height}"
-        role="group"
-        aria-label="График популяции"
-      >
-        ${graphAxesMarkup(graph, coordinates)}
-        ${people}
-      </svg>
-    </div>
-
-    ${populationLegendMarkup()}
-  `;
-
-  bindSvgPersonEvents(
-    ui.populationVisualization,
-    "data-population-person-id",
-    showPopulationPerson,
-    selectPopulationPerson
-  );
-}
-
-function renderPopulationTiles() {
-  ui.populationVisualization.innerHTML = `
-    <div class="people-grid" id="population-tiles"></div>
-    ${populationLegendMarkup()}
-  `;
-
-  const grid = document.querySelector("#population-tiles");
-
-  for (const person of state.population) {
-    const button = document.createElement("button");
-
-    button.type = "button";
-    button.className =
-      `person-button ${populationColorClass(person)}`;
-
-    button.dataset.personId = person.id;
-    button.innerHTML = personIcon();
-
-    if (person.id === state.selectedPopulationPersonId) {
-      button.classList.add("person-button--selected");
-    }
-
-    button.setAttribute(
-      "aria-label",
-      `Человек ${person.id}, ` +
-      `${formatNumber(person.usualWater, 2)} литра, ` +
-      `комфорт ${formatNumber(person.qualityBefore)}`
-    );
-
-    button.addEventListener("mouseenter", () => {
-      showPopulationPerson(person.id);
-    });
-
-    button.addEventListener("focus", () => {
-      showPopulationPerson(person.id);
-    });
-
-    button.addEventListener("click", () => {
-      selectPopulationPerson(person.id);
-    });
-
-    grid.appendChild(button);
-  }
-}
-
-function showPopulationPerson(personId) {
-  const person = state.population.find(
-    item => item.id === personId
-  );
-
-  if (!person) return;
-
-  ui.populationDetail.innerHTML = personDetailMarkup(person);
-}
-
-function selectPopulationPerson(personId) {
-  state.selectedPopulationPersonId = personId;
-  showPopulationPerson(personId);
-
-  ui.populationVisualization
-    .querySelectorAll("[data-population-person-id]")
-    .forEach(item => {
-      item.classList.toggle(
-        "graph-person--selected",
-        Number(item.getAttribute("data-population-person-id")) === personId
-      );
-    });
-
-  ui.populationVisualization
-    .querySelectorAll("[data-person-id]")
-    .forEach(item => {
-      item.classList.toggle(
-        "person-button--selected",
-        Number(item.dataset.personId) === personId
-      );
-    });
-}
-
-function renderPopulationVisualization() {
-  const isGraph = state.populationView === "graph";
-
-  ui.populationGraphButton.setAttribute(
-    "aria-pressed",
-    String(isGraph)
-  );
-
-  ui.populationTilesButton.setAttribute(
-    "aria-pressed",
-    String(!isGraph)
-  );
-
-  if (isGraph) {
-    renderPopulationGraph();
-  } else {
-    renderPopulationTiles();
-  }
-}
-
-/*
-  ============================================================
-  ВЫБОРКА И ГРАНИЦЫ
-  ============================================================
-*/
-
-function takeNewSample() {
-  state.sampleOrder = shuffle(
+  const optimumOutcomes = calculateOutcomes(
     state.population,
-    state.random
+    overall.water
   );
 
-  state.sampleNumber += 1;
-  updateSampleSize();
-}
-
-function updateSampleSize() {
-  const size = Number(ui.sampleSize.value);
-
-  state.sample = state.sampleOrder.slice(0, size);
-
-  ui.studyPersonDetail.textContent =
-    "Наведите на фигурку, чтобы увидеть участника.";
-
-  renderAnalysis();
-}
-
-function resetBoundaries() {
-  state.boundaryIndices = evenlySpacedBoundaryIndices(
-    Number(ui.bucketCount.value)
+  const optimumSummary = summarizeOutcomes(
+    optimumOutcomes,
+    overall.water
   );
 
-  renderBoundaryControls();
-  updateStudyStage();
-}
-
-function boundaryLimits(index) {
-  const previous = index === 0
-    ? 0
-    : state.boundaryIndices[index - 1];
-
-  const next = index === state.boundaryIndices.length - 1
-    ? boundaryStepCount()
-    : state.boundaryIndices[index + 1];
-
-  return {
-    min: previous + 1,
-    max: next - 1
-  };
-}
-
-/*
-  Важно: min и max каждого ползунка пересчитываются после
-  движения любой границы. Браузер не даст перетащить границу
-  на соседнюю или за неё.
-*/
-
-function syncBoundaryControls() {
-  const inputs = ui.boundaryControls.querySelectorAll(
-    "[data-boundary-index]"
-  );
-
-  inputs.forEach(input => {
-    const index = Number(input.dataset.boundaryIndex);
-    const limits = boundaryLimits(index);
-
-    input.min = limits.min;
-    input.max = limits.max;
-    input.value = state.boundaryIndices[index];
-
-    input.disabled =
-      state.studyStage < 3 ||
-      Boolean(state.publishedAnalysis);
-
-    const valueLabel = ui.boundaryControls.querySelector(
-      `[data-boundary-value="${index}"]`
-    );
-
-    valueLabel.textContent =
-      `${formatNumber(
-        boundaryIndexToWater(state.boundaryIndices[index]),
-        2
-      )} л`;
-
-    input.setAttribute(
-      "aria-valuetext",
-      `${formatNumber(
-        boundaryIndexToWater(state.boundaryIndices[index]),
-        2
-      )} литра`
-    );
-  });
-}
-
-function renderBoundaryControls() {
-  ui.boundaryControls.innerHTML = "";
-
-  state.boundaryIndices.forEach((boundaryIndex, index) => {
-    const label = document.createElement("label");
-    label.className = "range-field";
-
-    const header = document.createElement("span");
-    header.className = "range-label";
-
-    const name = document.createElement("span");
-    name.textContent = `Граница ${index + 1}`;
-
-    const value = document.createElement("strong");
-    value.dataset.boundaryValue = index;
-
-    header.append(name, value);
-
-    const input = document.createElement("input");
-    input.type = "range";
-    input.step = 1;
-    input.dataset.boundaryIndex = index;
-
-    input.setAttribute(
-      "aria-label",
-      `Граница корзин ${index + 1}`
-    );
-
-    input.addEventListener("input", () => {
-      const limits = boundaryLimits(index);
-
-      state.boundaryIndices[index] = clamp(
-        Number(input.value),
-        limits.min,
-        limits.max
-      );
-
-      syncBoundaryControls();
-      renderAnalysis();
-    });
-
-    label.append(header, input);
-    ui.boundaryControls.appendChild(label);
-  });
-
-  syncBoundaryControls();
-}
-
-function updateStudyStage() {
-  const locked = Boolean(state.publishedAnalysis);
-  const stage = state.studyStage;
-
-  const stepElements = [
-    ui.sampleStep,
-    ui.bucketStep,
-    ui.boundaryStep
-  ];
-
-  stepElements.forEach((element, index) => {
-    const step = index + 1;
-
-    element.classList.toggle(
-      "is-active",
-      !locked && stage === step
-    );
-
-    element.classList.toggle(
-      "is-locked",
-      stage < step
-    );
-  });
-
-  ui.sampleSize.disabled = locked;
-  ui.resampleButton.disabled = locked;
-  ui.confirmSampleButton.disabled = locked || stage > 1;
-
-  ui.bucketCount.disabled = locked || stage < 2;
-  ui.confirmBucketsButton.disabled = locked || stage < 2 || stage > 2;
-
-  ui.resetBucketsButton.disabled = locked || stage < 3;
-  ui.confirmBoundariesButton.disabled = locked || stage < 3 || stage > 3;
-
-  ui.groupFilter.disabled = locked;
-  ui.minComfort.disabled = locked;
-  ui.resetFiltersButton.disabled = locked;
-
-  syncBoundaryControls();
-
-  ui.studyCalculation.hidden = stage < 4;
-  ui.publishButton.hidden = stage < 4;
-}
-
-/*
-  ============================================================
-  ИССЛЕДОВАНИЕ: ГРАФИК И РЕЗУЛЬТАТЫ
-  ============================================================
-*/
-
-function bucketLabel(bucket) {
-  const from = formatNumber(bucket.from, 2);
-  const to = formatNumber(bucket.to, 2);
-
-  return bucket.isLast
-    ? `${from}–${to} л включительно`
-    : `${from}–менее ${to} л`;
-}
-
-function renderStudyGraph(analysis, settings) {
-  const graph = CONFIG.graphs.study;
-  const coordinates = graphCoordinates(graph);
-
-  const includedIds = new Set(
-    analysis.people.map(person => person.id)
-  );
-
-  /*
-    Границы видны начиная со второго шага, когда выбрано
-    число корзин. Двигать их можно с третьего шага.
-  */
-  const boundaries = state.studyStage >= 2
-    ? settings.boundaries.map(value => {
-        const x = coordinates.x(value);
-
-        return `
-          <line
-            class="graph-boundary"
-            x1="${x}"
-            y1="${graph.top}"
-            x2="${x}"
-            y2="${graph.top + coordinates.plotHeight}"
-          />
-        `;
-      }).join("")
-    : "";
-
-  const people = state.sample.map(person => {
-    const included = includedIds.has(person.id);
-
-    const groupClass =
-      person.groupId === CONFIG.groups[0].id
-        ? "group-a"
-        : "group-b";
-
-    return graphPersonMarkup({
-      person,
-      graph,
-      coordinates,
-      water: person.usualWater,
-      quality: person.qualityBefore,
-
-      colorClass: included
-        ? groupClass
-        : `${groupClass} graph-person--excluded`,
-
-      dataAttribute: "data-study-person-id",
-
-      extraLabel: included
-        ? "Включён в анализ."
-        : "Исключён отбором."
-    });
-  }).join("");
-
-  ui.studyVisualization.innerHTML = `
-    <svg
-      class="study-graph"
-      viewBox="0 0 ${graph.width} ${graph.height}"
-      role="group"
-      aria-label="Выборка и границы корзин"
-    >
-      ${graphAxesMarkup(graph, coordinates, true)}
-      ${boundaries}
-      ${people}
-    </svg>
-
-    <div class="visual-legend">
-      <span class="group-a">
-        ${personIcon()} Группа А
-      </span>
-
-      <span class="group-b">
-        ${personIcon()} Группа Б
-      </span>
-
-      <span class="outcome-unchanged">
-        ${personIcon()} Исключены отбором
-      </span>
-    </div>
-  `;
-
-  function show(personId) {
-    const person = state.sample.find(
-      item => item.id === personId
-    );
-
-    if (!person) return;
-
-    const included = includedIds.has(person.id);
-
-    ui.studyPersonDetail.textContent =
-      `№${person.id} · ${person.groupName} · ` +
-      `${formatNumber(person.usualWater, 2)} л · ` +
-      `комфорт ${formatNumber(person.qualityBefore)} · ` +
-      `${included ? "в анализе" : "исключён отбором"}`;
-  }
-
-  bindSvgPersonEvents(
-    ui.studyVisualization,
-    "data-study-person-id",
-    show,
-    show
-  );
-}
-
-function renderBucketTable(analysis) {
-  ui.bucketTable.innerHTML = analysis.buckets.map(bucket => {
-    const isWinner =
-      analysis.winner &&
-      bucket.index === analysis.winner.index;
-
-    const winnerClass = isWinner
-      ? "bucket-row--winner"
-      : "";
-
-    const eligibility =
-      bucket.count < CONFIG.study.minimumPeoplePerBucket
-        ? " · мало людей"
-        : "";
-
-    return `
-      <div class="bucket-row ${winnerClass}">
-        <span>${bucketLabel(bucket)}</span>
-        <span>${bucket.count} чел.${eligibility}</span>
-        <strong>комфорт ${formatNumber(bucket.meanQuality)}</strong>
-      </div>
-    `;
-  }).join("");
-}
-
-function renderAnalysis() {
-  updateInputLabels();
-
-  const settings = readAnalysisSettings();
-  const analysis = analyze(state.sample, settings);
-
-  state.analysis = analysis;
-
-  ui.sampleNumber.textContent =
-    `Выборка №${state.sampleNumber}`;
-
-  ui.analysisSummary.innerHTML = [
-    studyStatMarkup(
-      `${analysis.people.length} / ${state.sample.length}`,
-      "в анализе / в выборке"
-    ),
-
-    studyStatMarkup(
-      analysis.meanWater === null
-        ? "—"
-        : `${formatNumber(analysis.meanWater, 2)} л`,
-      "средняя вода"
-    ),
-
-    studyStatMarkup(
-      formatNumber(analysis.meanQuality),
-      "средний комфорт"
-    ),
-
-    studyStatMarkup(
-      formatNumber(analysis.correlation, 2),
-      "корреляция Пирсона"
-    )
-  ].join("");
-
-  renderStudyGraph(analysis, settings);
-  renderBucketTable(analysis);
-
-  if (!analysis.winner) {
-    ui.studyConclusion.textContent =
-      `Ни в одной корзине нет хотя бы ` +
-      `${CONFIG.study.minimumPeoplePerBucket} участников. ` +
-      `Измените выборку, отбор или границы.`;
-
-    ui.publishButton.disabled = true;
-
-    ui.publishHint.textContent = state.studyStage >= 4
-      ? "Для публикации нужна хотя бы одна подходящая корзина."
-      : "";
-
-    return;
-  }
-
-  ui.studyConclusion.innerHTML = `
-    Самый высокий средний комфорт среди подходящих корзин —
-    <strong>${formatNumber(analysis.winner.meanQuality)}</strong>
-    в диапазоне <strong>${bucketLabel(analysis.winner)}</strong>.
-    В нём ${analysis.winner.count}
-    ${pluralPeople(analysis.winner.count)}.
-    Середина диапазона —
-    <strong>${formatNumber(analysis.recommendation, 2)} л</strong>.
-  `;
-
-  ui.publishButton.disabled =
-    state.studyStage < 4 ||
-    Boolean(state.publishedAnalysis);
-
-  if (state.publishedAnalysis) {
-    ui.publishHint.textContent = "Результат исследования опубликован.";
-  } else if (state.studyStage >= 4) {
-    ui.publishHint.textContent =
-      "При публикации текущие выборка и настройки фиксируются.";
-  } else {
-    ui.publishHint.textContent = "";
-  }
-}
-
-/*
-  ============================================================
-  ПУБЛИКАЦИЯ И КАРУСЕЛЬ
-  ============================================================
-*/
-
-function renderPublication() {
-  const published = state.publishedAnalysis;
-  const winner = published.winner;
-
-  const range = bucketLabel(winner);
-  const mean = formatNumber(winner.meanQuality);
-  const amount = formatNumber(published.recommendation, 2);
-
-  ui.researchHeadline.textContent =
-    "Потребление воды и комфорт жизни: результаты наблюдения";
-
-  ui.researchText.textContent =
-    `В анализ вошли ${published.peopleCount} ` +
-    `${pluralPeople(published.peopleCount)}. ` +
-    `Среди корзин с достаточным числом участников ` +
-    `наибольший средний комфорт — ${mean} — наблюдался ` +
-    `в диапазоне ${range}. В корзине было ${winner.count} ` +
-    `${pluralPeople(winner.count)}. Исследование не проверяло ` +
-    `последствия изменения потребления.`;
-
-  /*
-    Научпоп-ступень намеренно немного сокращает исходную
-    формулировку, но не утверждает неподтверждённого направления.
-  */
-  ui.scienceHeadline.textContent =
-    `В исследовании самый высокий средний комфорт ` +
-    `оказался у группы ${range}`;
-
-  ui.scienceText.textContent =
-    `Исследователи сравнили группы с разным потреблением воды. ` +
-    `Группа ${range} показала наиболее высокий средний комфорт ` +
-    `среди корзин с достаточным числом участников.`;
-
-  ui.magazineHeadline.textContent =
-    `Золотое число найдено: ${amount} л воды в день!`;
-
-  ui.magazineText.textContent =
-    `Новое исследование подсказывает простой способ ` +
-    `почувствовать себя лучше.`;
-
-  ui.socialText.textContent =
-    `«Раньше я всё время чувствовал себя не в своей тарелке. ` +
-    `А теперь пью ${amount} л каждый день — и будто ожил! ` +
-    `Всем советую попробовать».`;
-}
-
-function renderCarousel() {
-  const slides = ui.carouselTrack.children;
-  const total = slides.length;
-
-  ui.carouselTrack.style.transform =
-    `translateX(-${state.carouselIndex * 100}%)`;
-
-  ui.carouselPrev.disabled = state.carouselIndex === 0;
-  ui.carouselNext.disabled = state.carouselIndex === total - 1;
-
-  ui.carouselPosition.textContent =
-    `${state.carouselIndex + 1} / ${total}`;
-
-  /*
-    Скрытые слайды не попадают в дерево доступности.
-  */
-  Array.from(slides).forEach((slide, index) => {
-    slide.setAttribute(
-      "aria-hidden",
-      String(index !== state.carouselIndex)
-    );
-  });
-
-  ui.celebration.hidden =
-    state.carouselMaxVisited < total - 1;
-}
-
-/*
-  ============================================================
-  ПОСЛЕДСТВИЯ И ИСТОРИИ
-  ============================================================
-*/
-
-function outcomeLabel(status) {
-  if (status === "better") return "Стало лучше";
-  if (status === "worse") return "Стало хуже";
-  return "Почти без изменений";
-}
-
-function outcomeMarkup(person) {
-  return `
-    <strong>Человек №${person.id} · ${person.groupName}</strong>
-
-    <p>
-      Вода:
-      ${formatNumber(person.usualWater, 2)}
-      → ${formatNumber(
-        state.publishedAnalysis.recommendation,
-        2
-      )} л.
-    </p>
-
-    <p>
-      Комфорт:
-      ${formatNumber(person.qualityBefore)}
-      → ${formatNumber(person.qualityAfter)}
-      (${formatSigned(person.change)}).
-      <strong>${outcomeLabel(person.status)}.</strong>
-    </p>
-
-    <p class="caption">
-      Личный диапазон:
-      ${formatNumber(person.comfortMin, 2)}–${formatNumber(person.comfortMax, 2)} л.
-      ${riskDescription(person)}.
-    </p>
-  `;
-}
-
-function renderResults() {
-  const outcomes = state.outcomes;
-
-  const better = outcomes.filter(
-    person => person.status === "better"
-  ).length;
-
-  const worse = outcomes.filter(
-    person => person.status === "worse"
-  ).length;
-
-  const unchanged = outcomes.length - better - worse;
-
-  const meanBefore = average(
-    outcomes.map(person => person.qualityBefore)
-  );
-
-  const meanAfter = average(
-    outcomes.map(person => person.qualityAfter)
-  );
-
-  ui.resultsDescription.textContent =
-    `Все ${outcomes.length} ${pluralPeople(outcomes.length)} ` +
-    `перешли на ${formatNumber(
-      state.publishedAnalysis.recommendation,
-      2
-    )} л воды в день. Сравним их с теми же людьми до совета.`;
-
-  ui.resultsSummary.innerHTML = [
+  ui.optimumSummary.innerHTML = [
     statMarkup(
-      formatSigned(meanAfter - meanBefore),
-      "среднее изменение комфорта"
+      `${formatNumber(overall.water, 3)} л`,
+      "оптимум по среднему комфорту всей популяции"
     ),
 
-    statMarkup(better, "стало лучше"),
-    statMarkup(worse, "стало хуже"),
-    statMarkup(unchanged, "почти без изменений")
+    statMarkup(
+      groupA
+        ? `${formatNumber(groupA.water, 3)} л`
+        : "—",
+      "оптимум по среднему комфорту группы А"
+    ),
+
+    statMarkup(
+      groupB
+        ? `${formatNumber(groupB.water, 3)} л`
+        : "—",
+      "оптимум по среднему комфорту группы Б"
+    )
   ].join("");
 
-  /*
-    Это нарративная иллюстрация, а не отдельная модель поведения
-    комментаторов. Если выигравших нет, не утверждаем обратное.
-  */
-  if (better > 0) {
-    ui.commentCard.innerHTML = `
-      <strong>
-        ${better} ${pluralPeople(better)} стали чувствовать себя лучше.
-      </strong>
-
-      <p>
-        В нашей истории они бросились в комментарии к инфлюенсерам:
-        «Да, это работает!»
-      </p>
-    `;
-  } else {
-    ui.commentCard.innerHTML = `
-      <strong>В этот раз заметно лучше не стало никому.</strong>
-      <p>Но совет уже разошёлся по социальным сетям.</p>
-    `;
-  }
-
-  ui.modelExplanation.innerHTML = `
+  ui.optimumExplanation.innerHTML = `
     <p>
-      У каждого человека заранее заданы базовый комфорт,
-      личный диапазон потребления и отдельные коэффициенты
-      снижения комфорта ниже и выше него.
+      При общем совете
+      <strong>${formatNumber(overall.water, 3)} л</strong>
+      средний комфорт составил бы
+      <strong>${formatNumber(overall.meanQuality, 2)}</strong>.
     </p>
 
     <p>
-      Исходный комфорт рассчитывается по привычному потреблению.
-      После совета мы используем ту же формулу, подставляя
-      опубликованное количество воды.
+      По сравнению с исходными привычками значительно хуже
+      стало бы
+      <strong>${optimumSummary.counts["much-worse"]}</strong>
+      ${pluralPeople(optimumSummary.counts["much-worse"])},
+
+      а немного хуже —
+      <strong>${optimumSummary.counts["worse"]}</strong>
+      ${pluralPeople(optimumSummary.counts["worse"])}.
     </p>
 
     <p>
-      Исследование показывает наблюдаемую связь. Последствия
-      рассчитываются по заранее заданным правилам вымышленного мира:
-      само исследование их не установило.
+      Группы А и Б — внутренние группы вымышленной модели
+      с разными распределениями потребностей.
+
+      Это расчёт внутри модели, а не рекомендация.
     </p>
   `;
-
-  renderResultsGraph();
 }
 
-function renderResultsGraph() {
-  const graph = CONFIG.graphs.results;
-  const coordinates = graphCoordinates(graph);
+/* ============================================================
+   ОБНОВЛЕНИЕ SCROLL-СЦЕН
+   ============================================================ */
 
-  const isAfter = state.resultsView === "after";
-  const recommendation = state.publishedAnalysis.recommendation;
+function updateScrollScenes() {
+  state.scrollFramePending = false;
 
-  const people = state.outcomes.map(person => {
-    const water = isAfter
-      ? recommendation
-      : person.usualWater;
+  updatePopulationScroll();
+  updateResultsScroll();
+}
 
-    const quality = isAfter
-      ? person.qualityAfter
-      : person.qualityBefore;
+function scheduleScrollUpdate() {
+  if (state.scrollFramePending) return;
 
-    const colorClass = isAfter
-      ? `outcome-${person.status}`
-      : person.groupId === CONFIG.groups[0].id
-        ? "group-a"
-        : "group-b";
+  state.scrollFramePending = true;
 
-    return graphPersonMarkup({
-      person,
-      graph,
-      coordinates,
-      water,
-      quality,
-      colorClass,
-      dataAttribute: "data-result-person-id",
-      selected: person.id === state.selectedResultPersonId,
-      extraLabel: isAfter
-        ? `${outcomeLabel(person.status)}.`
-        : "До совета."
-    });
-  }).join("");
+  requestAnimationFrame(updateScrollScenes);
+}
 
-  const legend = isAfter
-    ? `
-      <div class="visual-legend">
-        <span class="outcome-better">
-          ${personIcon()} Стало лучше
-        </span>
+/* ============================================================
+   СОБЫТИЯ
+   ============================================================ */
 
-        <span class="outcome-worse">
-          ${personIcon()} Стало хуже
-        </span>
+ui.createButton.addEventListener("click", startPopulation);
+ui.studyButton.addEventListener("click", startStudy);
 
-        <span class="outcome-unchanged">
-          ${personIcon()} Почти без изменений
-        </span>
-      </div>
-    `
-    : `
-      <div class="visual-legend">
-        <span class="group-a">
-          ${personIcon()} Группа А
-        </span>
+ui.sampleSize.addEventListener("input", updateSamplePreview);
+ui.groupButton.addEventListener("click", groupSample);
+ui.calculateButton.addEventListener("click", conductStudy);
 
-        <span class="group-b">
-          ${personIcon()} Группа Б
-        </span>
-      </div>
-    `;
+ui.studyPrev.addEventListener("click", () => {
+  moveStudySlide(-1);
+});
 
-  ui.resultsVisualization.innerHTML = `
-    <div class="graph-wrap">
-      <svg
-        class="population-graph"
-        viewBox="0 0 ${graph.width} ${graph.height}"
-        role="group"
-        aria-label="${
-          isAfter
-            ? "Популяция после совета"
-            : "Популяция до совета"
-        }"
-      >
-        ${graphAxesMarkup(graph, coordinates)}
-        ${people}
-      </svg>
-    </div>
+ui.studyNext.addEventListener("click", () => {
+  moveStudySlide(1);
+});
 
-    ${legend}
+ui.playBoundariesButton.addEventListener(
+  "click",
+  openBoundaryExperiment
+);
 
-    ${
-      isAfter
-        ? `
-          <p class="caption compact">
-            Все фигурки находятся на одной вертикали:
-            в модели все перешли на одинаковое количество воды.
-            Некоторые фигурки перекрывают друг друга.
-          </p>
-        `
-        : ""
-    }
-  `;
+ui.boundaryOne.addEventListener("input", () => {
+  setBoundary(0, Number(ui.boundaryOne.value));
+});
 
-  ui.resultsBeforeButton.setAttribute(
-    "aria-pressed",
-    String(!isAfter)
+ui.boundaryTwo.addEventListener("input", () => {
+  setBoundary(1, Number(ui.boundaryTwo.value));
+});
+
+ui.resetBoundariesButton.addEventListener(
+  "click",
+  resetBoundaries
+);
+
+ui.publishDirectButton.addEventListener("click", publishStudy);
+ui.publicationButton.addEventListener("click", publishStudy);
+
+ui.publicationPrev.addEventListener("click", () => {
+  state.publicationIndex = Math.max(
+    0,
+    state.publicationIndex - 1
   );
 
-  ui.resultsAfterButton.setAttribute(
-    "aria-pressed",
-    String(isAfter)
+  renderPublication();
+});
+
+ui.publicationNext.addEventListener("click", () => {
+  const last = publicationStages().length - 1;
+
+  state.publicationIndex = Math.min(
+    last,
+    state.publicationIndex + 1
   );
 
-  bindSvgPersonEvents(
-    ui.resultsVisualization,
-    "data-result-person-id",
-    showResultPerson,
-    selectResultPerson
-  );
-}
-
-function showResultPerson(personId) {
-  const person = state.outcomes.find(
-    item => item.id === personId
+  state.publicationMaxVisited = Math.max(
+    state.publicationMaxVisited,
+    state.publicationIndex
   );
 
-  if (!person) return;
+  renderPublication();
+});
 
-  ui.resultPersonDetail.innerHTML = outcomeMarkup(person);
-}
+ui.applyButton.addEventListener("click", startResults);
 
-function selectResultPerson(personId) {
-  state.selectedResultPersonId = personId;
-  showResultPerson(personId);
+ui.highlightBestButton.addEventListener("click", () => {
+  toggleExtreme("best");
+});
 
-  ui.resultsVisualization
-    .querySelectorAll("[data-result-person-id]")
-    .forEach(item => {
-      item.classList.toggle(
-        "graph-person--selected",
-        Number(item.getAttribute("data-result-person-id")) === personId
-      );
-    });
-}
+ui.highlightWorstButton.addEventListener("click", () => {
+  toggleExtreme("worst");
+});
 
-function renderStories() {
-  /*
-    Истории выбираются только при первом нажатии на кнопку.
-    При повторном отображении набор остаётся тем же.
-  */
-  if (!state.storyIds) {
-    state.storyIds = shuffle(
-      state.outcomes,
-      state.random
-    )
-      .slice(0, Math.min(CONFIG.storiesCount, state.outcomes.length))
-      .map(person => person.id);
-  }
+ui.simulationButton.addEventListener("click", startSimulation);
 
-  ui.stories.innerHTML = state.storyIds.map(personId => {
-    const person = state.outcomes.find(
-      item => item.id === personId
-    );
-
-    return `
-      <article class="profile-card">
-        <div class="profile-card__header outcome-${person.status}">
-          ${personIcon("profile-card__person")}
-          <strong>Человек №${person.id}</strong>
-        </div>
-
-        ${outcomeMarkup(person)}
-      </article>
-    `;
-  }).join("");
-}
-
-/*
-  ============================================================
-  СБРОС
-  ============================================================
-*/
-
-function resetApp() {
-  validateConfig();
-
-  state = createState();
-  configureInputs();
-
-  ui.populationSection.hidden = true;
-  ui.studySection.hidden = true;
-  ui.publicationSection.hidden = true;
-  ui.resultsSection.hidden = true;
-  ui.storiesSection.hidden = true;
-
-  ui.generateButton.disabled = false;
-  ui.startStudyButton.disabled = false;
-  ui.trendButton.disabled = false;
-  ui.storiesButton.disabled = false;
-
-  ui.showRisksToggle.checked = false;
-  ui.extraControls.open = false;
-
-  ui.populationDetail.textContent =
-    "Выберите человека.";
-
-  ui.studyPersonDetail.textContent =
-    "Наведите на фигурку, чтобы увидеть участника.";
-
-  ui.resultPersonDetail.textContent =
-    "Выберите человека на графике.";
-
-  ui.publishHint.textContent = "";
-
+ui.revealButton.addEventListener("click", () => {
+  calculateOptima();
   renderDemo();
-  renderBoundaryControls();
-  updateStudyStage();
-  renderCarousel();
-}
+  renderOptima();
 
-/*
-  ============================================================
-  СОБЫТИЯ: ДЕМОНСТРАЦИЯ И ПОПУЛЯЦИЯ
-  ============================================================
-*/
+  ui.revealButton.disabled = true;
+  revealAndScroll(ui.modelSection);
+});
 
 ui.demoWater.addEventListener("input", renderDemo);
 
-ui.generateButton.addEventListener("click", () => {
-  state.population = createPopulation(state.random);
-
-  renderPopulationSummary();
-  renderPopulationVisualization();
-
-  ui.generateButton.disabled = true;
-  revealAndScroll(ui.populationSection);
-});
-
-ui.populationGraphButton.addEventListener("click", () => {
-  state.populationView = "graph";
-  renderPopulationVisualization();
-});
-
-ui.populationTilesButton.addEventListener("click", () => {
-  state.populationView = "tiles";
-  renderPopulationVisualization();
-});
-
-ui.showRisksToggle.addEventListener("change", () => {
-  renderPopulationVisualization();
-});
-
-/*
-  ============================================================
-  СОБЫТИЯ: ИССЛЕДОВАНИЕ
-  ============================================================
-*/
-
-ui.startStudyButton.addEventListener("click", () => {
-  takeNewSample();
-
-  ui.startStudyButton.disabled = true;
-  updateStudyStage();
-  revealAndScroll(ui.studySection);
-});
-
-ui.sampleSize.addEventListener("input", () => {
-  updateInputLabels();
-
-  if (state.sampleOrder.length > 0) {
-    updateSampleSize();
-  }
-});
-
-ui.resampleButton.addEventListener("click", takeNewSample);
-
-ui.confirmSampleButton.addEventListener("click", () => {
-  state.studyStage = 2;
-  updateStudyStage();
-  renderAnalysis();
-});
-
-ui.bucketCount.addEventListener("input", () => {
-  resetBoundaries();
-  renderAnalysis();
-});
-
-ui.confirmBucketsButton.addEventListener("click", () => {
-  state.studyStage = 3;
-  updateStudyStage();
-  renderAnalysis();
-});
-
-ui.resetBucketsButton.addEventListener("click", () => {
-  resetBoundaries();
-  renderAnalysis();
-});
-
-ui.confirmBoundariesButton.addEventListener("click", () => {
-  state.studyStage = 4;
-  updateStudyStage();
-  renderAnalysis();
-});
-
-ui.groupFilter.addEventListener("change", renderAnalysis);
-ui.minComfort.addEventListener("input", renderAnalysis);
-
-ui.resetFiltersButton.addEventListener("click", () => {
-  ui.groupFilter.value = "all";
-  ui.minComfort.value = CONFIG.study.defaultMinComfort;
-  renderAnalysis();
-});
-
-ui.publishButton.addEventListener("click", () => {
-  const settings = readAnalysisSettings();
-  const analysis = analyze(state.sample, settings);
-
-  if (!analysis.winner || state.studyStage < 4) {
-    renderAnalysis();
-    return;
-  }
-
-  state.publishedAnalysis = {
-    settings: {
-      ...settings,
-      boundaries: [...settings.boundaries]
-    },
-
-    recommendation: analysis.recommendation,
-    peopleCount: analysis.people.length,
-
-    winner: {
-      index: analysis.winner.index,
-      from: analysis.winner.from,
-      to: analysis.winner.to,
-      isLast: analysis.winner.isLast,
-      count: analysis.winner.count,
-      meanQuality: analysis.winner.meanQuality,
-      meanWater: analysis.winner.meanWater
-    },
-
-    sampleNumber: state.sampleNumber,
-    sampleSize: state.sample.length
-  };
-
-  updateStudyStage();
-  renderAnalysis();
-  renderPublication();
-
-  state.carouselIndex = 0;
-  state.carouselMaxVisited = 0;
-  renderCarousel();
-
-  revealAndScroll(ui.publicationSection);
-});
-
-/*
-  ============================================================
-  СОБЫТИЯ: КАРУСЕЛЬ И ПОСЛЕДСТВИЯ
-  ============================================================
-*/
-
-ui.carouselPrev.addEventListener("click", () => {
-  state.carouselIndex = Math.max(
-    0,
-    state.carouselIndex - 1
-  );
-
-  renderCarousel();
-});
-
-ui.carouselNext.addEventListener("click", () => {
-  const lastIndex = ui.carouselTrack.children.length - 1;
-
-  state.carouselIndex = Math.min(
-    lastIndex,
-    state.carouselIndex + 1
-  );
-
-  state.carouselMaxVisited = Math.max(
-    state.carouselMaxVisited,
-    state.carouselIndex
-  );
-
-  renderCarousel();
-});
-
-ui.trendButton.addEventListener("click", () => {
-  state.outcomes = calculateOutcomes(
-    state.population,
-    state.publishedAnalysis.recommendation
-  );
-
-  state.resultsView = "before";
-  state.selectedResultPersonId = null;
-
-  renderResults();
-
-  ui.trendButton.disabled = true;
-  revealAndScroll(ui.resultsSection);
-});
-
-ui.resultsBeforeButton.addEventListener("click", () => {
-  state.resultsView = "before";
-  renderResultsGraph();
-});
-
-ui.resultsAfterButton.addEventListener("click", () => {
-  state.resultsView = "after";
-  renderResultsGraph();
-});
-
-ui.storiesButton.addEventListener("click", () => {
-  renderStories();
-
-  ui.storiesButton.disabled = true;
-  revealAndScroll(ui.storiesSection);
-});
-
 ui.restartButton.addEventListener("click", () => {
-  resetApp();
-
-  const reducedMotion = window.matchMedia(
-    "(prefers-reduced-motion: reduce)"
-  ).matches;
-
-  window.scrollTo({
-    top: 0,
-    behavior: reducedMotion ? "auto" : "smooth"
-  });
+  window.location.reload();
 });
 
-resetApp();
+window.addEventListener(
+  "scroll",
+  scheduleScrollUpdate,
+  { passive: true }
+);
+
+window.addEventListener("resize", () => {
+  scheduleScrollUpdate();
+
+  hidePersonTooltip("population");
+  hidePersonTooltip("study");
+  hidePersonTooltip("results");
+
+  positionYouCallout("population");
+  positionYouCallout("results");
+});
+
+/* ============================================================
+   ИНИЦИАЛИЗАЦИЯ
+   ============================================================ */
+
+ui.sampleSizeValue.textContent =
+  `${ui.sampleSize.value} ` +
+  `${pluralPeople(Number(ui.sampleSize.value))}`;
+
+ui.populationCounter.textContent =
+  `0 / ${CONFIG.populationSize}`;
+
+ui.resultsSceneCounter.textContent =
+  `${CONFIG.populationSize} жителей`;
+
+ui.sampleBudgetMessage.hidden =
+  Number(ui.sampleSize.value) !== Number(ui.sampleSize.max);

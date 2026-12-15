@@ -11,7 +11,7 @@
 </head>
 
 <body>
-  <!-- Один символ используется для всех фигурок на странице -->
+  <!-- Общая фигурка жителя -->
   <svg class="svg-definitions" aria-hidden="true">
     <symbol id="person-symbol" viewBox="0 0 24 48">
       <circle cx="12" cy="6" r="5"></circle>
@@ -42,555 +42,1439 @@
     </symbol>
   </svg>
 
-  <main class="notebook">
+  <main class="page">
+
+    <!-- Вступление -->
+
     <header class="masthead">
       <div class="masthead__top">
         <span>Лаборатория статистики</span>
-        <span>Интерактивная модель / 01</span>
+        <span>Интерактивная история</span>
       </div>
 
-      <p class="eyebrow">От исследования до рекомендации</p>
+      <div class="masthead__content">
+        <p class="eyebrow">История одного совета</p>
 
-      <h1>Золотое<br>число</h1>
+        <h1>
+          Золотое<br>
+          число
+        </h1>
 
-      <p class="lead">
-        В нашем вымышленном мире люди переживают:
-        вдруг они пьют слишком мало воды? Или слишком много?
-        Каждому хочется узнать своё золотое число.
-        Учёные решают найти ответ.
-      </p>
-    </header>
-
-    <!-- 01. Один человек -->
-    <section class="cell" id="person-section">
-      <div class="cell__number">01</div>
-
-      <div class="cell__content">
-        <p class="eyebrow">Сначала познакомимся</p>
-        <h2>Один человек, разные ощущения</h2>
-
-        <p>
-          У каждого жителя есть свой комфортный диапазон потребления.
-          Если он пьёт меньше или больше, его условный комфорт жизни
-          снижается. Подвигайте бегунок и посмотрите, что произойдёт.
+        <p class="lead">
+          В одной вымышленной стране люди пьют воду и чувствуют себя
+          то лучше, то хуже. Многие хотели бы знать, сколько нужно пить,
+          чтобы больше не переживать: не слишком ли мало или много?
         </p>
 
-        <div class="person-demo">
-          <div class="demo-person-wrap">
-            <svg
-              class="demo-person"
-              id="demo-person"
-              viewBox="0 0 24 48"
-              role="img"
-              aria-label="Самочувствие человека"
-            >
-              <use href="#person-symbol"></use>
-            </svg>
+        <p class="notice">
+          Это вымышленная модель, а не исследование воды и не
+          медицинская рекомендация.
+        </p>
 
-            <span class="demo-status" id="demo-status"></span>
-          </div>
+        <button class="button" id="create-button" type="button">
+          Создать страну
+          <span aria-hidden="true">↗</span>
+        </button>
 
-          <div class="demo-content">
-            <label class="range-field" for="demo-water">
-              <span class="range-label">
-                <span>Воды в день</span>
-                <strong id="demo-water-value"></strong>
+        <p
+          class="generation-status"
+          id="generation-status"
+          aria-live="polite"
+        >
+          Страна пока пуста.
+        </p>
+      </div>
+    </header>
+
+    <!-- 01. Население -->
+
+    <section
+      class="scrolly-section"
+      id="population-section"
+      aria-labelledby="population-title"
+      hidden
+    >
+      <div class="section-intro">
+        <p class="eyebrow">01 / Население</p>
+
+        <h2 id="population-title">У каждого своя история</h2>
+
+        <p>
+          В стране живут люди с разными привычками. Одни обычно пьют
+          больше, другие меньше. Их текущий комфорт тоже различается.
+        </p>
+
+        <p>
+          Пока ни жители, ни исследователи не знают всех правил,
+          по которым устроен этот мир.
+        </p>
+      </div>
+
+      <div class="scrolly" id="population-scrolly">
+        <div class="sticky-scene">
+          <div class="scene-card">
+            <div class="scene-header">
+              <div>
+                <span class="scene-label" id="population-scene-label">
+                  Жители страны
+                </span>
+
+                <strong class="scene-counter" id="population-counter">
+                  0 / 300
+                </strong>
+              </div>
+
+              <span class="scene-hint" id="population-scene-hint">
+                Страна постепенно оживает
               </span>
+            </div>
 
-              <input id="demo-water" type="range">
-            </label>
+            <div
+              class="visual-stage population-visual"
+              id="population-visual"
+              role="group"
+              aria-label="Жители страны и их текущий комфорт"
+            >
+              <div
+                class="plot-grid"
+                id="population-grid"
+                aria-hidden="true"
+              ></div>
 
-            <div class="demo-stats" id="demo-stats"></div>
+              <div
+                class="axis axis--x"
+                id="population-axis-x"
+                aria-hidden="true"
+              >
+                <span>Меньше воды</span>
+                <span class="axis__line"></span>
+                <span>Больше воды</span>
+              </div>
 
-            <div id="demo-graph"></div>
+              <div
+                class="axis axis--y"
+                id="population-axis-y"
+                aria-hidden="true"
+              >
+                <span>100</span>
+                <span class="axis__line"></span>
+                <span>50</span>
+              </div>
 
-            <p class="caption compact" id="demo-explanation"></p>
+              <div
+                class="visual-people"
+                id="population-people"
+                aria-label="Жители страны"
+              ></div>
+
+              <div
+                class="person-callout"
+                id="population-you-callout"
+                hidden
+              >
+                <span class="person-callout__eyebrow">
+                  Кстати, это вы
+                </span>
+                <strong id="population-you-callout-value"></strong>
+              </div>
+
+              <div
+                class="person-tooltip"
+                id="population-tooltip"
+                role="tooltip"
+                hidden
+              ></div>
+            </div>
+
+            <div class="scene-footer">
+              <div class="intensity-key">
+                <span>Ниже комфорт</span>
+                <span
+                  class="intensity-key__gradient"
+                  aria-hidden="true"
+                ></span>
+                <span>Выше комфорт</span>
+              </div>
+
+              <p
+                class="scene-description"
+                id="population-scene-description"
+              >
+                Каждый человечек — один житель. Насыщенность зелёного
+                показывает его текущий комфорт.
+              </p>
+
+              <p class="scene-interaction-hint">
+                Наведите на человечка или выберите его, чтобы узнать
+                подробности.
+              </p>
+            </div>
           </div>
         </div>
 
-        <button class="button" id="generate-button" type="button">
-          Создать население <span aria-hidden="true">↗</span>
-        </button>
+        <div class="scrolly-steps" id="population-steps">
+          <article
+            class="scroll-step"
+            data-population-step="population"
+            aria-label="Появление жителей"
+          >
+            <div class="scroll-step__card">
+              <span class="scroll-step__number">01</span>
+
+              <h3>Страна оживает</h3>
+
+              <p>
+                В нашей модели появляются 300 жителей. У каждого —
+                свои привычки и свой текущий уровень комфорта.
+              </p>
+
+              <div class="population-means">
+                <div class="population-means__item">
+                  <strong
+                    class="population-means__value"
+                    id="population-mean-water"
+                  >—</strong>
+                  <span>
+                    среднее привычное потребление воды в день
+                  </span>
+                </div>
+
+                <div class="population-means__item">
+                  <strong
+                    class="population-means__value"
+                    id="population-mean-comfort"
+                  >—</strong>
+                  <span>средний текущий комфорт в стране</span>
+                </div>
+              </div>
+
+              <p class="caption">
+                Более насыщенный зелёный означает более высокий комфорт.
+              </p>
+            </div>
+          </article>
+
+          <article
+            class="scroll-step"
+            data-population-step="graph"
+            aria-label="Жители на графике потребления и комфорта"
+          >
+            <div class="scroll-step__card">
+              <span class="scroll-step__number">02</span>
+
+              <h3>Посмотрим на каждого</h3>
+
+              <p>
+                Перенесём жителей на график. По горизонтали — сколько
+                воды человек обычно пьёт, по вертикали — его текущий
+                комфорт.
+              </p>
+
+              <p class="caption">
+                Вертикальная шкала начинается с 50, чтобы различия
+                между большинством жителей было легче увидеть.
+                Жители с комфортом ниже 50 отмечены у нижней границы.
+              </p>
+            </div>
+          </article>
+
+          <article
+            class="scroll-step"
+            data-population-step="you"
+            aria-label="Ваш персонаж"
+          >
+            <div class="scroll-step__card scroll-step__card--you">
+              <span class="scroll-step__number">03</span>
+
+              <h3>Кстати, это вы</h3>
+
+              <p id="you-intro">
+                Сейчас мы познакомимся с вашим персонажем.
+              </p>
+
+              <p>
+                Вы пробовали пить больше и меньше, но не вели точных
+                наблюдений. Иногда чувствуете себя хорошо, иногда хуже.
+                Какое количество подходит именно вам — непонятно.
+              </p>
+
+              <div class="social-card">
+                <div class="social-card__header">
+                  <span class="social-avatar" aria-hidden="true">✳</span>
+
+                  <div>
+                    <strong>Социальные сети</strong>
+                    <span>Популярная публикация</span>
+                  </div>
+                </div>
+
+                <p class="social-card__quote">
+                  «Кажется, учёные нашли золотое число! Пара моих
+                  друзей уже следует новому совету и говорит,
+                  что чувствует себя лучше».
+                </p>
+              </div>
+
+              <h3>А вы бы последовали совету?</h3>
+
+              <p>
+                Возможно, вы бы попробовали. А может быть, сначала
+                захотели бы узнать больше.
+              </p>
+
+              <button class="button" id="study-button" type="button">
+                Посмотреть, откуда появился совет
+                <span aria-hidden="true">↗</span>
+              </button>
+            </div>
+          </article>
+        </div>
       </div>
     </section>
 
-    <!-- 02. Популяция -->
-    <section class="cell" id="population-section" hidden>
-      <div class="cell__number">02</div>
+    <!-- 02. Исследование -->
 
-      <div class="cell__content">
-        <p class="eyebrow">Население</p>
-        <h2>У каждого свои потребности</h2>
+    <section
+      class="section section--wide"
+      id="study-section"
+      aria-labelledby="study-title"
+      hidden
+    >
+      <div class="section__number">02</div>
+
+      <div class="section__content">
+        <p class="eyebrow">Исследование</p>
+
+        <h2 id="study-title">Учёные ищут закономерность</h2>
 
         <p>
-          Мы создали население. Жители пьют разное количество воды
-          и по-разному себя чувствуют. Они хотят понять,
-          какое количество им подходит.
+          Исследователи случайно выберут часть населения и узнают,
+          сколько воды участники обычно пьют и каков их текущий комфорт.
         </p>
 
-        <div class="parameter-list">
-          <div>
-            <strong>Привычка</strong>
-            <span>Сколько человек обычно пьёт.</span>
-          </div>
-
-          <div>
-            <strong>Диапазон</strong>
-            <span>Какое потребление для него комфортно.</span>
-          </div>
-
-          <div>
-            <strong>Чувствительность</strong>
-            <span>Как сильно падает комфорт вне диапазона.</span>
-          </div>
-
-          <div>
-            <strong>Комфорт жизни</strong>
-            <span>Базовый уровень с учётом привычки.</span>
-          </div>
-        </div>
-
-        <p class="caption">
-          В модели две группы с разными потребностями.
-          У некоторых жителей чувствительность особенно высокая.
+        <p>
+          Количество воды участникам не назначают: это наблюдательное
+          исследование.
         </p>
 
-        <div class="output">
-          <div class="output__label">Сгенерированная популяция</div>
+        <div class="study-carousel" aria-label="Этапы исследования">
+          <div class="study-carousel__visual">
+            <div class="panel-heading">
+              <div>
+                <h3 id="study-visual-title">Вся страна</h3>
 
-          <div class="summary-grid" id="population-summary"></div>
-
-          <div class="visual-header">
-            <div>
-              <h3>Все жители</h3>
-              <p class="caption">
-                Наведите на фигурку или нажмите на неё.
-              </p>
-            </div>
-
-            <div class="view-controls">
-              <div class="segmented" aria-label="Вид популяции">
-                <button
-                  id="population-graph-button"
-                  type="button"
-                  aria-pressed="true"
-                >
-                  График
-                </button>
-
-                <button
-                  id="population-tiles-button"
-                  type="button"
-                  aria-pressed="false"
-                >
-                  Плитка
-                </button>
+                <p class="caption" id="study-caption" aria-live="polite">
+                  Сначала посмотрим на всё население.
+                </p>
               </div>
 
-              <label class="checkbox">
-                <input id="show-risks-toggle" type="checkbox">
-                Показать высокую чувствительность
-              </label>
+              <span class="count-badge" id="study-selected-count">
+                300 жителей
+              </span>
+            </div>
+
+            <div
+              class="study-stage"
+              id="study-stage"
+              role="group"
+              aria-label="Жители и участники исследования"
+            >
+              <!-- Зоны групп остаются частью той же сцены. -->
+              <div
+                class="study-stage__groups"
+                id="study-groups-visual"
+                hidden
+              >
+                <div class="study-group-zone" id="study-group-zone-0">
+                  <span
+                    class="study-group-zone__label"
+                    id="study-group-label-0"
+                  ></span>
+                  <div
+                    class="study-group-stats"
+                    id="study-group-stats-0"
+                  ></div>
+                </div>
+
+                <div class="study-group-zone" id="study-group-zone-1">
+                  <span
+                    class="study-group-zone__label"
+                    id="study-group-label-1"
+                  ></span>
+                  <div
+                    class="study-group-stats"
+                    id="study-group-stats-1"
+                  ></div>
+                </div>
+
+                <div class="study-group-zone" id="study-group-zone-2">
+                  <span
+                    class="study-group-zone__label"
+                    id="study-group-label-2"
+                  ></span>
+                  <div
+                    class="study-group-stats"
+                    id="study-group-stats-2"
+                  ></div>
+                </div>
+              </div>
+
+              <div
+                class="study-stage__people"
+                id="study-people"
+              ></div>
+
+              <div
+                class="person-tooltip"
+                id="study-tooltip"
+                role="tooltip"
+                hidden
+              ></div>
+            </div>
+
+            <div class="study-visual-footer">
+              <p id="study-visual-description">
+                Каждый человечек — один житель страны.
+              </p>
+
+              <p class="caption">
+                Наведите на фигурку или выберите её, чтобы увидеть
+                доступные сведения.
+              </p>
             </div>
           </div>
 
-          <div id="population-visualization"></div>
+          <div class="study-carousel__content">
+            <div class="study-carousel__heading">
+              <span class="eyebrow">Ход исследования</span>
 
-          <div
-            class="person-detail"
-            id="population-detail"
-            aria-live="polite"
-          >
-            Выберите человека.
+              <span
+                class="study-carousel__position"
+                id="study-position"
+                aria-live="polite"
+              >
+                1 / 5
+              </span>
+            </div>
+
+            <div class="study-slides" id="study-slides">
+
+              <article
+                class="study-slide"
+                data-study-slide="population"
+                aria-labelledby="study-slide-population-title"
+              >
+                <span class="study-slide__number">01</span>
+
+                <h3 id="study-slide-population-title">Вся страна</h3>
+
+                <p>
+                  Перед нами те же 300 жителей. Исследователи не могут
+                  подробно изучить каждого, поэтому выберут часть
+                  населения.
+                </p>
+
+                <p class="caption">
+                  На следующем шаге можно выбрать размер выборки.
+                </p>
+              </article>
+
+              <article
+                class="study-slide"
+                data-study-slide="sample"
+                aria-labelledby="study-slide-sample-title"
+                hidden
+              >
+                <span class="study-slide__number">02</span>
+
+                <h3 id="study-slide-sample-title">
+                  Выбираем участников
+                </h3>
+
+                <p>
+                  Выберите размер выборки. При каждом изменении
+                  ползунка мы заново случайным образом выбираем
+                  участников из всей страны.
+                </p>
+
+                <label class="range-field" for="sample-size">
+                  <span class="range-field__label">
+                    <span>Размер выборки</span>
+                    <strong id="sample-size-value">30 человек</strong>
+                  </span>
+
+                  <input
+                    id="sample-size"
+                    type="range"
+                    min="10"
+                    max="150"
+                    step="5"
+                    value="30"
+                    aria-describedby="sample-budget-message"
+                  >
+                </label>
+
+                <p
+                  class="budget-message"
+                  id="sample-budget-message"
+                  aria-live="polite"
+                  hidden
+                >
+                  У нас бюджета не хватит, вы что?
+                </p>
+
+                <p class="caption">
+                  Когда определитесь с размером, нажмите «Дальше».
+                  Для исследования останется последняя показанная выборка.
+                </p>
+              </article>
+
+              <article
+                class="study-slide"
+                data-study-slide="groups"
+                aria-labelledby="study-slide-groups-title"
+                hidden
+              >
+                <span class="study-slide__number">03</span>
+
+                <h3 id="study-slide-groups-title">
+                  Разбиваем участников на группы
+                </h3>
+
+                <p>
+                  Упорядочим участников по привычному потреблению воды
+                  и разделим на три группы примерно с одинаковым
+                  числом людей.
+                </p>
+
+                <p class="bucket-method" id="bucket-method">
+                  Первоначальное разделение — примерно поровну.
+                </p>
+
+                <p class="caption">
+                  При одинаковых значениях потребления число людей
+                  в группах может различаться. После разбиения состав
+                  выборки останется неизменным.
+                </p>
+
+                <button
+                  class="button button--secondary"
+                  id="group-button"
+                  type="button"
+                >
+                  Разбить на группы
+                </button>
+              </article>
+
+              <article
+                class="study-slide"
+                data-study-slide="results"
+                aria-labelledby="study-slide-results-title"
+                hidden
+              >
+                <span class="study-slide__number">04</span>
+
+                <h3 id="study-slide-results-title">
+                  Собираем данные
+                </h3>
+
+                <p>
+                  Узнаем среднее привычное потребление воды и средний
+                  комфорт в каждой группе. Победителем станет группа
+                  с самым высоким средним комфортом.
+                </p>
+
+                <p class="caption">
+                  Сравниваются группы, в которых не меньше двух
+                  участников.
+                </p>
+
+                <button
+                  class="button button--secondary"
+                  id="calculate-button"
+                  type="button"
+                >
+                  Собрать данные
+                </button>
+
+                <div
+                  class="finding finding--result"
+                  id="study-finding"
+                  aria-live="polite"
+                  hidden
+                ></div>
+
+                <p
+                  class="caption"
+                  id="study-result-explanation"
+                  hidden
+                >
+                  Середина победившего диапазона станет числом в совете.
+                  Исследование не проверяло, что произойдёт после
+                  изменения привычки.
+                </p>
+              </article>
+
+              <article
+                class="study-slide"
+                data-study-slide="choice"
+                aria-labelledby="study-slide-choice-title"
+                hidden
+              >
+                <span class="study-slide__number">05</span>
+
+                <h3 id="study-slide-choice-title">
+                  Прежде чем закончить
+                </h3>
+
+                <p>
+                  Границы групп тоже могут менять результат. Участники
+                  останутся теми же, но средние значения и даже
+                  победитель могут измениться.
+                </p>
+
+                <div class="study-choice" id="study-choice">
+                  <button
+                    class="button button--secondary"
+                    id="play-boundaries-button"
+                    type="button"
+                  >
+                    Поиграть границами групп
+                  </button>
+
+                  <button
+                    class="button"
+                    id="publish-direct-button"
+                    type="button"
+                  >
+                    Нет времени играться — надо публиковать
+                    <span aria-hidden="true">↗</span>
+                  </button>
+                </div>
+
+                <div
+                  class="boundary-experiment"
+                  id="boundary-experiment"
+                  hidden
+                >
+                  <div class="boundary-experiment__intro">
+                    <p class="eyebrow">Попробуем иначе</p>
+
+                    <h3>Измените границы</h3>
+
+                    <p>
+                      Передвигайте границы и следите за той же сценой
+                      слева. Для публикации будет использован результат,
+                      который вы оставите.
+                    </p>
+                  </div>
+
+                  <div class="boundary-controls">
+                    <label class="range-field" for="boundary-one">
+                      <span class="range-field__label">
+                        <span>Первая граница</span>
+                        <strong id="boundary-one-value"></strong>
+                      </span>
+
+                      <input
+                        id="boundary-one"
+                        type="range"
+                        min="0.5"
+                        max="4"
+                        step="any"
+                        value="1.7"
+                      >
+                    </label>
+
+                    <label class="range-field" for="boundary-two">
+                      <span class="range-field__label">
+                        <span>Вторая граница</span>
+                        <strong id="boundary-two-value"></strong>
+                      </span>
+
+                      <input
+                        id="boundary-two"
+                        type="range"
+                        min="0.5"
+                        max="4"
+                        step="any"
+                        value="2.8"
+                      >
+                    </label>
+
+                    <button
+                      class="text-button"
+                      id="reset-boundaries-button"
+                      type="button"
+                    >
+                      Вернуть первоначальные границы
+                    </button>
+                  </div>
+
+                  <p
+                    class="boundary-status"
+                    id="boundary-status"
+                    aria-live="polite"
+                  ></p>
+
+                  <div
+                    class="finding finding--result"
+                    id="boundary-finding"
+                    aria-live="polite"
+                  ></div>
+
+                  <button
+                    class="button"
+                    id="publication-button"
+                    type="button"
+                  >
+                    Зафиксировать результат и публиковать
+                    <span aria-hidden="true">↗</span>
+                  </button>
+                </div>
+              </article>
+            </div>
+
+            <div class="study-carousel__navigation">
+              <button
+                class="button button--secondary button--small"
+                id="study-prev"
+                type="button"
+                disabled
+              >
+                ← Назад
+              </button>
+
+              <button
+                class="button button--secondary button--small"
+                id="study-next"
+                type="button"
+              >
+                Дальше →
+              </button>
+            </div>
+
+            <p
+              class="study-navigation-hint"
+              id="study-navigation-hint"
+              aria-live="polite"
+            ></p>
           </div>
         </div>
+      </div>
+    </section>
 
-        <button class="button" id="start-study-button" type="button">
-          Учёные начинают исследование
+    <!-- 03. Публикация -->
+
+    <section
+      class="section"
+      id="publication-section"
+      aria-labelledby="publication-heading"
+      hidden
+    >
+      <div class="section__number">03</div>
+
+      <div class="section__content">
+        <p class="eyebrow">От результата к совету</p>
+
+        <h2 id="publication-heading">Как меняется фраза</h2>
+
+        <p>
+          Исследование выходит в свет. На каждом шаге формулировка
+          становится короче, оформление — ярче, а вывод — увереннее.
+        </p>
+
+        <div
+          class="publication publication--research"
+          id="publication-card"
+          aria-live="polite"
+        >
+          <div class="publication__meta">
+            <span id="publication-label"></span>
+            <span id="publication-position"></span>
+          </div>
+
+          <div class="publication__body">
+            <div
+              class="publication__decoration"
+              id="publication-decoration"
+              aria-hidden="true"
+            ></div>
+
+            <div
+              class="publication__social-header"
+              id="publication-social-header"
+              hidden
+            >
+              <span
+                class="publication__social-avatar"
+                aria-hidden="true"
+              ></span>
+
+              <span class="publication__social-account">
+                <strong>Популярный блогер</strong>
+                <span>@golden_number · сейчас</span>
+              </span>
+
+              <span
+                class="publication__social-menu"
+                aria-hidden="true"
+              >···</span>
+            </div>
+
+            <h3 id="publication-title"></h3>
+
+            <p class="publication__text" id="publication-text"></p>
+
+            <div
+              class="publication__social-actions"
+              id="publication-social-actions"
+              aria-hidden="true"
+              hidden
+            >
+              <span>♡</span>
+              <span>↻</span>
+              <span>◌</span>
+              <span>↗</span>
+            </div>
+          </div>
+
+          <p class="publication__note" id="publication-note"></p>
+        </div>
+
+        <div class="navigation">
+          <button
+            class="button button--secondary button--small"
+            id="publication-prev"
+            type="button"
+          >
+            ← Назад
+          </button>
+
+          <button
+            class="button button--secondary button--small"
+            id="publication-next"
+            type="button"
+          >
+            Дальше →
+          </button>
+        </div>
+
+        <div
+          class="finding finding--important"
+          id="publication-insight"
+          hidden
+        >
+          <strong>Здесь произошёл важный переход.</strong>
+
+          <p>
+            Наблюдение о среднем комфорте разных людей превратилось
+            в обещание о том, что произойдёт с каждым после изменения
+            привычки. Само исследование этого не проверяло.
+          </p>
+        </div>
+
+        <button
+          class="button"
+          id="apply-button"
+          type="button"
+          hidden
+        >
+          Посмотреть, что произошло после совета
           <span aria-hidden="true">↗</span>
         </button>
       </div>
     </section>
 
-    <!-- 03. Исследование -->
-    <section class="cell cell--wide" id="study-section" hidden>
-      <div class="cell__number">03</div>
+    <!-- 04. Последствия -->
 
-      <div class="cell__content">
-        <p class="eyebrow">Исследование</p>
-        <h2>Учёные ищут закономерность</h2>
+    <section
+      class="scrolly-section"
+      id="results-section"
+      aria-labelledby="results-title"
+      hidden
+    >
+      <div class="section-intro">
+        <p class="eyebrow">04 / Последствия</p>
 
-        <p>
-          Они наблюдают, сколько воды обычно пьют люди и каков
-          их комфорт жизни. Чтобы сравнить участников, учёные
-          разделят их на группы по потреблению воды.
+        <h2 id="results-title">Один совет — разные люди</h2>
+
+        <p id="results-intro"></p>
+
+        <p class="caption">
+          Далее мы рассматриваем условный сценарий, в котором все
+          жители переходят на опубликованное количество воды.
         </p>
+      </div>
 
-        <div class="study-workspace">
-          <div class="study-controls">
-            <div class="control-heading">
-              <strong>План исследования</strong>
-              <span class="caption" id="sample-number"></span>
-            </div>
-
-            <div class="study-step is-active" id="sample-step">
-              <div class="study-step__title">
-                <span>1</span>
-                <strong>Возьмём выборку</strong>
-              </div>
-
-              <label class="range-field" for="sample-size">
-                <span class="range-label">
-                  <span>Размер</span>
-                  <strong id="sample-size-value"></strong>
+      <div class="scrolly scrolly--results">
+        <div class="sticky-scene">
+          <div class="scene-card">
+            <div class="scene-header">
+              <div>
+                <span class="scene-label" id="results-scene-label">
+                  Та же страна
                 </span>
 
-                <input id="sample-size" type="range">
-              </label>
-
-              <button
-                class="button button--secondary button--small"
-                id="resample-button"
-                type="button"
-              >
-                Взять выборку заново ↻
-              </button>
-
-              <button
-                class="step-next"
-                id="confirm-sample-button"
-                type="button"
-              >
-                Выборка есть → к группам
-              </button>
-            </div>
-
-            <div class="study-step" id="bucket-step">
-              <div class="study-step__title">
-                <span>2</span>
-                <strong>Сколько будет групп?</strong>
+                <strong
+                  class="scene-counter"
+                  id="results-scene-counter"
+                >
+                  300 жителей
+                </strong>
               </div>
 
-              <label class="range-field" for="bucket-count">
-                <span class="range-label">
-                  <span>Число корзин</span>
-                  <strong id="bucket-count-value"></strong>
-                </span>
-
-                <input id="bucket-count" type="range">
-              </label>
-
-              <button
-                class="step-next"
-                id="confirm-buckets-button"
-                type="button"
-              >
-                Дальше → к границам
-              </button>
+              <span class="scene-hint" id="results-scene-hint">
+                До применения совета
+              </span>
             </div>
-
-            <div class="study-step" id="boundary-step">
-              <div class="study-step__title">
-                <span>3</span>
-                <strong>Где провести границы?</strong>
-              </div>
-
-              <p class="caption compact">
-                Пунктирные линии на графике показывают границы.
-              </p>
-
-              <div id="boundary-controls"></div>
-
-              <button
-                class="text-button"
-                id="reset-buckets-button"
-                type="button"
-              >
-                Выровнять границы
-              </button>
-
-              <button
-                class="step-next"
-                id="confirm-boundaries-button"
-                type="button"
-              >
-                Посчитать результаты →
-              </button>
-            </div>
-
-            <details class="extra-controls" id="extra-controls">
-              <summary>Дополнительный отбор</summary>
-
-              <label class="field" for="group-filter">
-                <span>Кого включить</span>
-
-                <select id="group-filter">
-                  <option value="all">Все участники</option>
-                  <option value="A">Только группа А</option>
-                  <option value="B">Только группа Б</option>
-                </select>
-              </label>
-
-              <label class="range-field" for="min-comfort">
-                <span class="range-label">
-                  <span>Минимум комфорта</span>
-                  <strong id="min-comfort-value"></strong>
-                </span>
-
-                <input id="min-comfort" type="range">
-              </label>
-
-              <button
-                class="text-button"
-                id="reset-filters-button"
-                type="button"
-              >
-                Сбросить отбор
-              </button>
-            </details>
-          </div>
-
-          <div class="study-results">
-            <div class="control-heading">
-              <strong>Участники исследования</strong>
-              <span class="caption">Данные обновляются сразу</span>
-            </div>
-
-            <div class="study-stats" id="analysis-summary"></div>
-
-            <div id="study-visualization"></div>
 
             <div
-              class="study-person-detail"
-              id="study-person-detail"
-              aria-live="polite"
+              class="visual-stage results-visual"
+              id="results-visual"
+              role="group"
+              aria-label="Последствия совета для жителей"
             >
-              Наведите на фигурку, чтобы увидеть участника.
-            </div>
+              <div
+                class="results-bubble"
+                id="results-bubble"
+                aria-live="polite"
+                hidden
+              ></div>
 
-            <div id="study-calculation" hidden>
-              <div class="result-heading">
-                <strong>4. Считаем средний комфорт в каждой группе</strong>
+              <div
+                class="visual-people"
+                id="results-people"
+                aria-label="Жители после совета"
+              ></div>
+
+              <div
+                class="person-callout"
+                id="results-you-callout"
+                hidden
+              >
+                <span class="person-callout__eyebrow">Это вы</span>
+                <strong id="results-you-callout-value"></strong>
               </div>
 
-              <div class="bucket-table" id="bucket-table"></div>
+              <div
+                class="person-tooltip"
+                id="results-tooltip"
+                role="tooltip"
+                hidden
+              ></div>
+            </div>
 
-              <div class="finding" id="study-conclusion"></div>
+            <div class="scene-footer">
+              <div class="outcome-key">
+                <span>
+                  <i
+                    class="outcome-key__swatch outcome-key__swatch--worse"
+                    aria-hidden="true"
+                  ></i>
+                  Хуже
+                </span>
 
-              <p class="caption compact">
-                Побеждает группа с самым высоким средним комфортом
-                среди групп, где достаточно участников.
-                Для будущего совета берём середину её диапазона.
+                <span>
+                  <i
+                    class="outcome-key__swatch outcome-key__swatch--same"
+                    aria-hidden="true"
+                  ></i>
+                  Почти без изменений
+                </span>
+
+                <span>
+                  <i
+                    class="outcome-key__swatch outcome-key__swatch--better"
+                    aria-hidden="true"
+                  ></i>
+                  Лучше
+                </span>
+              </div>
+
+              <p
+                class="scene-description"
+                id="results-scene-description"
+              >
+                Пока последствия ещё не показаны.
+              </p>
+
+              <p class="scene-interaction-hint">
+                Выберите человечка, чтобы посмотреть доступные сведения.
               </p>
             </div>
           </div>
         </div>
 
-        <button class="button" id="publish-button" type="button" hidden>
-          Опубликовать исследование <span aria-hidden="true">↗</span>
-        </button>
+        <div class="scrolly-steps" id="results-steps">
 
-        <p class="caption" id="publish-hint"></p>
+          <article
+            class="scroll-step scroll-step--results"
+            data-results-step="before"
+            aria-label="Страна до применения совета"
+          >
+            <div class="scroll-step__card">
+              <span class="scroll-step__number">01</span>
+
+              <h3>Совет распространяется</h3>
+
+              <p>
+                Это та же популяция. Пока все фигурки нейтральные:
+                последствия ещё не показаны.
+              </p>
+
+              <p class="caption">
+                Прокрутите дальше, чтобы увидеть, что произошло
+                с жителями.
+              </p>
+            </div>
+          </article>
+
+          <article
+            class="scroll-step scroll-step--results"
+            data-results-step="better"
+            aria-label="Жители, которым стало лучше"
+          >
+            <div class="scroll-step__card">
+              <span class="scroll-step__number">02</span>
+
+              <h3>«Мне стало лучше!»</h3>
+
+              <p>
+                Зелёным подсвечены жители, чей комфорт вырос более чем
+                на 2 балла. Они остаются на своих местах среди остальных.
+              </p>
+
+              <p>
+                Их истории легко увидеть в комментариях и принять
+                за подтверждение того, что совет подходит всем.
+              </p>
+
+              <div
+                class="personal-result"
+                id="better-you-note"
+                hidden
+              ></div>
+
+              <div class="story-card">
+                <p class="eyebrow">Крайний результат</p>
+
+                <div id="best-result"></div>
+
+                <button
+                  class="button button--secondary button--small"
+                  id="highlight-best-button"
+                  type="button"
+                  aria-pressed="false"
+                >
+                  Показать этого жителя
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <article
+            class="scroll-step scroll-step--results"
+            data-results-step="worse"
+            aria-label="Жители, которым стало хуже"
+          >
+            <div class="scroll-step__card">
+              <span class="scroll-step__number">03</span>
+
+              <h3>Но не всем стало лучше</h3>
+
+              <p>
+                Красным проявляются жители, чей комфорт снизился более
+                чем на 2 балла. Зелёные фигурки остаются на своих
+                местах, но на время приглушаются.
+              </p>
+
+              <p>
+                Их опыт тоже часть общей картины, даже если о нём
+                говорят реже.
+              </p>
+
+              <div
+                class="personal-result"
+                id="worse-you-note"
+                hidden
+              ></div>
+
+              <div class="story-card">
+                <p class="eyebrow">Крайний результат</p>
+
+                <div id="worst-result"></div>
+
+                <button
+                  class="button button--secondary button--small"
+                  id="highlight-worst-button"
+                  type="button"
+                  aria-pressed="false"
+                >
+                  Показать этого жителя
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <article
+            class="scroll-step scroll-step--results"
+            data-results-step="same"
+            aria-label="Жители без существенных изменений"
+          >
+            <div class="scroll-step__card">
+              <span class="scroll-step__number">04</span>
+
+              <h3>А кто-то почти не заметил разницы</h3>
+
+              <p>
+                У этих жителей комфорт изменился не более чем
+                на 2 балла в любую сторону.
+              </p>
+
+              <p>
+                Теперь они просто пьют воду так, как им сказали,
+                и, возможно, чувствуют, что контролируют свою жизнь.
+              </p>
+
+              <div
+                class="personal-result"
+                id="same-you-note"
+                hidden
+              ></div>
+
+              <p class="caption">
+                Реплики в облачках — вымышленные иллюстрации,
+                а не отдельная модель поведения жителей.
+              </p>
+            </div>
+          </article>
+        </div>
       </div>
     </section>
 
-    <!-- 04. Публикация -->
-    <section class="cell" id="publication-section" hidden>
-      <div class="cell__number">04</div>
+    <!-- Сводка находится после scrolly-сцены, а не внутри неё. -->
 
-      <div class="cell__content">
-        <p class="eyebrow">От науки до тренда</p>
-        <h2>Как путешествует результат</h2>
+    <section
+      class="section results-summary"
+      id="results-summary"
+      aria-labelledby="results-summary-title"
+      hidden
+    >
+      <div class="section__number">↳</div>
+
+      <div class="section__content">
+        <p class="eyebrow">Общая картина</p>
+
+        <h2 id="results-summary-title">Что произошло со всеми?</h2>
 
         <p>
-          Исследование вышло в свет. Листайте и смотрите,
-          как меняется формулировка.
+          Сравним привычное потребление и комфорт жителей до совета
+          с условным сценарием, в котором все последовали ему.
         </p>
 
-        <div class="carousel">
-          <div class="carousel__viewport">
-            <div
-              class="carousel__track"
-              id="carousel-track"
-              aria-live="polite"
-            >
-              <article class="publication publication--research">
-                <div class="publication__label">
-                  <span>01 / Исследовательская статья</span>
-                  <span>Результаты</span>
-                </div>
+        <h3>До и после совета</h3>
 
-                <h3 id="research-headline"></h3>
-                <p id="research-text"></p>
-              </article>
+        <div class="summary-grid" id="mean-summary"></div>
 
-              <article class="publication publication--science">
-                <div class="publication__label">
-                  <span>02 / Научпоп</span>
-                  <span>Обзор исследования</span>
-                </div>
+        <h3>Пять вариантов результата</h3>
 
-                <h3 id="science-headline"></h3>
-                <p id="science-text"></p>
-              </article>
+        <div class="summary-grid" id="category-summary"></div>
 
-              <article class="publication publication--magazine">
-                <div class="publication__label">
-                  <span>03 / Популярный журнал</span>
-                  <span>Здоровье</span>
-                </div>
-
-                <h3 id="magazine-headline"></h3>
-                <p id="magazine-text"></p>
-              </article>
-
-              <article class="publication publication--social">
-                <div class="publication__label">
-                  <span>04 / Социальные сети</span>
-                  <span>Новый тренд</span>
-                </div>
-
-                <div class="social-post">
-                  <div class="social-avatar">✳</div>
-
-                  <div>
-                    <strong>Популярный блогер</strong>
-                    <p id="social-text"></p>
-                  </div>
-                </div>
-              </article>
-            </div>
-          </div>
-
-          <div class="carousel__navigation">
-            <button
-              class="button button--secondary button--small"
-              id="carousel-prev"
-              type="button"
-            >
-              ← Назад
-            </button>
-
-            <span class="caption" id="carousel-position"></span>
-
-            <button
-              class="button button--secondary button--small"
-              id="carousel-next"
-              type="button"
-            >
-              Дальше →
-            </button>
-          </div>
-        </div>
-
-        <div class="celebration" id="celebration" hidden>
-          <strong>Кажется, золотое число найдено!</strong>
-
-          <p>
-            Все рады: наконец-то понятно, сколько воды пить.
-            Жители начинают следовать новому совету.
-          </p>
-
-          <button class="button" id="trend-button" type="button">
-            Посмотреть, что произошло ↗
-          </button>
-        </div>
+        <p class="caption">
+          «Почти без изменений» — от −2 до +2 баллов включительно.
+          Значительное изменение — строго больше 10 баллов по модулю.
+        </p>
       </div>
     </section>
 
-    <!-- 05. Последствия -->
-    <section class="cell" id="results-section" hidden>
-      <div class="cell__number">05</div>
+    <!-- 05. Повторные исследования -->
 
-      <div class="cell__content">
-        <p class="eyebrow">Последствия</p>
-        <h2>Совету последовали все</h2>
+    <section
+      class="section section--wide"
+      id="simulation-section"
+      aria-labelledby="simulation-title"
+      hidden
+    >
+      <div class="section__number">05</div>
 
-        <p id="results-description"></p>
+      <div class="section__content">
+        <p class="eyebrow">Повторения</p>
 
-        <div
-          class="summary-grid summary-grid--four"
-          id="results-summary"
-        ></div>
+        <h2 id="simulation-title">
+          А если провести исследование 1000 раз?
+        </h2>
 
-        <div class="comment-card" id="comment-card"></div>
+        <p>
+          Оставим ту же популяцию, размер выборки и выбранные границы
+          групп. Каждый раз случайно выберем участников, получим
+          совет и сравним его последствия с исходными привычками
+          тех же жителей.
+        </p>
 
-        <div class="visual-header">
-          <div>
-            <h3>Как изменилось население</h3>
-
-            <p class="caption">
-              Переключайте состояние и выбирайте фигурки.
-              После совета все пьют одинаковое количество воды.
-            </p>
-          </div>
-
-          <div class="segmented" aria-label="Состояние населения">
-            <button
-              id="results-before-button"
-              type="button"
-              aria-pressed="true"
-            >
-              До
-            </button>
-
-            <button
-              id="results-after-button"
-              type="button"
-              aria-pressed="false"
-            >
-              После
-            </button>
-          </div>
-        </div>
-
-        <div id="results-visualization"></div>
-
-        <div
-          class="person-detail"
-          id="result-person-detail"
-          aria-live="polite"
-        >
-          Выберите человека на графике.
-        </div>
+        <p>
+          Каждая плиточка ниже — одно исследование. Её цвет покажет,
+          как в среднем изменился комфорт всей страны после
+          полученного совета.
+        </p>
 
         <button
           class="button button--secondary"
-          id="stories-button"
+          id="simulation-button"
           type="button"
         >
-          Показать истории пяти случайных людей ↗
+          Провести 1000 повторений ↻
         </button>
 
-        <div id="stories-section" hidden>
-          <h3>Пять историй</h3>
+        <div
+          class="simulation-progress"
+          id="simulation-progress"
+          hidden
+        >
+          <div class="simulation-progress__header">
+            <strong id="simulation-progress-label">
+              Проведено исследований: 0 / 1000
+            </strong>
 
-          <p class="caption">
-            Сравниваем привычное потребление и комфорт с тем,
-            что получилось после совета.
-          </p>
+            <span id="simulation-progress-percent">0%</span>
+          </div>
 
-          <div class="profile-grid" id="stories"></div>
+          <progress
+            id="simulation-progress-bar"
+            value="0"
+            max="1000"
+            aria-label="Прогресс повторных исследований"
+          >
+            0 / 1000
+          </progress>
         </div>
 
-        <details class="model-details">
-          <summary>Как устроен этот мир?</summary>
-          <div id="model-explanation"></div>
-        </details>
+        <p
+          class="caption"
+          id="simulation-status"
+          aria-live="polite"
+        ></p>
+
+        <div class="simulation-board" id="simulation-board" hidden>
+          <div class="simulation-board__header">
+            <div>
+              <h3>Исследование за исследованием</h3>
+
+              <p class="caption">
+                Зелёный — средний комфорт вырос, красный — снизился.
+                Чем насыщеннее цвет, тем больше изменение.
+              </p>
+            </div>
+          </div>
+
+          <div
+            class="simulation-tiles"
+            id="simulation-tiles"
+            role="img"
+            aria-label="Плитки с результатами повторных исследований"
+          ></div>
+
+          <div class="simulation-legend">
+            <span>
+              <i
+                class="simulation-legend__swatch simulation-legend__swatch--worse"
+                aria-hidden="true"
+              ></i>
+              Средний комфорт снизился
+            </span>
+
+            <span>
+              <i
+                class="simulation-legend__swatch simulation-legend__swatch--same"
+                aria-hidden="true"
+              ></i>
+              Почти без изменений
+            </span>
+
+            <span>
+              <i
+                class="simulation-legend__swatch simulation-legend__swatch--better"
+                aria-hidden="true"
+              ></i>
+              Средний комфорт вырос
+            </span>
+
+            <span>
+              <i
+                class="simulation-legend__swatch simulation-legend__swatch--invalid"
+                aria-hidden="true"
+              ></i>
+              Нет подходящей группы
+            </span>
+          </div>
+
+          <p class="caption" id="simulation-color-explanation">
+            Цвет плитки отражает среднее изменение комфорта всей
+            популяции, а не результат каждого отдельного человека.
+          </p>
+        </div>
+
+        <div id="simulation-results" hidden>
+          <h3>Что получилось в среднем?</h3>
+
+          <div class="summary-grid" id="simulation-summary"></div>
+
+          <div class="finding" id="simulation-explanation"></div>
+
+          <div class="essay-transition">
+            <h2>Окей, и что теперь?</h2>
+            <p>Перейти в эссе</p>
+
+            <button class="button" id="reveal-button" type="button">
+              Узнать, как устроен этот мир
+              <span aria-hidden="true">↗</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 06. Раскрытие модели -->
+
+    <section
+      class="section"
+      id="model-section"
+      aria-labelledby="model-title"
+      hidden
+    >
+      <div class="section__number">06</div>
+
+      <div class="section__content">
+        <p class="eyebrow">За кулисами</p>
+
+        <h2 id="model-title">Теперь снимем неопределённость</h2>
+
+        <p>
+          В отличие от жителей, мы можем посмотреть на правила модели.
+          Это не правила реального организма: они специально придуманы
+          для этой истории.
+        </p>
+
+        <div class="model-grid">
+          <div>
+            <strong>Личный диапазон</strong>
+
+            <p>
+              У каждого есть диапазон воды, внутри которого штрафа
+              к базовому комфорту нет. Диапазоны отличаются по
+              положению и ширине.
+            </p>
+          </div>
+
+          <div>
+            <strong>Привычка</strong>
+
+            <p>
+              Привычное потребление связано с личным диапазоном,
+              но случайно отклоняется от него и не обязательно
+              оказывается внутри.
+            </p>
+          </div>
+
+          <div>
+            <strong>Чувствительность</strong>
+
+            <p>
+              За пределами диапазона комфорт снижается. Скорость
+              снижения различается у людей и отдельно задана для
+              недостатка и избытка.
+            </p>
+          </div>
+
+          <div>
+            <strong>Другие различия</strong>
+
+            <p>
+              У людей различается базовый комфорт. Временных
+              колебаний самочувствия и отдельного показателя здоровья
+              модель не содержит.
+            </p>
+          </div>
+        </div>
+
+        <h3>Попробуйте на одном человеке</h3>
+
+        <div class="demo">
+          <div class="demo__person">
+            <svg id="demo-icon" viewBox="0 0 24 48" aria-hidden="true">
+              <use href="#person-symbol"></use>
+            </svg>
+
+            <span id="demo-status"></span>
+          </div>
+
+          <div class="demo__content">
+            <label class="range-field" for="demo-water">
+              <span class="range-field__label">
+                <span>Воды в день</span>
+                <strong id="demo-water-value"></strong>
+              </span>
+
+              <input
+                id="demo-water"
+                type="range"
+                min="0.5"
+                max="4"
+                step="0.01"
+                value="1"
+              >
+            </label>
+
+            <div class="demo-stats" id="demo-stats"></div>
+            <div id="demo-graph"></div>
+
+            <p class="caption">
+              Внутри диапазона комфорт постоянен. За его пределами
+              он уменьшается по заданным правилам.
+            </p>
+          </div>
+        </div>
+
+        <h3>Какой общий совет максимизирует средний комфорт?</h3>
+
+        <p>
+          Зная правила, можно проверить общие советы внутри модели.
+          Оптимум — значение воды, при котором средний комфорт
+          населения максимален. Это не обязательно лучший совет
+          для каждого человека.
+        </p>
+
+        <div class="summary-grid" id="optimum-summary"></div>
+
+        <div class="finding" id="optimum-explanation"></div>
+
+        <div class="closing">
+          <p class="eyebrow">Вопрос напоследок</p>
+
+          <h2>
+            Что вам нужно знать о совете, прежде чем применять его к себе?
+          </h2>
+
+          <p>
+            Средний результат может быть полезным знанием. Но он не
+            заменяет ответа на вопрос о конкретном человеке.
+          </p>
+        </div>
 
         <button
           class="button button--secondary"
           id="restart-button"
           type="button"
         >
-          Начать заново <span aria-hidden="true">↗</span>
+          Начать заново
+          <span aria-hidden="true">↗</span>
         </button>
       </div>
     </section>
 
     <footer class="footer">
       <span>Лаборатория статистики</span>
-      <span>Рабочий прототип</span>
+      <span>Вымышленный мир / рабочий прототип</span>
     </footer>
   </main>
 </body>
