@@ -1,12 +1,3 @@
-/*
-  ЗОЛОТОЕ ЧИСЛО
-
-  Вымышленная модель.
-  Не является исследованием воды или медицинской рекомендацией.
-*/
-
-"use strict";
-
 /* ============================================================
    НАСТРОЙКИ
    ============================================================ */
@@ -942,6 +933,7 @@ const state = {
 
   resultsVisualNodes: new Map(),
   resultsLayout: "before",
+  resultsPersonal: false,
   highlightedExtreme: null,
 
   populationOptimum: null,
@@ -980,15 +972,15 @@ function outcomeColor(change) {
 
   if (change > 0) {
     return mixColors(
-      [188, 218, 192],
-      [63, 125, 85],
+      [65, 190, 90],
+      [0, 120, 55],
       magnitude
     );
   }
 
   return mixColors(
-    [239, 197, 189],
-    [173, 75, 63],
+    [240, 100, 85],
+    [175, 35, 35],
     magnitude
   );
 }
@@ -1529,8 +1521,8 @@ function setPopulationLayout(layout) {
 }
 
 function activeScrollStep(container, attribute) {
-  const steps = [...container.querySelectorAll(`[${attribute}]`)];
-
+  const steps = [...container.querySelectorAll(`[${attribute}]`)]
+    .filter(step => !step.hidden);
   if (!steps.length) return null;
 
   const activationLine = window.innerWidth <= 700
@@ -2322,19 +2314,23 @@ function publicationStages() {
       className: "publication--magazine",
       label: "03 / Популярный журнал",
       decoration: "✦",
-
       title:
         `Золотое число найдено: ${amount} л воды в день!`,
-
       text:
+        `${
+          roundTo(published.recommendation - state.populationMeanWater, 2) > 0
+            ? "Оказывается, пить надо больше!"
+            : roundTo(published.recommendation - state.populationMeanWater, 2) < 0
+              ? "Оказывается, пить надо меньше!"
+              : "Похоже, мы пьём ровно столько, сколько нужно!"
+        } ` +
         "Новое исследование подсказывает простой способ " +
         "почувствовать себя лучше.",
-
       note:
         "Из заголовка исчезли размер выборки, границы сравнения " +
         "и слово «средний»."
     },
-
+    
     {
       className: "publication--social",
       label: "04 / Социальные сети",
@@ -2368,13 +2364,86 @@ function renderPublication() {
 
   ui.publicationDecoration.textContent = stage.decoration;
   ui.publicationTitle.textContent = stage.title;
-  ui.publicationText.textContent = stage.text;
+
+  if (stage.className === "publication--social") {
+    const amount = formatNumber(
+      state.publishedAnalysis.recommendation,
+      2
+    );
+
+    const tweets = [
+      {
+        name: "Популярный блогер",
+        handle: "@golden_number",
+        text:
+          `«Теперь я пью ${amount} л каждый день — и будто ожил! ` +
+          `Попробуйте тоже! 🙌💧»`
+      },
+      {
+        name: "Марина",
+        handle: "@marina_daily",
+        text:
+          `«Начала пить ${amount} л по новому совету. ` +
+          `Кажется, чувствую себя лучше!»`
+      },
+      {
+        name: "Жизнь в балансе",
+        handle: "@balance_today",
+        text:
+          `«Золотое число — ${amount} л в день. ` +
+          `Наконец-то всё просто 💚»`
+      }
+    ];
+
+    ui.publicationText.replaceChildren();
+
+    tweets.forEach(tweet => {
+      const card = document.createElement("article");
+      card.className = "tweet-card";
+
+      const header = document.createElement("div");
+      header.className = "tweet-card__header";
+
+      const avatar = document.createElement("span");
+      avatar.className = "tweet-card__avatar";
+      avatar.setAttribute("aria-hidden", "true");
+      avatar.textContent = "✳";
+
+      const account = document.createElement("div");
+      account.className = "tweet-card__account";
+
+      const name = document.createElement("strong");
+      name.textContent = tweet.name;
+
+      const handle = document.createElement("span");
+      handle.textContent = `${tweet.handle} · сейчас`;
+
+      const text = document.createElement("p");
+      text.className = "tweet-card__text";
+      text.textContent = tweet.text;
+
+      const actions = document.createElement("div");
+      actions.className = "tweet-card__actions";
+      actions.setAttribute("aria-hidden", "true");
+      actions.textContent = "♡        ↻        ◌        ↗";
+
+      account.append(name, handle);
+      header.append(avatar, account);
+      card.append(header, text, actions);
+      ui.publicationText.appendChild(card);
+    });
+  } else {
+    ui.publicationText.textContent = stage.text;
+  }
+
+
   ui.publicationNote.textContent = stage.note;
 
   const isSocial = stage.className === "publication--social";
 
-  ui.publicationSocialHeader.hidden = !isSocial;
-  ui.publicationSocialActions.hidden = !isSocial;
+  // У каждого твита теперь собственные шапка и значки.
+  ui.publicationSocialHeader.hidden = true;
+  ui.publicationSocialActions.hidden = true;
 
   ui.publicationPrev.disabled = state.publicationIndex === 0;
 
@@ -2440,37 +2509,61 @@ function publishStudy() {
 
 function resultPersonMarkup(person) {
   const isYou = person.id === CONFIG.yourPersonId;
+  const rec = state.publishedAnalysis.recommendation;
+  const waterDiff = rec - person.usualWater;
+  const comfortClass = person.change > CONFIG.outcomes.unchangedThreshold
+    ? "metric--better"
+    : person.change < -CONFIG.outcomes.unchangedThreshold
+      ? "metric--worse"
+      : "metric--same";
 
   return `
-    <strong>
-      Житель №${person.id}${isYou ? " — это вы" : ""}
-    </strong>
+    <div class="result-person-card">
+      <div class="result-person-card__header">
+        <strong>Житель №${person.id}${isYou ? " — это вы" : ""}</strong>
+        <span class="result-person-card__status ${comfortClass}">
+          ${outcomeLabel(person.status)}
+        </span>
+      </div>
 
-    <p>
-      Вода:
-      ${formatNumber(person.usualWater, 2)}
-      → ${formatNumber(
-        state.publishedAnalysis.recommendation,
-        2
-      )} л/день.
-    </p>
+      <div class="metric-pair-grid">
+        <div class="metric-pair">
+          <span class="metric-pair__label">Вода</span>
+          <div class="metric-pair__values">
+            <span>${formatNumber(person.usualWater, 2)} л</span>
+            <span class="metric-pair__arrow" aria-hidden="true">→</span>
+            <strong>${formatNumber(rec, 2)} л</strong>
+            <span class="metric-pair__badge">${formatSigned(waterDiff, 2)} л</span>
+          </div>
+        </div>
 
-    <p>
-      Комфорт:
-      ${formatNumber(person.qualityBefore)}
-      → ${formatNumber(person.qualityAfter)}
-      (${formatSigned(person.change)}).
-
-      <strong>${outcomeLabel(person.status)}.</strong>
-    </p>
+        <div class="metric-pair ${comfortClass}">
+          <span class="metric-pair__label">Комфорт</span>
+          <div class="metric-pair__values">
+            <span>${formatNumber(person.qualityBefore)}</span>
+            <span class="metric-pair__arrow" aria-hidden="true">→</span>
+            <strong>${formatNumber(person.qualityAfter)}</strong>
+            <span class="metric-pair__badge">${formatSigned(person.change)}</span>
+          </div>
+        </div>
+      </div>
+    </div>
   `;
 }
-
 function renderOutcomeStories() {
   const yourPerson = state.outcomesById.get(CONFIG.yourPersonId);
   const yourGroup = outcomeGroup(yourPerson);
 
+  // Оставляем личный шаг только у той группы, в которой вы оказались.
+  ui.resultsSteps
+    .querySelectorAll('[data-results-personal="true"]')
+    .forEach(step => {
+      step.hidden = step.dataset.resultsStep !== yourGroup;
+    });
+
   ui.betterYouNote.hidden = yourGroup !== "better";
+
+
   ui.worseYouNote.hidden = yourGroup !== "worse";
   ui.sameYouNote.hidden = yourGroup !== "same";
 
@@ -2552,34 +2645,47 @@ function renderOutcomeStories() {
 function renderOutcomeSummary() {
   const summary = state.outcomeSummary;
   const counts = summary.counts;
+  const waterDiff = summary.meanWaterAfter - summary.meanWaterBefore;
+  const comfortClass = summary.meanChange > 0.1
+    ? "metric--better"
+    : summary.meanChange < -0.1
+      ? "metric--worse"
+      : "metric--same";
 
-  ui.meanSummary.innerHTML = [
-    statMarkup(
-      `${formatNumber(summary.meanWaterBefore, 2)} л`,
-      "среднее потребление до совета"
-    ),
+  ui.meanSummary.innerHTML = `
+    <div class="metric-card">
+      <span class="metric-card__label">Среднее потребление воды</span>
+      <div class="metric-card__body">
+        <div class="metric-card__step">
+          <span class="metric-card__sub">До совета</span>
+          <strong class="metric-card__val">${formatNumber(summary.meanWaterBefore, 2)} л</strong>
+        </div>
+        <span class="metric-card__arrow" aria-hidden="true">→</span>
+        <div class="metric-card__step">
+          <span class="metric-card__sub">После совета</span>
+          <strong class="metric-card__val">${formatNumber(summary.meanWaterAfter, 2)} л</strong>
+        </div>
+        <span class="metric-card__badge">${formatSigned(waterDiff, 2)} л/день</span>
+      </div>
+    </div>
 
-    statMarkup(
-      `${formatNumber(summary.meanWaterAfter, 2)} л`,
-      "среднее потребление после совета"
-    ),
-
-    statMarkup(
-      formatNumber(summary.meanBefore, 2),
-      "средний комфорт до совета"
-    ),
-
-    statMarkup(
-      formatNumber(summary.meanAfter, 2),
-      "средний комфорт после совета"
-    ),
-
-    statMarkup(
-      formatSigned(summary.meanChange, 2),
-      "среднее изменение комфорта"
-    )
-  ].join("");
-
+    <div class="metric-card ${comfortClass}">
+      <span class="metric-card__label">Средний комфорт в стране</span>
+      <div class="metric-card__body">
+        <div class="metric-card__step">
+          <span class="metric-card__sub">До совета</span>
+          <strong class="metric-card__val">${formatNumber(summary.meanBefore, 2)}</strong>
+        </div>
+        <span class="metric-card__arrow" aria-hidden="true">→</span>
+        <div class="metric-card__step">
+          <span class="metric-card__sub">После совета</span>
+          <strong class="metric-card__val">${formatNumber(summary.meanAfter, 2)}</strong>
+        </div>
+        <span class="metric-card__badge">${formatSigned(summary.meanChange, 2)} балла</span>
+      </div>
+    </div>
+  `;
+  
   ui.categorySummary.innerHTML = [
     statMarkup(
       counts["much-worse"],
@@ -2693,6 +2799,7 @@ function setResultsLayout(layout) {
   const yourGroup = outcomeGroup(yourPerson);
 
   const showYou =
+    state.resultsPersonal &&
     layout === yourGroup &&
     !state.highlightedExtreme;
 
@@ -2815,7 +2922,7 @@ function setResultsLayout(layout) {
     hidePersonTooltip("results");
   }
 
-  if (showYou && layoutChanged) {
+  if (showYou) {
     scheduleYouCalloutPosition("results");
   }
 }
@@ -2836,14 +2943,18 @@ function updateResultsScroll() {
   if (!step) return;
 
   const nextLayout = step.dataset.resultsStep;
+  const nextPersonal = step.dataset.resultsPersonal === "true";
 
-  if (nextLayout !== state.resultsLayout) {
+  if (
+    nextLayout !== state.resultsLayout ||
+    nextPersonal !== state.resultsPersonal
+  ) {
     state.highlightedExtreme = null;
-
     ui.highlightBestButton.setAttribute("aria-pressed", "false");
     ui.highlightWorstButton.setAttribute("aria-pressed", "false");
   }
 
+  state.resultsPersonal = nextPersonal;
   setResultsLayout(nextLayout);
 }
 
@@ -2902,6 +3013,7 @@ function startResults() {
   createResultsVisual();
 
   state.resultsLayout = "before";
+  state.resultsPersonal = false;
   state.highlightedExtreme = null;
 
   setResultsLayout("before");
@@ -2975,31 +3087,40 @@ function simulationColor(change) {
 
 function createSimulationTile(index, analysis, summary) {
   const tile = document.createElement("span");
-
   tile.className = "simulation-tile";
+
+  const lines = [
+    `Исследование №${index}`,
+    `Выборка: ${state.sample.length} ${pluralPeople(state.sample.length)}`
+  ];
 
   if (!analysis.winner || !summary) {
     tile.classList.add("simulation-tile--invalid");
+    lines.push("Нет подходящей группы");
+  } else {
+    const winner = analysis.winner;
 
-    tile.title =
-      `Исследование ${index}: нет подходящей группы`;
+    tile.style.setProperty(
+      "--simulation-tile-color",
+      simulationColor(summary.meanChange)
+    );
 
-    return tile;
+    lines.push(
+      `Победивший диапазон: ${bucketLabel(winner)}`,
+      `В группе: ${winner.count} ${pluralPeople(winner.count)}`,
+      `Средняя вода в группе: ${formatNumber(winner.meanWater, 2)} л/день`,
+      `Средний комфорт группы: ${formatNumber(winner.meanQuality, 1)} / 100`,
+      `Совет: ${formatNumber(analysis.recommendation, 2)} л/день`,
+      `Изменение среднего комфорта страны: ${formatSigned(summary.meanChange, 2)} балла`
+    );
   }
 
-  tile.style.setProperty(
-    "--simulation-tile-color",
-    simulationColor(summary.meanChange)
-  );
-
-  tile.title =
-    `Исследование ${index}: совет ` +
-    `${formatNumber(analysis.recommendation, 2)} л; ` +
-    `среднее изменение ` +
-    `${formatSigned(summary.meanChange, 2)} балла`;
+  // Данные хранятся на плитке; отдельные обработчики на 1000 плиток не нужны.
+  tile.dataset.tooltip = lines.join("\n");
 
   return tile;
 }
+
 
 function updateSimulationProgress(done, total) {
   ui.simulationProgressLabel.textContent =
@@ -3409,7 +3530,7 @@ function graphAxesMarkup(graph, coordinates) {
 }
 
 function renderDemo() {
-  const person = CONFIG.demoPerson;
+  const person = state.populationById.get(CONFIG.yourPersonId);
   const water = Number(ui.demoWater.value);
   const quality = qualityAtWater(person, water);
 
@@ -3664,6 +3785,56 @@ ui.highlightWorstButton.addEventListener("click", () => {
 });
 
 ui.simulationButton.addEventListener("click", startSimulation);
+// Подсказка для плиток повторных исследований.
+const simulationTooltip = document.createElement("div");
+simulationTooltip.className = "simulation-tooltip";
+simulationTooltip.hidden = true;
+document.body.appendChild(simulationTooltip);
+
+function moveSimulationTooltip(event) {
+  const margin = 12;
+  const offset = 16;
+
+  const rect = simulationTooltip.getBoundingClientRect();
+
+  const left = clamp(
+    event.clientX + offset,
+    margin,
+    Math.max(margin, window.innerWidth - rect.width - margin)
+  );
+
+  const top = clamp(
+    event.clientY + offset,
+    margin,
+    Math.max(margin, window.innerHeight - rect.height - margin)
+  );
+
+  simulationTooltip.style.left = `${left}px`;
+  simulationTooltip.style.top = `${top}px`;
+}
+
+ui.simulationTiles.addEventListener("pointermove", event => {
+  const tile = event.target.closest(".simulation-tile");
+
+  if (!tile || !ui.simulationTiles.contains(tile)) {
+    simulationTooltip.hidden = true;
+    return;
+  }
+
+  simulationTooltip.textContent = tile.dataset.tooltip;
+  simulationTooltip.hidden = false;
+  moveSimulationTooltip(event);
+});
+
+ui.simulationTiles.addEventListener("pointerleave", () => {
+  simulationTooltip.hidden = true;
+});
+
+window.addEventListener("scroll", () => {
+  simulationTooltip.hidden = true;
+}, { passive: true });
+
+
 
 ui.revealButton.addEventListener("click", () => {
   calculateOptima();

@@ -824,7 +824,7 @@
 
             <h3 id="publication-title"></h3>
 
-            <p class="publication__text" id="publication-text"></p>
+            <div class="publication__text" id="publication-text"></div>
 
             <div
               class="publication__social-actions"
@@ -953,7 +953,7 @@
                 id="results-you-callout"
                 hidden
               >
-                <span class="person-callout__eyebrow">Это вы</span>
+                <span class="person-callout__eyebrow">Кстати, вы в этой группе</span>
                 <strong id="results-you-callout-value"></strong>
               </div>
 
@@ -1008,6 +1008,8 @@
 
         <div class="scrolly-steps" id="results-steps">
 
+          <!-- До применения совета -->
+
           <article
             class="scroll-step scroll-step--results"
             data-results-step="before"
@@ -1030,6 +1032,8 @@
             </div>
           </article>
 
+          <!-- Кому стало лучше -->
+
           <article
             class="scroll-step scroll-step--results"
             data-results-step="better"
@@ -1050,12 +1054,6 @@
                 за подтверждение того, что совет подходит всем.
               </p>
 
-              <div
-                class="personal-result"
-                id="better-you-note"
-                hidden
-              ></div>
-
               <div class="story-card">
                 <p class="eyebrow">Крайний результат</p>
 
@@ -1072,6 +1070,34 @@
               </div>
             </div>
           </article>
+
+          <!-- Личный шаг: улучшение -->
+
+          <article
+            class="scroll-step scroll-step--results"
+            data-results-step="better"
+            data-results-personal="true"
+            aria-label="Ваш результат среди тех, кому стало лучше"
+          >
+            <div class="scroll-step__card scroll-step__card--you">
+              <span class="scroll-step__number">↳</span>
+
+              <h3>А что произошло с вами?</h3>
+
+              <div
+                class="personal-result"
+                id="better-you-note"
+                hidden
+              ></div>
+
+              <p class="caption">
+                Не все жители оказались в этой группе. Если вашего персонажа
+                здесь нет, продолжайте прокрутку.
+              </p>
+            </div>
+          </article>
+
+          <!-- Кому стало хуже -->
 
           <article
             class="scroll-step scroll-step--results"
@@ -1094,12 +1120,6 @@
                 говорят реже.
               </p>
 
-              <div
-                class="personal-result"
-                id="worse-you-note"
-                hidden
-              ></div>
-
               <div class="story-card">
                 <p class="eyebrow">Крайний результат</p>
 
@@ -1116,6 +1136,33 @@
               </div>
             </div>
           </article>
+
+          <!-- Личный шаг: ухудшение -->
+
+          <article
+            class="scroll-step scroll-step--results"
+            data-results-step="worse"
+            data-results-personal="true"
+            aria-label="Ваш результат среди тех, кому стало хуже"
+          >
+            <div class="scroll-step__card scroll-step__card--you">
+              <span class="scroll-step__number">↳</span>
+
+              <h3>А что произошло с вами?</h3>
+
+              <div
+                class="personal-result"
+                id="worse-you-note"
+                hidden
+              ></div>
+
+              <p class="caption">
+                Если вашего персонажа здесь нет, продолжайте прокрутку.
+              </p>
+            </div>
+          </article>
+
+          <!-- Почти без изменений -->
 
           <article
             class="scroll-step scroll-step--results"
@@ -1137,6 +1184,26 @@
                 и, возможно, чувствуют, что контролируют свою жизнь.
               </p>
 
+              <p class="caption">
+                Реплики в облачках — вымышленные иллюстрации,
+                а не отдельная модель поведения жителей.
+              </p>
+            </div>
+          </article>
+
+          <!-- Личный шаг: почти без изменений -->
+
+          <article
+            class="scroll-step scroll-step--results"
+            data-results-step="same"
+            data-results-personal="true"
+            aria-label="Ваш результат среди тех, у кого почти ничего не изменилось"
+          >
+            <div class="scroll-step__card scroll-step__card--you">
+              <span class="scroll-step__number">↳</span>
+
+              <h3>А что произошло с вами?</h3>
+
               <div
                 class="personal-result"
                 id="same-you-note"
@@ -1144,12 +1211,15 @@
               ></div>
 
               <p class="caption">
-                Реплики в облачках — вымышленные иллюстрации,
-                а не отдельная модель поведения жителей.
+                Если вашего персонажа здесь нет, его результат был показан
+                на одном из предыдущих шагов.
               </p>
             </div>
           </article>
+
         </div>
+
+
       </div>
     </section>
 
@@ -1397,7 +1467,7 @@
           </div>
         </div>
 
-        <h3>Попробуйте на одном человеке</h3>
+        <h3>Попробуйте на своём персонаже (Житель №42)</h3>
 
         <div class="demo">
           <div class="demo__person">
