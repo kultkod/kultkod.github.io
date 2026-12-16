@@ -1287,20 +1287,20 @@ function renderPopulationMeans() {
     `${formatNumber(state.populationMeanWater, 2)} л`;
 
   ui.populationMeanComfort.textContent =
-    `${formatNumber(state.populationMeanComfort, 1)} / 100`;
+    `${formatNumber(state.populationMeanComfort, 1)}%`;
 }
 
 function renderYourIntro() {
   const person = state.populationById.get(CONFIG.yourPersonId);
 
   ui.youIntro.innerHTML = `
-    Вы — житель №${person.id}.
+    Именно так. <strong>Счастливый житель Тиктокистана №${person.id}</strong> — это вы.</p><p>
 
     Обычно вы пьёте около
     <strong>${formatNumber(person.usualWater, 2)} л воды в день</strong>.
 
-    Сейчас ваш условный комфорт —
-    <strong>${formatNumber(person.qualityBefore)} из 100</strong>.
+    Сейчас ваше значение комфорта —
+    <strong>${formatNumber(person.qualityBefore)}%</strong>.
   `;
 
   ui.populationYouCalloutValue.textContent =
@@ -1494,18 +1494,15 @@ function setPopulationLayout(layout) {
     },
 
     graph: {
-      label: "Потребление и комфорт",
-      hint: "Выше — больше комфорта",
-      description:
-        "По горизонтали — вода, по вертикали — текущий комфорт. " +
-        "Значения ниже 50 показаны у нижней границы."
+      label: "Потребление воды и комфорт",
+      hint: "",
+      description: ""
     },
 
     you: {
       label: "Ваш персонаж",
       hint: "Фигурка в рамке — это вы",
-      description:
-        "Ваш персонаж остаётся на своём месте среди остальных жителей."
+      description: ""
     }
   };
 
