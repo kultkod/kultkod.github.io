@@ -1505,7 +1505,7 @@ function setPopulationLayout(layout) {
   const text = {
     population: {
       label: "Жители страны",
-      hint: "Каждый человечек — один житель",
+      hint: "Наведите на человечка или выберите его, чтобы узнать подробности",
       description:
         "Насыщенность зелёного показывает текущий комфорт."
     },
@@ -1711,8 +1711,8 @@ function bucketPositionMap() {
           columns,
           left: zoneLeft + 3,
           right: zoneRight - 3,
-          top: 9,
-          bottom: 64
+          top: window.innerWidth <= 700 ? 6 : 9,
+          bottom: window.innerWidth <= 700 ? 48 : 64
         })
       );
     });
@@ -3954,6 +3954,8 @@ window.addEventListener("resize", () => {
 
   positionYouCallout("population");
   positionYouCallout("results");
+  renderStudyScene();
+
 });
 
 /* ============================================================

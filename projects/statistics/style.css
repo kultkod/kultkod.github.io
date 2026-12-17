@@ -3045,3 +3045,116 @@ img.tweet-card__avatar {
   overflow-x: auto;
   padding-bottom: 6px;
 }
+
+
+
+
+@media (max-width: 700px) {
+  /*
+    Население и последствия:
+    сцена занимает меньше места, текст начинается сразу под ней.
+  */
+  :root {
+    --stage-mobile: clamp(180px, 32vh, 280px);
+  }
+
+  .visual-stage {
+    min-height: 180px;
+  }
+
+  /*
+    Убираем пояснения только под сценой населения.
+    На самом графике жители по-прежнему интерактивны.
+  */
+  #population-section .scene-footer {
+    display: none;
+  }
+
+  /*
+    Убираем большой пустой отступ перед карточками.
+    Подсказки «Скролльте вниз» внутри карточек сохраняются.
+  */
+  .scroll-step {
+    align-items: flex-start;
+    min-height: 100vh;
+    padding: 16px 0 36px;
+  }
+
+  .scroll-step--results {
+    min-height: 110vh;
+  }
+
+  /*
+    Исследование: визуализация прилипает сверху,
+    а текст и элементы управления прокручиваются под ней.
+  */
+  .study-carousel {
+    display: block;
+  }
+
+  .study-carousel__visual {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+
+    padding: 8px 0;
+    background: var(--paper);
+  }
+
+  .study-carousel__content {
+    padding-top: 16px;
+  }
+
+  .study-stage {
+    height: clamp(160px, 27vh, 220px);
+  }
+
+  /*
+    Убираем необязательные подписи под сценой,
+    чтобы оставить больше места интерфейсу.
+  */
+  .study-visual-footer {
+    display: none;
+  }
+
+  .panel-heading {
+    margin-bottom: 6px;
+  }
+
+  .panel-heading h3 {
+    font-size: 15px;
+  }
+
+  .panel-heading .caption {
+    font-size: 11px;
+  }
+
+  /*
+    Более компактные фигурки, чтобы большая выборка
+    помещалась над подписями групп.
+  */
+  .study-stage .visual-person {
+    width: 5px;
+    height: 10px;
+  }
+
+  .study-group-zone__label {
+    bottom: 31%;
+    font-size: 10px;
+  }
+
+  .study-group-stats {
+    bottom: 3px;
+    gap: 0;
+    font-size: 9px;
+  }
+
+  .study-group-stats strong {
+    font-size: 10px;
+  }
+
+  .study-group-stats__winner {
+    margin-top: 2px;
+    font-size: 9px;
+  }
+}
