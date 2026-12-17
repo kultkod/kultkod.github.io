@@ -3901,11 +3901,21 @@ function moveSimulationTooltip(event) {
   simulationTooltip.style.top = `${top}px`;
 }
 
+let tappedSimulationTile = null;
+
+function hideSimulationTooltip() {
+  simulationTooltip.hidden = true;
+  tappedSimulationTile = null;
+}
+
+// Подсказка при наведении мышью.
 ui.simulationTiles.addEventListener("pointermove", event => {
+  if (event.pointerType !== "mouse") return;
+
   const tile = event.target.closest(".simulation-tile");
 
   if (!tile || !ui.simulationTiles.contains(tile)) {
-    simulationTooltip.hidden = true;
+    hideSimulationTooltip();
     return;
   }
 
@@ -3914,22 +3924,24 @@ ui.simulationTiles.addEventListener("pointermove", event => {
   moveSimulationTooltip(event);
 });
 
-ui.simulationTiles.addEventListener("pointerleave", () => {
-  simulationTooltip.hidden = true;
+ui.simulationTiles.addEventListener("pointerleave", event => {
+  if (event.pointerType === "mouse") {
+    hideSimulationTooltip();
+  }
 });
 
-let tappedSimulationTile = null;
+// Подсказка по тапу. Для мыши работает наведение выше.
+ui.simulationTiles.addEventListener("click", event => {
+  if (event.detail === 0) return;
 
-ui.simulationTiles.addEventListener("pointerdown", event => {
-  // Для мыши остаётся существующая подсказка при наведении.
-  if (event.pointerType === "mouse") return;
+  // Мышь распознаём по последнему типу указателя.
+  if (lastSimulationPointerType === "mouse") return;
 
   const tile = event.target.closest(".simulation-tile");
   if (!tile || !ui.simulationTiles.contains(tile)) return;
 
   if (tappedSimulationTile === tile && !simulationTooltip.hidden) {
-    simulationTooltip.hidden = true;
-    tappedSimulationTile = null;
+    hideSimulationTooltip();
     return;
   }
 
@@ -3939,16 +3951,23 @@ ui.simulationTiles.addEventListener("pointerdown", event => {
   moveSimulationTooltip(event);
 });
 
+let lastSimulationPointerType = "mouse";
+
+ui.simulationTiles.addEventListener("pointerdown", event => {
+  lastSimulationPointerType = event.pointerType;
+});
+
+// Тап или щелчок вне плиток закрывает подсказку.
 document.addEventListener("pointerdown", event => {
   if (!ui.simulationTiles.contains(event.target)) {
-    simulationTooltip.hidden = true;
-    tappedSimulationTile = null;
+    hideSimulationTooltip();
   }
 });
 
-window.addEventListener("scroll", () => {
-  simulationTooltip.hidden = true;
-}, { passive: true });
+// При прокрутке подсказка закрывается.
+window.addEventListener("scroll", hideSimulationTooltip, {
+  passive: true
+});
 
 
 
