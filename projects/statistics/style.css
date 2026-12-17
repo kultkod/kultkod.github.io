@@ -939,6 +939,22 @@ strong {
   width: 100%;
 }
 
+.scroll-step__card .scroll-hint {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 24px 0 0;
+
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--blue);
+}
+
+.scroll-hint__arrow {
+  font-size: 22px;
+  line-height: 1;
+}
+
 .scroll-step__card::before {
   display: block;
 
@@ -1040,6 +1056,22 @@ strong {
    ЛИЧНАЯ ИСТОРИЯ И СОЦСЕТИ В ТЕКСТЕ
    ============================================================ */
 
+
+.population-followup {
+  max-width: 740px;
+  padding: 40px 0 56px;
+  border-top: 2px solid var(--ink);
+}
+
+.population-followup .social-card__quote {
+  margin: 10px 0 0;
+  font-size: 16px;
+  font-style: italic;
+  line-height: 1.5;
+  color: var(--ink);
+}
+
+
 .social-card {
   margin: 20px 0;
   padding: 12px 14px;
@@ -1055,7 +1087,11 @@ strong {
 
   font-size: 13px;
 }
-
+.blurred-number {
+  display: inline-block;
+  filter: blur(5px);
+  user-select: none;
+}
 .social-card__header strong,
 .social-card__header span:not(.social-avatar) {
   display: block;
@@ -1120,6 +1156,27 @@ strong {
 
 .personal-result strong {
   color: var(--ink);
+}
+
+
+.advice-choice {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.advice-choice .button {
+  min-width: 90px;
+}
+
+.advice-choice .button[aria-pressed="true"] {
+  background: var(--blue);
+  color: #fff;
+  box-shadow: none;
+}
+
+#advice-followup p {
+  margin-bottom: 0;
 }
 
 
@@ -1748,6 +1805,17 @@ input[type="range"] {
     color 350ms ease;
 }
 
+.publication {
+  height: 440px;
+  overflow: auto;
+}
+
+@media (max-width: 700px) {
+  .publication {
+    height: 520px;
+  }
+}
+
 .publication__meta {
   position: relative;
   z-index: 1;
@@ -2000,6 +2068,10 @@ input[type="range"] {
   border-radius: 14px;
 
   color: #0f1419;
+}
+
+img.tweet-card__avatar {
+  object-fit: cover;
 }
 
 .tweet-card__header {
@@ -2956,4 +3028,20 @@ input[type="range"] {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+
+
+/* Одинаковый размер постов во вступлении и в публикации */
+.tweet-card {
+  width: 230px;
+  height: 190px;
+  overflow: auto;
+}
+
+/* Три поста одинаковой ширины; на узком экране — прокрутка */
+.publication--social .publication__text {
+  grid-template-columns: repeat(3, 230px);
+  overflow-x: auto;
+  padding-bottom: 6px;
 }

@@ -117,18 +117,24 @@
         <p class="eyebrow">01 / Население</p>
 
         <h2 id="population-title">Тиктокистан</h2>
-
+        <br><br>
         <p>
-        Тиктокистан, в общем, благополучная страна. У тиктокистанцев только одна проблема: 
-        <strong>никто не знает, сколько ему пить воды</strong>.
+        Тиктокистан, в общем, благополучная страна. У тиктокистанцев только одна проблема. 
+        <strong>Они не знают, сколько воды в день им нужно для здоровой и счастливой жизни.</strong>.
         </p>
         <p>
         Жители чувствуют, что от размера дневной порции как-то зависит их комфорт. Они пробуют пить больше, потом меньше.
          Вроде бы что-то меняется, но всё так сложно...
         </p>
+        <br><br>
+        <button class="button" id="meet-residents-button" type="button">
+          Познакомиться с жителями
+          <span aria-hidden="true">↗</span>
+        </button>
       </div>
 
-      <div class="scrolly" id="population-scrolly">
+
+      <div class="scrolly" id="population-scrolly" hidden>
         <div class="sticky-scene">
           <div class="scene-card">
             <div class="scene-header">
@@ -266,6 +272,12 @@
                 </div>
               </div>
 
+              <p class="scroll-hint" aria-hidden="true">
+                <span>Скролльте вниз</span>
+                <span class="scroll-hint__arrow">↓</span>
+              </p>
+
+
             </div>
           </article>
 
@@ -302,45 +314,94 @@
                 Сейчас мы познакомимся с вашим персонажем.
               </p>
 
+              <p class="scroll-hint" aria-hidden="true">
+                <span>Скролльте вниз</span>
+                <span class="scroll-hint__arrow">↓</span>
+              </p>              
+
+
+            </div>
+          </article>
+        </div>
+
+      </div>
+
+            <div class="population-followup" id="population-followup" hidden>
+
+              <h3>Достичь комфорта так сложно...</h3>
+
               <p>
                 Вы, как и все, хотите жить лучше и пить правильное количество воды. Но как в этом разобраться?
               </p>
 
 
               <p>
-                <strong>В соцсетях вы видите пост, который обещает ответ на этот сложный вопрос:</strong>
+                <strong>В соцсетях вы видите пост с ответом на  этот сложный вопрос:</strong>
               </p>
 
-              <div class="social-card">
-                <div class="social-card__header">
-                  <span class="social-avatar" aria-hidden="true">✳</span>
-
-                  <div>
-                    <strong>Птичьи новости</strong>
-                    <span>Говорящая голова</span>
+              <article class="tweet-card tweet-card--preview">
+                <div class="tweet-card__header">
+                <img
+                  class="tweet-card__avatar"
+                  src="gigachad.jpg"
+                  alt=""
+                >
+                  <div class="tweet-card__account">
+                    <strong>Популярный блогер</strong>
+                    <span>@tiktokistan95 · сейчас</span>
                   </div>
                 </div>
 
-                <p class="social-card__quote">
-                  Проблема питья воды решена! Нужно всего лишь каждый день выпивать... [блюр]
-                </p>
+                <p class="tweet-card__text">
+                  Проблема питья воды решена! Нужно всего лишь каждый день выпивать
+                  <span class="blurred-number" aria-label="число скрыто">2,14</span> литров!<br>💪💧💧💧
+                 </p>
+
+                <div class="tweet-card__actions" aria-hidden="true">♡        ↻        ◌        ↗</div>
+              </article>
+
+              <div id="advice-prompt">
+                <h3 id="advice-question">Будете следовать совету?</h3>
+
+                <div
+                  class="advice-choice"
+                  role="group"
+                  aria-labelledby="advice-question"
+                >
+                  <button
+                    class="button button--secondary"
+                    id="advice-yes"
+                    type="button"
+                    aria-pressed="false"
+                  >
+                    Да
+                  </button>
+
+                  <button
+                    class="button button--secondary"
+                    id="advice-no"
+                    type="button"
+                    aria-pressed="false"
+                  >
+                    Нет
+                  </button>
+                </div>
               </div>
 
-              <h3>Будете следовать совету?</h3>
+              <div id="advice-followup" aria-live="polite" hidden>
+                <br>
+                <p>
+                  <strong>Отличный выбор!</strong> А теперь давайте посмотрим,
+                  откуда появился этот совет.
+                </p>
 
-              <p>
-                Возможно, вы бы попробовали. А может быть, сначала
-                захотели бы узнать больше.
-              </p>
+                <button class="button" id="study-button" type="button">
+                  Разобраться
+                  <span aria-hidden="true">↗</span>
+                </button>
+              </div>
+              </div>
 
-              <button class="button" id="study-button" type="button">
-                Посмотреть, откуда появился совет
-                <span aria-hidden="true">↗</span>
-              </button>
-            </div>
-          </article>
-        </div>
-      </div>
     </section>
 
     <!-- 02. Исследование -->
@@ -356,26 +417,23 @@
       <div class="section__content">
         <p class="eyebrow">Исследование</p>
 
-        <h2 id="study-title">Учёные ищут закономерность</h2>
+        <h2 id="study-title">Наука спешит на помощь</h2>
 
         <p>
-          Исследователи случайно выберут часть населения и узнают,
-          сколько воды участники обычно пьют и каков их текущий комфорт.
+          Бедные тиктокистанцы запутались и совершенно не понимают, сколько им пить воды.
         </p>
-
         <p>
-          Количество воды участникам не назначают: это наблюдательное
-          исследование.
+          <strong>В дело вступают учёные.</strong>
         </p>
 
         <div class="study-carousel" aria-label="Этапы исследования">
           <div class="study-carousel__visual">
             <div class="panel-heading">
               <div>
-                <h3 id="study-visual-title">Вся страна</h3>
+                <h3 id="study-visual-title"></h3>
 
                 <p class="caption" id="study-caption" aria-live="polite">
-                  Сначала посмотрим на всё население.
+                  
                 </p>
               </div>
 
@@ -477,16 +535,15 @@
               >
                 <span class="study-slide__number">01</span>
 
-                <h3 id="study-slide-population-title">Вся страна</h3>
+                <h3 id="study-slide-population-title">Подготовка к исследованию</h3>
 
                 <p>
-                  Перед нами те же 300 жителей. Исследователи не могут
-                  подробно изучить каждого, поэтому выберут часть
-                  населения.
+                  Перед нами все 300 жителей Тиктокистана. Исследователи не могут опросить каждого, 
+                  у них ограниченное время и бюджеты. 
                 </p>
 
-                <p class="caption">
-                  На следующем шаге можно выбрать размер выборки.
+                <p>
+                  <strong>Поэтому для сбора данных они возьмут только часть жителей.</strong>
                 </p>
               </article>
 
@@ -499,13 +556,14 @@
                 <span class="study-slide__number">02</span>
 
                 <h3 id="study-slide-sample-title">
-                  Выбираем участников
+                  Формируем выборку
                 </h3>
 
                 <p>
-                  Выберите размер выборки. При каждом изменении
-                  ползунка мы заново случайным образом выбираем
-                  участников из всей страны.
+                  Чтобы всё было честно, участники случайным образом отбираются из всего населения Тиктокистана.
+                </p>
+                <p> 
+                  Учёные могут влиять только на размер выборки.
                 </p>
 
                 <label class="range-field" for="sample-size">
@@ -535,8 +593,6 @@
                 </p>
 
                 <p class="caption">
-                  Когда определитесь с размером, нажмите «Дальше».
-                  Для исследования останется последняя показанная выборка.
                 </p>
               </article>
 
@@ -549,32 +605,21 @@
                 <span class="study-slide__number">03</span>
 
                 <h3 id="study-slide-groups-title">
-                  Разбиваем участников на группы
+                  Формируем группы по потреблению воды
                 </h3>
 
                 <p>
-                  Упорядочим участников по привычному потреблению воды
-                  и разделим на три группы примерно с одинаковым
-                  числом людей.
+                  Исследователи упорядочивают участников по количеству выпиваемой воды — от тех, кто пьёт меньше, к тем, кто пьёт больше.
                 </p>
-
                 <p class="bucket-method" id="bucket-method">
-                  Первоначальное разделение — примерно поровну.
+                Затем участников делят на три примерно равные группы. 
                 </p>
 
+              </br>
                 <p class="caption">
-                  При одинаковых значениях потребления число людей
-                  в группах может различаться. После разбиения состав
-                  выборки останется неизменным.
+                  Конечно, группы можно формировать по-разному. Мы ещё вернёмся к этой теме.
                 </p>
 
-                <button
-                  class="button button--secondary"
-                  id="group-button"
-                  type="button"
-                >
-                  Разбить на группы
-                </button>
               </article>
 
               <article
@@ -586,27 +631,27 @@
                 <span class="study-slide__number">04</span>
 
                 <h3 id="study-slide-results-title">
-                  Собираем данные
+                  Получаем и анализируем данные
                 </h3>
 
                 <p>
-                  Узнаем среднее привычное потребление воды и средний
-                  комфорт в каждой группе. Победителем станет группа
-                  с самым высоким средним комфортом.
+                  После разделения на группы проводится сбор и анализ данных.
                 </p>
 
-                <p class="caption">
+                <p>
+                  Для каждой группы учёные подсчитывают среднее потребление воды и средний уровень комфорта. 
+                </p>
+
+                <p>
+                  <strong>Это позволит найти группу с самым высоким уровнем комфорта и узнать, сколько в этой группе пьют воды.</strong>
+
+                </p>
+
+                <!-- <p class="caption">
                   Сравниваются группы, в которых не меньше двух
                   участников.
-                </p>
+                </p> -->
 
-                <button
-                  class="button button--secondary"
-                  id="calculate-button"
-                  type="button"
-                >
-                  Собрать данные
-                </button>
 
                 <div
                   class="finding finding--result"
@@ -620,9 +665,6 @@
                   id="study-result-explanation"
                   hidden
                 >
-                  Середина победившего диапазона станет числом в совете.
-                  Исследование не проверяло, что произойдёт после
-                  изменения привычки.
                 </p>
               </article>
 
@@ -635,22 +677,29 @@
                 <span class="study-slide__number">05</span>
 
                 <h3 id="study-slide-choice-title">
-                  Прежде чем закончить
+                  Пора публиковать результаты
                 </h3>
 
                 <p>
-                  Границы групп тоже могут менять результат. Участники
-                  останутся теми же, но средние значения и даже
-                  победитель могут измениться.
+                  Исследование закончено, пора писать статью с его результатами.
                 </p>
 
+
+                <p>
+                  Кстати, если сформировать группы по-другому, результат тоже может измениться. 
+                  Вы можете попробовать сами и немного повлиять на результаты исследования.
+                </p>
+
+                <p>
+                  Или же сразу переходите к публикации — в конце концов, тиктокистанцы, из чьих налогов оплачено исследование, очень ждут вашего отчёта.
+                </p>
                 <div class="study-choice" id="study-choice">
                   <button
                     class="button button--secondary"
                     id="play-boundaries-button"
                     type="button"
                   >
-                    Поиграть границами групп
+                    Поиграть с границами групп
                   </button>
 
                   <button
@@ -658,7 +707,7 @@
                     id="publish-direct-button"
                     type="button"
                   >
-                    Нет времени играться — надо публиковать
+                    Скорее публиковать!
                     <span aria-hidden="true">↗</span>
                   </button>
                 </div>
@@ -674,16 +723,19 @@
                     <h3>Измените границы</h3>
 
                     <p>
-                      Передвигайте границы и следите за той же сценой
-                      слева. Для публикации будет использован результат,
-                      который вы оставите.
+                      Передвигайте границы и понаблюдайте, как меняются результаты по группам.
+                      
+                    </p>
+
+                    <p>
+                      Для публикации будет использован тот результат, на котором вы остановитесь
                     </p>
                   </div>
 
                   <div class="boundary-controls">
                     <label class="range-field" for="boundary-one">
                       <span class="range-field__label">
-                        <span>Первая граница</span>
+                        <span>Граница между группой 1 и 2</span>
                         <strong id="boundary-one-value"></strong>
                       </span>
 
@@ -699,7 +751,7 @@
 
                     <label class="range-field" for="boundary-two">
                       <span class="range-field__label">
-                        <span>Вторая граница</span>
+                        <span>Граница между группой 2 и 3</span>
                         <strong id="boundary-two-value"></strong>
                       </span>
 
@@ -739,14 +791,14 @@
                     id="publication-button"
                     type="button"
                   >
-                    Зафиксировать результат и публиковать
+                    Опубликовать результаты
                     <span aria-hidden="true">↗</span>
                   </button>
                 </div>
               </article>
             </div>
 
-            <div class="study-carousel__navigation">
+            <div class="study-carousel__navigation" id="study-navigation">
               <button
                 class="button button--secondary button--small"
                 id="study-prev"
@@ -754,6 +806,24 @@
                 disabled
               >
                 ← Назад
+              </button>
+
+              <button
+                class="button button--secondary button--small"
+                id="group-button"
+                type="button"
+                hidden
+              >
+                Разбить на группы →
+              </button>
+
+              <button
+                class="button button--secondary button--small"
+                id="calculate-button"
+                type="button"
+                hidden
+              >
+                Собрать данные →
               </button>
 
               <button
@@ -786,19 +856,31 @@
       <div class="section__number">03</div>
 
       <div class="section__content">
-        <p class="eyebrow">От результата к совету</p>
+        <p class="eyebrow">От исследования к рекомендации</p>
 
-        <h2 id="publication-heading">Как меняется фраза</h2>
+        <h2 id="publication-heading">Метаморфозы</h2>
 
         <p>
-          Исследование выходит в свет. На каждом шаге формулировка
-          становится короче, оформление — ярче, а вывод — увереннее.
+          Исследование опубликовано в научном журнале <i>(аудитория: 10 тиктокистанцев)</i>. 
+          Затем в научпоп-издании появляется краткое изложение этой статьи <i>(аудитория: 70 тиктокистанцев)</i>. 
+          Оттуда информация попадает в журнал попроще <i>(аудитория: половина страны)</i>. 
+          Наконец, Золотое число вирусится в соцсетях <i>(аудитория: весь Тиктокистан)</i>. 
         </p>
+        <p>
+        Посмотрите, как шаг за шагом меняется формулировка.
+        </p>
+
+      <button class="button" id="show-publication-button" type="button">
+        Посмотреть
+        <span aria-hidden="true">↗</span>
+      </button>
+
 
         <div
           class="publication publication--research"
           id="publication-card"
           aria-live="polite"
+          hidden
         >
           <div class="publication__meta">
             <span id="publication-label"></span>
@@ -853,8 +935,8 @@
           <p class="publication__note" id="publication-note"></p>
         </div>
 
-        <div class="navigation">
-          <button
+        <div class="navigation" id="publication-navigation" hidden>
+            <button
             class="button button--secondary button--small"
             id="publication-prev"
             type="button"
@@ -871,19 +953,6 @@
           </button>
         </div>
 
-        <div
-          class="finding finding--important"
-          id="publication-insight"
-          hidden
-        >
-          <strong>Здесь произошёл важный переход.</strong>
-
-          <p>
-            Наблюдение о среднем комфорте разных людей превратилось
-            в обещание о том, что произойдёт с каждым после изменения
-            привычки. Само исследование этого не проверяло.
-          </p>
-        </div>
 
         <button
           class="button"
@@ -908,13 +977,11 @@
       <div class="section-intro">
         <p class="eyebrow">04 / Последствия</p>
 
-        <h2 id="results-title">Один совет — разные люди</h2>
+        <h2 id="results-title">Золотое число: из исследования в жизнь</h2>
 
         <p id="results-intro"></p>
 
         <p class="caption">
-          Далее мы рассматриваем условный сценарий, в котором все
-          жители переходят на опубликованное количество воды.
         </p>
       </div>
 
@@ -924,7 +991,7 @@
             <div class="scene-header">
               <div>
                 <span class="scene-label" id="results-scene-label">
-                  Та же страна
+                  Тиктокистан
                 </span>
 
                 <strong
@@ -1029,11 +1096,10 @@
             <div class="scroll-step__card">
               <span class="scroll-step__number">01</span>
 
-              <h3>Совет распространяется</h3>
+              <h3>Жители переходят на золотое число</h3>
 
               <p>
-                Это та же популяция. Пока все фигурки нейтральные:
-                последствия ещё не показаны.
+                Перед вами всё те же 300 тиктокистанцев. Они начинают пить столько воды, сколько им посоветовали в соцсетях.
               </p>
 
               <p class="caption">
@@ -1056,13 +1122,11 @@
               <h3>«Мне стало лучше!»</h3>
 
               <p>
-                Зелёным подсвечены жители, чей комфорт вырос более чем
-                на 2 балла. Они остаются на своих местах среди остальных.
+                Зелёным подсвечены жители, чей комфорт значительно вырос.
               </p>
 
               <p>
-                Их истории легко увидеть в комментариях и принять
-                за подтверждение того, что совет подходит всем.
+                Эти люди постят свои истории в соцсетях и пишут в благодарные комментарии.
               </p>
 
               <div class="story-card">
@@ -1119,14 +1183,11 @@
               <h3>Но не всем стало лучше</h3>
 
               <p>
-                Красным проявляются жители, чей комфорт снизился более
-                чем на 2 балла. Зелёные фигурки остаются на своих
-                местах, но на время приглушаются.
+                Красным подсвечиваются жители, чей комфорт значительно снизился.
               </p>
 
               <p>
-                Их опыт тоже часть общей картины, даже если о нём
-                говорят реже.
+                Если эти люди не отпишутся в соцсетях о результатах (что вполне вероятно: тяжело спорить с "наукой" и счастливыми адептами Золотого числа, когда плохо себя чувствуешь).
               </p>
 
               <div class="story-card">
@@ -1180,21 +1241,17 @@
             <div class="scroll-step__card">
               <span class="scroll-step__number">04</span>
 
-              <h3>А кто-то почти не заметил разницы</h3>
+              <h3>А у кого-то без изменений</h3>
 
               <p>
-                У этих жителей комфорт изменился не более чем
-                на 2 балла в любую сторону.
+                Состояние этих тиктокистанцев почти не изменилось.
               </p>
 
               <p>
-                Теперь они просто пьют воду так, как им сказали,
-                и, возможно, чувствуют, что контролируют свою жизнь.
+                Так что они просто пьют золотое число литров и, возможно, чувствуют, что больше контролируют свою жизнь.
               </p>
 
               <p class="caption">
-                Реплики в облачках — вымышленные иллюстрации,
-                а не отдельная модель поведения жителей.
               </p>
             </div>
           </article>
@@ -1240,27 +1297,19 @@
       <div class="section__number">↳</div>
 
       <div class="section__content">
-        <p class="eyebrow">Общая картина</p>
+        <p class="eyebrow">Подводим итоги</p>
 
-        <h2 id="results-summary-title">Что произошло со всеми?</h2>
+        <h2 id="results-summary-title">Общие результаты</h2>
 
-        <p>
-          Сравним привычное потребление и комфорт жителей до совета
-          с условным сценарием, в котором все последовали ему.
-        </p>
 
         <h3>До и после совета</h3>
 
         <div class="summary-grid" id="mean-summary"></div>
 
-        <h3>Пять вариантов результата</h3>
+        <h3>Разбивка жителей по результатам</h3>
 
         <div class="summary-grid" id="category-summary"></div>
 
-        <p class="caption">
-          «Почти без изменений» — от −2 до +2 баллов включительно.
-          Значительное изменение — строго больше 10 баллов по модулю.
-        </p>
       </div>
     </section>
 
@@ -1275,7 +1324,7 @@
       <div class="section__number">05</div>
 
       <div class="section__content">
-        <p class="eyebrow">Повторения</p>
+        <p class="eyebrow">Воспроизводимость</p>
 
         <h2 id="simulation-title">
           А если провести исследование 1000 раз?
@@ -1397,9 +1446,9 @@
 
           <div class="finding" id="simulation-explanation"></div>
 
-          <div class="essay-transition">
+          <!-- <div class="essay-transition">
             <h2>Окей, и что теперь?</h2>
-            <p>Перейти в эссе</p>
+            <p>Перейти в эссе</p> -->
 
             <button class="button" id="reveal-button" type="button">
               Узнать, как устроен этот мир

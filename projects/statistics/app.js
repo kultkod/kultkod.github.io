@@ -3,7 +3,7 @@
    ============================================================ */
 
 const CONFIG = {
-  seed: 42,
+  seed: Math.floor(Math.random() * 2 ** 32),
   populationSize: 300,
   yourPersonId: 42,
 
@@ -443,7 +443,7 @@ function analyzeSample(sample, boundaries) {
     winner,
 
     recommendation: winner
-      ? roundTo((winner.from + winner.to) / 2, 2)
+      ? roundTo(winner.meanWater, 2)
       : null
   };
 }
@@ -688,10 +688,12 @@ function findMeanComfortOptimum(people) {
 
 const ui = {
   createButton: document.querySelector("#create-button"),
+  meetResidentsButton: document.querySelector("#meet-residents-button"),
   generationStatus: document.querySelector("#generation-status"),
 
   populationSection: document.querySelector("#population-section"),
   populationScrolly: document.querySelector("#population-scrolly"),
+  populationFollowup: document.querySelector("#population-followup"),
   populationVisual: document.querySelector("#population-visual"),
   populationCounter: document.querySelector("#population-counter"),
   populationSceneLabel: document.querySelector("#population-scene-label"),
@@ -717,6 +719,10 @@ const ui = {
   ),
   youIntro: document.querySelector("#you-intro"),
   studyButton: document.querySelector("#study-button"),
+  adviceYes: document.querySelector("#advice-yes"),
+  adviceNo: document.querySelector("#advice-no"),
+  advicePrompt: document.querySelector("#advice-prompt"),
+  adviceFollowup: document.querySelector("#advice-followup"),
 
   studySection: document.querySelector("#study-section"),
   studyVisualTitle: document.querySelector("#study-visual-title"),
@@ -748,6 +754,7 @@ const ui = {
   studySlides: document.querySelector("#study-slides"),
   studyPrev: document.querySelector("#study-prev"),
   studyNext: document.querySelector("#study-next"),
+  studyNavigation: document.querySelector("#study-navigation"),
   studyNavigationHint: document.querySelector(
     "#study-navigation-hint"
   ),
@@ -786,6 +793,7 @@ const ui = {
 
   publicationSection: document.querySelector("#publication-section"),
   publicationCard: document.querySelector("#publication-card"),
+  showPublicationButton: document.querySelector("#show-publication-button"),
   publicationLabel: document.querySelector("#publication-label"),
   publicationPosition: document.querySelector("#publication-position"),
   publicationDecoration: document.querySelector(
@@ -802,6 +810,7 @@ const ui = {
   publicationNote: document.querySelector("#publication-note"),
   publicationPrev: document.querySelector("#publication-prev"),
   publicationNext: document.querySelector("#publication-next"),
+  publicationNavigation: document.querySelector("#publication-navigation"),
   publicationInsight: document.querySelector("#publication-insight"),
   applyButton: document.querySelector("#apply-button"),
 
@@ -890,6 +899,7 @@ const STUDY_SLIDES = [
 ];
 
 const state = {
+  adviceChoice: null,
   population: [],
   populationById: new Map(),
 
@@ -1403,14 +1413,20 @@ function animatePopulationGeneration() {
   requestAnimationFrame(frame);
 }
 
+function revealCountry() {
+  if (!ui.populationSection.hidden) return;
+
+  ui.createButton.disabled = true;
+  revealAndScroll(ui.populationSection);
+}
+
 function startPopulation() {
   if (state.generationStarted) return;
 
   state.generationStarted = true;
-  ui.createButton.disabled = true;
+  ui.meetResidentsButton.disabled = true;
 
   state.population = createPopulation(state.populationRandom);
-
   state.populationById = new Map(
     state.population.map(person => [person.id, person])
   );
@@ -1418,7 +1434,8 @@ function startPopulation() {
   renderPopulationMeans();
   renderYourIntro();
 
-  ui.populationSection.hidden = false;
+  ui.populationScrolly.hidden = false;
+  ui.populationFollowup.hidden = false;
   ui.generationStatus.textContent = "Создаём жителей…";
 
   requestAnimationFrame(() => {
@@ -1494,7 +1511,7 @@ function setPopulationLayout(layout) {
     },
 
     graph: {
-      label: "Потребление воды и комфорт",
+      label: "Потребление воды и комфорт: результаты наблюдения",
       hint: "",
       description: ""
     },
@@ -1860,13 +1877,13 @@ function renderStudyScene() {
     ui.studyVisualTitle.textContent = "Вся страна";
 
     ui.studyCaption.textContent =
-      "Сначала посмотрим на всё население.";
+      "Запутавшиеся тиктокистанцы.";
 
     ui.studySelectedCount.textContent =
       `${state.population.length} жителей`;
 
     ui.studyVisualDescription.textContent =
-      "Каждый человечек — один житель страны.";
+      "";
 
     return;
   }
@@ -1882,7 +1899,7 @@ function renderStudyScene() {
       `Выбрано: ${state.sample.length}`;
 
     ui.studyVisualDescription.textContent =
-      "На сцене остались только выбранные участники.";
+      "Перед вами жители, которые попадут в исследование.";
 
     return;
   }
@@ -1897,7 +1914,7 @@ function renderStudyScene() {
     `Участников: ${state.sample.length}`;
 
   ui.studyVisualDescription.textContent =
-    "Каждый участник находится ровно в одной группе.";
+    "Участники разбиты на группы с разным потреблением воды";
 }
 
 /* ============================================================
@@ -1935,6 +1952,8 @@ function studyNavigationMessage() {
 
 function renderStudyCarousel() {
   const activeName = STUDY_SLIDES[state.studySlideIndex];
+  ui.studyNavigation.hidden = activeName === "choice";
+
 
   const slides = [
     ...ui.studySlides.querySelectorAll("[data-study-slide]")
@@ -1952,8 +1971,17 @@ function renderStudyCarousel() {
     state.collectingData ||
     Boolean(state.publishedAnalysis);
 
-  ui.studyNext.disabled = !canMoveToNextStudySlide();
+  const showGroupButton =
+    activeName === "groups" && !state.grouped;
 
+  const showCalculateButton =
+    activeName === "results" && !state.calculated;
+
+  ui.groupButton.hidden = !showGroupButton;
+  ui.calculateButton.hidden = !showCalculateButton;
+  ui.studyNext.hidden = showGroupButton || showCalculateButton;
+
+  ui.studyNext.disabled = !canMoveToNextStudySlide();
   ui.studyNavigationHint.textContent =
     studyNavigationMessage();
 
@@ -2023,8 +2051,8 @@ function comparisonWithPopulation(recommendation) {
   const direction = displayedDifference > 0 ? "больше" : "меньше";
 
   return (
-    `Это на ${formatNumber(Math.abs(displayedDifference), 2)} л ` +
-    `${direction}, чем среднее привычное потребление в стране ` +
+    `Кстати, это на ${formatNumber(Math.abs(displayedDifference), 2)} л ` +
+    `${direction}, чем в среднем в стране ` +
     `(${formatNumber(state.populationMeanWater, 2)} л в день).`
   );
 }
@@ -2042,19 +2070,23 @@ function findingMarkup(analysis) {
 
   return `
     Самый высокий средний комфорт —
-    <strong>${formatNumber(winner.meanQuality)}</strong> —
+    <strong>${formatNumber(winner.meanQuality)}%</strong> —
     оказался у группы, участники которой обычно пили
     <strong>${bucketLabel(winner)}</strong>.
 
     В группе было
     ${winner.count} ${pluralPeople(winner.count)}.
 
-    Середина диапазона —
-    <strong>${formatNumber(analysis.recommendation, 2)} л</strong>.
+    </p><p>
 
+    Среднее потребление воды в этой группе —
+    <strong>${formatNumber(analysis.recommendation, 2)} л в день</strong>.
+    ${comparisonWithPopulation(analysis.recommendation)}
     <br><br>
 
-    ${comparisonWithPopulation(analysis.recommendation)}
+    <strong>Отсюда начинает свой путь то самое «Золотое число».</strong> Правда, пока что это всего лишь средний результат 
+    потребления воды в одной из сформированных групп. Так получилось, что именно в этой группе средний 
+    уровень комфорта оказался выше, чем в других.
   `;
 }
 
@@ -2281,12 +2313,13 @@ function publicationStages() {
         `В выборке из ${published.sampleSize} человек ` +
         `в диапазоне ${range} средний комфорт составил ${mean}. ` +
         `Это наибольшее значение среди групп, в которых ` +
-        `было достаточно участников.`,
+        `было достаточно участников. ` +
+        `В выбранной группе было ${winner.count} ${pluralPeople(winner.count)}.` +
+        ` Исследование не проверяло последствия изменения привычки.`
+        ,
 
       note:
-        `В выбранной группе было ${winner.count} ` +
-        `${pluralPeople(winner.count)}. Исследование не проверяло ` +
-        `последствия изменения привычки.`
+        `Учёные честно рассказывают о результатах своего исследования.`
     },
 
     {
@@ -2295,16 +2328,15 @@ function publicationStages() {
       decoration: "✳",
 
       title:
-        "Исследователи нашли связь между привычками и комфортом",
+        "Вода и комфорт: связь есть!",
 
       text:
-        `В этой выборке люди, обычно пьющие ${range}, ` +
-        `имели наиболее высокий средний комфорт среди подходящих групп. ` +
-        `Середина диапазона — ${amount} л в день. ${comparison}`,
+        `В недавнем научном исследовании было выявлено, что люди из группы, пьющей в среднем ${amount} л в день, ` +
+        `уровень комфорта выше, чем в каких-либо других группах. ` +
+        `${comparison} Заставляет задуматься.`,
 
       note:
-        "Связь между показателями ещё не доказывает, что " +
-        "изменение привычки вызовет такой же результат."
+        "Здесь ещё нет полной неправды, но для усиления впечатления опущены одни детали и усилены другие."
     },
 
     {
@@ -2312,20 +2344,19 @@ function publicationStages() {
       label: "03 / Популярный журнал",
       decoration: "✦",
       title:
-        `Золотое число найдено: ${amount} л воды в день!`,
+        `Золотое число найдено: ${amount} л воды в день и всё будет прекрасно!`,
       text:
         `${
           roundTo(published.recommendation - state.populationMeanWater, 2) > 0
             ? "Оказывается, пить надо больше!"
             : roundTo(published.recommendation - state.populationMeanWater, 2) < 0
               ? "Оказывается, пить надо меньше!"
-              : "Похоже, мы пьём ровно столько, сколько нужно!"
+              : "Похоже, в среднем мы пьём ровно столько, сколько нужно, просто всем нужно перейти на Золотое число!"
         } ` +
         "Новое исследование подсказывает простой способ " +
         "почувствовать себя лучше.",
       note:
-        "Из заголовка исчезли размер выборки, границы сравнения " +
-        "и слово «средний»."
+        "Связь с исследованием потеряна. Одно из измерений исследования вырвано из оригинального контекста и помещено в новый. Обещания, данные журналом, не имеют ничего общего с реальностью."
     },
     
     {
@@ -2337,12 +2368,11 @@ function publicationStages() {
         "Наконец-то простой ответ! 💚",
 
       text:
-        `«Теперь я пью ${amount} л каждый день — и будто ожил! ` +
-        `Попробуйте тоже! 🙌💧»`,
+        `Проблема питья воды решена! Нужно всего лишь каждый день выпивать ${amount} литров! ` +
+        `💪💧💧💧`,
 
       note:
-        `Число ${amount} л — середина победившего диапазона. ` +
-        `Исследование не проверяло, что произойдёт при переходе на него.`
+        `Если вы хотите сделать успешный пост в соцсетях, там должно быть: золотое число + сильная эмоция. Ссылка на исследование или информация об ограничениях туда не поместится.`
     }
   ];
 }
@@ -2371,40 +2401,47 @@ function renderPublication() {
     const tweets = [
       {
         name: "Популярный блогер",
-        handle: "@golden_number",
+        handle: "@tiktokistan95",
         text:
-          `«Теперь я пью ${amount} л каждый день — и будто ожил! ` +
-          `Попробуйте тоже! 🙌💧»`
+          `Проблема питья воды решена! Нужно всего лишь каждый день выпивать ${amount} л! ` +
+          `💪💧💧💧`
       },
       {
         name: "Марина",
         handle: "@marina_daily",
         text:
-          `«Начала пить ${amount} л по новому совету. ` +
-          `Кажется, чувствую себя лучше!»`
+          `Начала пить ${amount} л по новому совету. ` +
+          `Никогда не чувствовала себя так хорошо!`
       },
       {
         name: "Жизнь в балансе",
         handle: "@balance_today",
         text:
-          `«Золотое число — ${amount} л в день. ` +
-          `Наконец-то всё просто 💚»`
+          `Золотое число — ${amount} литров. ` +
+          `Наконец-то всё просто, спасибо нашим учёным! 👨‍🔬💚`
       }
     ];
 
     ui.publicationText.replaceChildren();
 
-    tweets.forEach(tweet => {
+    tweets.forEach((tweet, index) => {
       const card = document.createElement("article");
       card.className = "tweet-card";
 
       const header = document.createElement("div");
       header.className = "tweet-card__header";
 
-      const avatar = document.createElement("span");
+      const avatar = document.createElement(index === 0 ? "img" : "span");
       avatar.className = "tweet-card__avatar";
-      avatar.setAttribute("aria-hidden", "true");
-      avatar.textContent = "✳";
+
+      if (index === 0) {
+        avatar.src = "gigachad.jpg";
+        avatar.alt = "";
+      } else {
+        avatar.setAttribute("aria-hidden", "true");
+        avatar.textContent = "✳";
+      }
+
 
       const account = document.createElement("div");
       account.className = "tweet-card__account";
@@ -2437,7 +2474,8 @@ function renderPublication() {
   ui.publicationNote.textContent = stage.note;
 
   const isSocial = stage.className === "publication--social";
-
+  ui.publicationNavigation.hidden =
+    ui.publicationCard.hidden || isSocial;
   // У каждого твита теперь собственные шапка и значки.
   ui.publicationSocialHeader.hidden = true;
   ui.publicationSocialActions.hidden = true;
@@ -2450,7 +2488,6 @@ function renderPublication() {
   const reachedEnd =
     state.publicationMaxVisited >= stages.length - 1;
 
-  ui.publicationInsight.hidden = !reachedEnd;
   ui.applyButton.hidden = !reachedEnd;
 }
 
@@ -2565,21 +2602,36 @@ function renderOutcomeStories() {
   ui.sameYouNote.hidden = yourGroup !== "same";
 
   const personalMarkup = resultPersonMarkup(yourPerson);
+  const followedAdvice = state.adviceChoice === "yes";
 
   if (yourGroup === "better") {
+    const choiceMessage = followedAdvice
+      ? "Хорошо, что вы решили следовать совету: в этом сценарии вам стало бы лучше."
+      : "Вы решили не следовать совету, хотя в этом сценарии вам стало бы лучше.";
+
     ui.betterYouNote.innerHTML = `
-      <strong>Вы тоже в этой группе: вам стало лучше.</strong>
+      <strong>Вы тоже в этой группе: вам стало бы лучше.</strong>
       ${personalMarkup}
+      <p>${choiceMessage}</p>
     `;
   } else if (yourGroup === "worse") {
+    const choiceMessage = followedAdvice
+      ? "Жаль, что вы решили следовать совету: в этом сценарии вам стало бы хуже."
+      : "Хорошо, что вы решили не следовать совету: в этом сценарии вам стало бы хуже.";
+
     ui.worseYouNote.innerHTML = `
-      <strong>Вы тоже в этой группе: вам стало хуже.</strong>
+      <strong>Вы тоже в этой группе: вам стало бы хуже.</strong>
       ${personalMarkup}
+      <p>${choiceMessage}</p>
     `;
   } else {
     ui.sameYouNote.innerHTML = `
       <strong>Вы тоже в этой группе: существенных изменений нет.</strong>
       ${personalMarkup}
+      <p>
+        В этом сценарии следование совету почти не повлияло бы
+        на ваше состояние. Можно сказать, вам повезло.
+      </p>
     `;
   }
 
@@ -2596,8 +2648,7 @@ function renderOutcomeStories() {
       <h4>Самое большое улучшение</h4>
       ${resultPersonMarkup(state.bestOutcome)}
       <p class="caption">
-        Этот житель выбран после расчёта. Его история не обязательно
-        типична для остальных.
+        
       </p>
     `;
 
@@ -2617,8 +2668,6 @@ function renderOutcomeStories() {
       <h4>Самое большое ухудшение</h4>
       ${resultPersonMarkup(state.worstOutcome)}
       <p class="caption">
-        Этот житель выбран после расчёта. Его история показывает
-        крайний результат, а не типичный.
       </p>
     `;
 
@@ -2678,7 +2727,7 @@ function renderOutcomeSummary() {
           <span class="metric-card__sub">После совета</span>
           <strong class="metric-card__val">${formatNumber(summary.meanAfter, 2)}</strong>
         </div>
-        <span class="metric-card__badge">${formatSigned(summary.meanChange, 2)} балла</span>
+        <span class="metric-card__badge">${formatSigned(summary.meanChange, 2)}%</span>
       </div>
     </div>
   `;
@@ -2686,27 +2735,27 @@ function renderOutcomeSummary() {
   ui.categorySummary.innerHTML = [
     statMarkup(
       counts["much-worse"],
-      "значительно хуже: менее −10"
+      "значительно хуже: комфорт снизился больше, чем на 10%"
     ),
 
     statMarkup(
       counts["worse"],
-      "немного хуже: от −10 до менее −2"
+      "немного хуже: снижение комфорта на 2—10%"
     ),
 
     statMarkup(
       counts["same"],
-      "почти без изменений: от −2 до +2"
+      "почти без изменений: колебания комфорта от −2% до +2%"
     ),
 
     statMarkup(
       counts["better"],
-      "немного лучше: более +2 до +10"
+      "немного лучше: повышение комфортана 2—10%"
     ),
 
     statMarkup(
       counts["much-better"],
-      "значительно лучше: более +10"
+      "значительно лучше: комфорт повысился больше, чем на 10%"
     )
   ].join("");
 }
@@ -2764,14 +2813,14 @@ function resultsStageText(layout) {
       label: "Кому стало лучше",
       hint: `${amount} л воды в день`,
       description:
-        "Зелёным показаны жители, чей комфорт вырос более чем на 2 балла."
+        "Зелёным показаны жители, чей комфорт вырос более чем на 2%."
     },
 
     worse: {
       label: "Кому стало хуже",
       hint: "Появляются результаты остальных жителей",
       description:
-        "Красным показаны жители, чей комфорт снизился более чем на 2 балла."
+        "Красным показаны жители, чей комфорт снизился более чем на 2%."
     },
 
     same: {
@@ -2779,7 +2828,7 @@ function resultsStageText(layout) {
       hint: "Есть и третий результат",
       description:
         "Здесь выделены жители, у которых изменение составило " +
-        "от −2 до +2 баллов включительно."
+        "от −2% до +2% включительно."
     }
   }[layout];
 }
@@ -2893,8 +2942,8 @@ function setResultsLayout(layout) {
     }).length;
 
     ui.resultsBubble.textContent = count
-      ? "«Мне стало лучше! Похоже, золотое число действительно найдено!»"
-      : "В этом сценарии никому не стало лучше более чем на 2 балла.";
+      ? "«Мне стало лучше! Похоже, золотое число действительно найдено... Какие же молодцы эти учёные!»"
+      : "В этом сценарии никому не стало лучше более чем на 2%.";
   } else if (layout === "worse") {
     ui.resultsBubble.hidden = false;
 
@@ -2903,14 +2952,13 @@ function setResultsLayout(layout) {
     }).length;
 
     ui.resultsBubble.textContent = count
-      ? "«Странно, мне как будто стало хуже. Может, я недостаточно долго следую совету?»"
-      : "В этом сценарии никому не стало хуже более чем на 2 балла.";
+      ? "«Странно, мне как будто стало хуже. Может, я пью неправильными порциями? Подожду ещё немного, учёные не могут ошибаться...»"
+      : "В этом сценарии никому не стало хуже более чем на 2%.";
   } else if (layout === "same") {
     ui.resultsBubble.hidden = false;
 
     ui.resultsBubble.textContent =
-      "«Особой разницы я не заметил. Зато теперь кажется, " +
-      "что я контролирую свою жизнь».";
+      "«Особой разницы нет. Или мне стало немного лучше? Да, наверное, немного лучше стало. К тому же Золотое число снимает тревогу.";
   } else {
     ui.resultsBubble.hidden = true;
   }
@@ -2998,9 +3046,16 @@ function startResults() {
     recommendation
   );
 
+  const choiceIntro = state.adviceChoice === "yes"
+    ? "Вы решили попробовать совет. "
+    : "Вы решили не следовать совету. ";
+
   ui.resultsIntro.textContent =
-    `В этой истории все ${state.population.length} жителей ` +
-    `переходят на ${formatNumber(recommendation, 2)} л воды в день.`;
+    choiceIntro +
+    `Посмотрим, что произошло бы, если бы все ` +
+    `${state.population.length} жителей прислушались к рекомендации ` +
+    `и перешли на ${formatNumber(recommendation, 2)} л воды в день.`;
+
 
   ui.resultsSceneCounter.textContent =
     `${state.population.length} жителей`;
@@ -3108,7 +3163,7 @@ function createSimulationTile(index, analysis, summary) {
       `Средняя вода в группе: ${formatNumber(winner.meanWater, 2)} л/день`,
       `Средний комфорт группы: ${formatNumber(winner.meanQuality, 1)} / 100`,
       `Совет: ${formatNumber(analysis.recommendation, 2)} л/день`,
-      `Изменение среднего комфорта страны: ${formatSigned(summary.meanChange, 2)} балла`
+      `Изменение среднего комфорта страны: ${formatSigned(summary.meanChange, 2)}%`
     );
   }
 
@@ -3162,14 +3217,6 @@ function renderSimulationResults(result) {
     statMarkup(
       `${result.nearOptimumCount} / ${result.validCount}`,
       "повторов близко к максимуму среднего комфорта"
-    ),
-
-    statMarkup(
-      result.minRecommendation === null
-        ? "—"
-        : `${formatNumber(result.minRecommendation, 2)}–` +
-          `${formatNumber(result.maxRecommendation, 2)} л`,
-      "диапазон полученных рекомендаций"
     )
   ].join("");
 
@@ -3188,7 +3235,7 @@ function renderSimulationResults(result) {
       «Близко к максимуму» означает, что средний комфорт после
       совета отличается от максимального не более чем на
       <strong>
-        ${formatNumber(CONFIG.study.optimumTolerance, 2)} балла
+        ${formatNumber(CONFIG.study.optimumTolerance, 2)}%
       </strong>.
     </p>
 
@@ -3221,9 +3268,9 @@ function startSimulation() {
 
   ui.simulationColorExplanation.textContent =
     "Цвет отражает среднее изменение комфорта всей страны. " +
-    "Серый означает изменение от −0,1 до +0,1 балла включительно. " +
+    "Серый означает изменение от −0,1 до +0,1% включительно. " +
     "Максимальная насыщенность соответствует изменению " +
-    "на 5 баллов и больше по модулю.";
+    "на 5% и больше по модулю.";
 
   const repetitions = CONFIG.study.repetitions;
   const sampleSize = state.sample.length;
@@ -3305,8 +3352,9 @@ function startSimulation() {
           );
 
           /*
-            При фиксированных границах возможны только три
-            рекомендации. Последствия каждой вычисляются один раз.
+            Рекомендация зависит от среднего потребления
+            в победившей группе. Последствия каждого
+            округлённого значения вычисляются один раз.
           */
 
           if (!outcomeCache.has(recommendation)) {
@@ -3386,7 +3434,7 @@ function startSimulation() {
         `Подходящую группу дали ${result.validCount}; ` +
         `без подходящей группы — ${result.invalidCount}. ` +
         `Среднее изменение комфорта по подходящим повторам: ` +
-        `${formatSigned(result.averageMeanChange, 2)} балла.`
+        `${formatSigned(result.averageMeanChange, 2)}%.`
       );
     } catch (error) {
       fail(error);
@@ -3710,7 +3758,37 @@ function scheduleScrollUpdate() {
    СОБЫТИЯ
    ============================================================ */
 
-ui.createButton.addEventListener("click", startPopulation);
+ui.createButton.addEventListener("click", revealCountry);
+ui.meetResidentsButton.addEventListener("click", startPopulation);
+function chooseAdvice(choice) {
+  state.adviceChoice = choice;
+
+  ui.adviceYes.setAttribute("aria-pressed", String(choice === "yes"));
+  ui.adviceNo.setAttribute("aria-pressed", String(choice === "no"));
+
+  const wasHidden = ui.adviceFollowup.hidden;
+  ui.advicePrompt.hidden = true;
+  ui.adviceFollowup.hidden = false;
+
+  if (wasHidden) {
+    requestAnimationFrame(() => {
+      ui.studyButton.scrollIntoView({
+        behavior: prefersReducedMotion() ? "auto" : "smooth",
+        block: "nearest"
+      });
+    });
+  }
+}
+
+
+ui.adviceYes.addEventListener("click", () => {
+  chooseAdvice("yes");
+});
+
+ui.adviceNo.addEventListener("click", () => {
+  chooseAdvice("no");
+});
+
 ui.studyButton.addEventListener("click", startStudy);
 
 ui.sampleSize.addEventListener("input", updateSamplePreview);
@@ -3742,6 +3820,19 @@ ui.resetBoundariesButton.addEventListener(
   "click",
   resetBoundaries
 );
+
+
+
+ui.showPublicationButton.addEventListener("click", () => {
+  ui.showPublicationButton.hidden = true;
+  ui.publicationCard.hidden = false;
+  ui.publicationNavigation.hidden = false;
+
+  requestAnimationFrame(() => {
+    scrollToElement(ui.publicationCard);
+  });
+});
+
 
 ui.publishDirectButton.addEventListener("click", publishStudy);
 ui.publicationButton.addEventListener("click", publishStudy);
