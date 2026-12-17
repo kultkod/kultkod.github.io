@@ -3918,6 +3918,34 @@ ui.simulationTiles.addEventListener("pointerleave", () => {
   simulationTooltip.hidden = true;
 });
 
+let tappedSimulationTile = null;
+
+ui.simulationTiles.addEventListener("pointerdown", event => {
+  // Для мыши остаётся существующая подсказка при наведении.
+  if (event.pointerType === "mouse") return;
+
+  const tile = event.target.closest(".simulation-tile");
+  if (!tile || !ui.simulationTiles.contains(tile)) return;
+
+  if (tappedSimulationTile === tile && !simulationTooltip.hidden) {
+    simulationTooltip.hidden = true;
+    tappedSimulationTile = null;
+    return;
+  }
+
+  tappedSimulationTile = tile;
+  simulationTooltip.textContent = tile.dataset.tooltip;
+  simulationTooltip.hidden = false;
+  moveSimulationTooltip(event);
+});
+
+document.addEventListener("pointerdown", event => {
+  if (!ui.simulationTiles.contains(event.target)) {
+    simulationTooltip.hidden = true;
+    tappedSimulationTile = null;
+  }
+});
+
 window.addEventListener("scroll", () => {
   simulationTooltip.hidden = true;
 }, { passive: true });
